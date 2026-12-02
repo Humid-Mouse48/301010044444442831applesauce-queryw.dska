@@ -176,7 +176,8 @@ $("gbtn").onclick = async () => {
   // Inside the site's menu (iframe): Google refuses to load in a frame, so sign in from the full page, then come back.
   const { data } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: base, skipBrowserRedirect: true } });
   try {
-    localStorage.setItem("gc_return", window.top.location.href.split("#")[0] + "#chat");
+    // return to whatever domain/path the site menu is actually on, e.g. https://your-domain/#chat
+    localStorage.setItem("gc_return", window.top.location.origin + window.top.location.pathname + "#chat");
     window.top.__authRedirect = true;
     window.top.location.href = data.url;
   } catch (e) { window.open(data.url, "_blank"); }
@@ -297,7 +298,7 @@ function setInput(can, ph) { $("txt").disabled = !can; $("send").disabled = !can
 /* ---------- app ---------- */
 function start() {
   const back = localStorage.getItem("gc_return");
-  if (back && window.top === window.self) { localStorage.removeItem("gc_return"); location.replace(back); return; }
+  if (back && window.top === window.self) { localStorage.removeItem("gc_return"); if (back.startsWith(location.origin + "/")) { location.replace(back); return; } }
   $("app").style.display = "flex";
   renderMe(); renderMembers();
   dmSub = sb.channel("dms").on("postgres_changes", { event: "INSERT", schema: "public", table: "dms" }, async p => {
