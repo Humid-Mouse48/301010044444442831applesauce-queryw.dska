@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geeked Chat</title>
+<style>
+:root{--secondary-color:#c18a59;--season-accent:#c18a59;--season-accent-rgb:193,138,89;--season-accent-soft:rgba(170,112,62,.18);--season-accent-border:rgba(193,138,89,.48);--bg-dark:#100b07;--text-main:#fff5e9;--text-muted:#c5a487;--nav-bg:linear-gradient(135deg,#342317,#261a11);--panel-bg:linear-gradient(135deg,#342317,#261a11 58%,#100b07);--card-bg:#21170f;--transition:all .3s cubic-bezier(.4,0,.2,1)}
+body[data-season=october]{--secondary-color:#ff922e;--season-accent:#ff922e;--season-accent-rgb:255,146,46;--season-accent-soft:rgba(255,112,24,.2);--season-accent-border:rgba(255,146,46,.48);--bg-dark:#0a0705;--text-main:#fff3ec;--text-muted:#d4a382;--nav-bg:linear-gradient(135deg,#2b180d,#1a0f08);--panel-bg:linear-gradient(135deg,#2b180d,#1a0f08 58%,#0a0705);--card-bg:#1f120a}
+body[data-season=november-brown]{--secondary-color:#c18a59;--season-accent:#c18a59;--season-accent-rgb:193,138,89;--season-accent-soft:rgba(170,112,62,.18);--season-accent-border:rgba(193,138,89,.48);--bg-dark:#100b07;--text-main:#fff5e9;--text-muted:#c5a487;--nav-bg:linear-gradient(135deg,#342317,#261a11);--panel-bg:linear-gradient(135deg,#342317,#261a11 58%,#100b07);--card-bg:#21170f}
+body[data-season=winter-blue]{--secondary-color:#9bdcff;--season-accent:#9bdcff;--season-accent-rgb:155,220,255;--season-accent-soft:rgba(93,185,255,.18);--season-accent-border:rgba(155,220,255,.48);--bg-dark:#070a10;--text-main:#eef6ff;--text-muted:#94b2d2;--nav-bg:linear-gradient(135deg,#101c2e,#0a111b);--panel-bg:linear-gradient(135deg,#101c2e,#0a111b 58%,#070a10);--card-bg:#0d1522}
+body[data-season=february-pink]{--secondary-color:#ffb6d5;--season-accent:#ffb6d5;--season-accent-rgb:255,182,213;--season-accent-soft:rgba(255,120,178,.19);--season-accent-border:rgba(255,182,213,.5);--bg-dark:#10070c;--text-main:#fff0f6;--text-muted:#d49db6;--nav-bg:linear-gradient(135deg,#2b111e,#1a0a12);--panel-bg:linear-gradient(135deg,#2b111e,#1a0a12 58%,#10070c);--card-bg:#211019}
+body[data-season=iconic]{--secondary-color:#00ff99;--season-accent:#00ff99;--season-accent-rgb:0,255,153;--season-accent-soft:rgba(0,255,153,.16);--season-accent-border:rgba(0,255,153,.42);--bg-dark:#000;--text-main:#fff;--text-muted:#64748b;--nav-bg:rgba(5,11,10,.95);--panel-bg:rgba(5,11,10,.95);--card-bg:rgba(5,11,10,.92)}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;color:var(--text-main);overflow:hidden;background:radial-gradient(circle at 12% 8%,rgba(var(--season-accent-rgb),.09),transparent 28%),radial-gradient(circle at 88% 18%,rgba(218,190,160,.045),transparent 30%),var(--bg-dark)}
+input,button{font:inherit;font-size:13px;padding:8px 14px;border-radius:9999px;border:1px solid var(--season-accent-border);background:var(--nav-bg);color:var(--text-main);transition:var(--transition);outline:none}
+button{cursor:pointer;font-weight:600}
+button:hover{border-color:var(--season-accent);color:var(--secondary-color)}
+button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
+input{background:var(--card-bg)}
+input::placeholder{color:var(--text-muted);opacity:1}
+input:hover:not(:disabled),input:focus{border-color:rgba(var(--season-accent-rgb),.75);box-shadow:0 0 0 3px rgba(var(--season-accent-rgb),.16),0 0 20px rgba(var(--season-accent-rgb),.22)}
+
+#app{display:none;height:100vh}
+#rail{width:72px;padding:12px 0;display:flex;flex-direction:column;align-items:center;gap:8px;background:rgba(0,0,0,.35);border-right:1px solid var(--season-accent-border)}
+.ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;background:var(--nav-bg);border:1px solid var(--season-accent-border);color:var(--secondary-color);transition:var(--transition);cursor:pointer}
+.ic:hover,.ic.act{border-radius:16px;box-shadow:0 8px 25px var(--season-accent-soft)}
+#side{width:250px;display:flex;flex-direction:column;background:var(--panel-bg);border-right:1px solid var(--season-accent-border)}
+.sh{padding:16px;font-weight:800;border-bottom:1px solid var(--season-accent-border);box-shadow:0 1px 8px rgba(0,0,0,.3)}
+.sc{flex:1;overflow:auto;padding:8px}
+.cat{cursor:pointer;user-select:none}.cat:hover{color:var(--text-main)}
+.lbl{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--text-muted);padding:14px 8px 6px}
+.item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;cursor:pointer;color:var(--text-muted);font-weight:600;font-size:14px;transition:var(--transition)}
+.item:hover{background:rgba(255,255,255,.05);color:var(--text-main)}
+.item.act{background:rgba(var(--season-accent-rgb),.16);color:var(--text-main)}
+.item.unread{color:var(--text-main)}
+.item.unread::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--season-accent);margin-left:auto}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff}
+.item .av,.mrow .av{width:26px;height:26px;font-size:12px}
+#me{display:flex;align-items:center;gap:8px;padding:10px;background:rgba(0,0,0,.28);border-top:1px solid var(--season-accent-border)}
+#me .av{width:34px;height:34px}
+.mn{flex:1;min-width:0;display:flex;flex-direction:column}
+.mn b,.mn small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mn small{color:var(--text-muted);font-size:11px}
+#gear{padding:6px 10px}
+#chat{flex:1;min-width:0;display:flex;flex-direction:column}
+#chat header{display:flex;align-items:center;gap:10px;padding:14px 18px;font-weight:800;border-bottom:1px solid var(--season-accent-border);background:rgba(0,0,0,.18)}
+#burger{display:none;padding:4px 10px}
+#msgs{flex:1;overflow:auto;padding:14px 0}
+.msg{display:flex;gap:14px;padding:3px 18px;align-items:flex-start}
+.msg:not(.g){margin-top:14px}
+.msg:hover{background:rgba(255,255,255,.03)}
+.msg.g .gs{flex:none;width:40px;text-align:center;font-size:10px;color:transparent;padding-top:4px}
+.msg.g:hover .gs{color:var(--text-muted)}
+.mb{min-width:0}
+.mh b{color:var(--secondary-color);margin-right:8px}
+.mh small{color:var(--text-muted);font-size:11px}
+.mt{line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+#bar{display:flex;gap:8px;padding:0 18px 18px}
+#txt{flex:1;padding:12px 18px;border-radius:50px}
+#mem{width:230px;background:var(--card-bg);border-left:1px solid var(--season-accent-border);overflow:auto;padding:8px}
+.mrow{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:14px;color:var(--text-muted);font-weight:600}
+.mrow:hover{background:rgba(255,255,255,.05);color:var(--text-main)}
+.ov{display:none;position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px}
+.box{width:100%;max-width:420px;max-height:92vh;overflow:auto;padding:26px;border-radius:16px;background:var(--panel-bg);border:1px solid var(--season-accent-border);box-shadow:0 18px 52px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07)}
+.box h2{margin:0 0 6px}
+.box p,.err{color:var(--text-muted);font-size:13px;line-height:1.4}
+.err{color:#ef4444;min-height:18px;margin:6px 0}
+.box input{width:100%;margin:10px 0 4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sw{display:flex;align-items:center;gap:6px;padding:6px 12px}
+.sw i{width:12px;height:12px;border-radius:50%;display:block}
+.sw.act{border-color:var(--season-accent);color:var(--secondary-color)}
+@media(max-width:900px){#mem{display:none}}
+@media(max-width:700px){#rail{display:none}#burger{display:block}#side{position:fixed;z-index:5;left:-270px;top:0;bottom:0;transition:left .25s}#side.open{left:0}}
+</style>
+</head>
+<body data-season="iconic">
+
+<div id="login" class="ov" style="display:flex"><div class="box">
+  <h2>Geeked Chat</h2><p>Sign in to join the channels and DMs.</p>
+  <div class="row"><button id="gbtn">Sign in with Google</button></div>
+</div></div>
+
+<div id="uname" class="ov"><div class="box">
+  <h2>Pick a username</h2><p>This is the name other people will see. You can change it later in settings.</p>
+  <input id="un" maxlength="20" placeholder="username" autocomplete="off">
+  <div class="err" id="unerr"></div>
+  <button id="unsave">Continue</button>
+</div></div>
+
+<div id="settings" class="ov"><div class="box">
+  <h2>Settings</h2>
+  <p>Signed in as <span id="semail"></span></p>
+  <div class="lbl" style="padding-left:0">USERNAME</div>
+  <input id="sn" maxlength="20" autocomplete="off">
+  <div class="err" id="snerr"></div>
+  <button id="snsave">Save username</button>
+  <div class="lbl" style="padding-left:0">THEME</div>
+  <div class="row" id="themes"></div>
+  <div class="lbl" style="padding-left:0">ACCOUNT</div>
+  <div class="row"><button id="out">Sign out / switch account</button><button id="sclose">Close</button></div>
+</div></div>
+
+<div id="app">
+  <nav id="rail"><div class="ic act" title="Geeked Chat">G</div></nav>
+  <aside id="side">
+    <div class="sh">Geeked Chat</div>
+    <div class="sc">
+      <div id="chs"></div>
+      <div class="lbl">DIRECT MESSAGES</div><div id="dml"></div>
+    </div>
+    <div id="me"><div id="meav"></div><div class="mn"><b id="men"></b><small id="mee"></small></div><button id="gear" title="Settings">⚙</button></div>
+  </aside>
+  <main id="chat">
+    <header><button id="burger">☰</button><span id="title">Pick a channel</span></header>
+    <div id="msgs"></div>
+    <div id="bar"><input id="txt" maxlength="500" placeholder="Pick a channel" disabled autocomplete="off"><button id="send" disabled>Send</button></div>
+  </main>
+  <aside id="mem"><div class="lbl">MEMBERS — <span id="mc">0</span></div><div id="ml"></div></aside>
+</div>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const sb = createClient("https://qmxzlgftdtrmqlkmythc.supabase.co", "sb_publishable_m3_Ry6pJqb8JJGu0zNxOrw_95DjdeOG");
+const $ = id => document.getElementById(id);
+const h = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+
+let me = null, booted = null, profiles = {}, channels = [], dmPartners = [], unread = new Set();
+let view = null, last = null, roomSub = null, dmSub = null, timer = null;
+
+/* ---------- themes (same seasons as movies.html) ---------- */
+const SEASONS = { iconic:["Iconic","#00ff99"], october:["October","#ff922e"], "november-brown":["Brown","#c18a59"], "winter-blue":["Winter","#9bdcff"], "february-pink":["Pink","#ffb6d5"] };
+function autoSeason() {
+  const n = new Date(), m = n.getMonth(), d = n.getDate();
+  if (m === 9) return "october";
+  if (m === 10 && d <= 7) return "november-brown";
+  if (m === 10 || m === 11 || m === 0) return "winter-blue";
+  if (m === 1) return "february-pink";
+  return "iconic";
+}
+function applyTheme() {
+  const t = localStorage.getItem("gc_theme") || "auto";
+  document.body.dataset.season = t === "auto" ? autoSeason() : t;
+  $("themes").innerHTML = "";
+  [["auto", ["Auto", "var(--season-accent)"]], ...Object.entries(SEASONS)].forEach(([k, [label, col]]) => {
+    const b = h("button", "sw" + (k === t ? " act" : ""));
+    const dot = h("i"); dot.style.background = col;
+    b.append(dot, label);
+    b.onclick = () => { localStorage.setItem("gc_theme", k); applyTheme(); };
+    $("themes").append(b);
+  });
+}
+applyTheme();
+
+/* ---------- helpers ---------- */
+const nameOf = id => profiles[id]?.username || "unknown";
+const hm = t => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+const fmt = t => (new Date(t).toDateString() === new Date().toDateString() ? "Today at " : new Date(t).toLocaleDateString() + " ") + hm(t);
+function avatar(id) {
+  const n = nameOf(id); let x = 0;
+  for (const c of n) x = (x * 31 + c.charCodeAt(0)) % 360;
+  const a = h("div", "av", n[0].toUpperCase()); a.style.background = `hsl(${x} 45% 38%)`;
+  return a;
+}
+const closeSide = () => $("side").classList.remove("open");
+$("burger").onclick = () => $("side").classList.toggle("open");
+
+/* ---------- auth ---------- */
+$("gbtn").onclick = async () => {
+  const base = location.href.split("#")[0];
+  if (window.top === window.self) return sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: base } });
+  // Inside the site's menu (iframe): Google refuses to load in a frame, so sign in from the full page, then come back.
+  const { data } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: base, skipBrowserRedirect: true } });
+  try {
+    localStorage.setItem("gc_return", window.top.location.href.split("#")[0] + "#chat");
+    window.top.__authRedirect = true;
+    window.top.location.href = data.url;
+  } catch (e) { window.open(data.url, "_blank"); }
+};
+sb.auth.onAuthStateChange((_e, s) => setTimeout(() => boot(s?.user || null), 0));
+
+async function boot(u) {
+  if ((u?.id || null) === booted) return;
+  booted = u?.id || null; me = u;
+  if (roomSub) { sb.removeChannel(roomSub); roomSub = null; }
+  if (dmSub) { sb.removeChannel(dmSub); dmSub = null; }
+  clearInterval(timer); view = null;
+  if (!u) { $("app").style.display = "none"; $("uname").style.display = "none"; $("login").style.display = "flex"; return; }
+  $("login").style.display = "none";
+  await loadProfiles();
+  if (!profiles[u.id]) {
+    $("un").value = (u.user_metadata?.full_name || "").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 20);
+    $("uname").style.display = "flex";
+    return;
+  }
+  start();
+}
+
+async function loadProfiles() {
+  const { data } = await sb.from("profiles").select("id,username");
+  profiles = {}; (data || []).forEach(p => profiles[p.id] = p);
+  if (me && profiles[me.id]) { renderMe(); renderMembers(); renderDMs(); }
+}
+
+async function saveName(name, isNew) {
+  name = name.trim();
+  if (!/^[A-Za-z0-9_.-]{2,20}$/.test(name)) return "Use 2–20 letters, numbers, . _ or -";
+  const { error } = isNew
+    ? await sb.from("profiles").insert({ id: me.id, username: name })
+    : await sb.from("profiles").update({ username: name }).eq("id", me.id);
+  if (error) return error.code === "23505" ? "That username is taken" : "Could not save: " + error.message;
+  profiles[me.id] = { id: me.id, username: name };
+  renderMe(); renderMembers(); renderDMs();
+  return null;
+}
+
+$("unsave").onclick = async () => {
+  const e = await saveName($("un").value, true);
+  if (e) $("unerr").textContent = e;
+  else { $("uname").style.display = "none"; $("unerr").textContent = ""; start(); }
+};
+$("un").addEventListener("keydown", e => { if (e.key === "Enter") $("unsave").click(); });
+
+/* ---------- settings ---------- */
+$("gear").onclick = () => {
+  $("sn").value = nameOf(me.id); $("snerr").textContent = ""; $("semail").textContent = me.email;
+  applyTheme(); $("settings").style.display = "flex";
+};
+$("sclose").onclick = () => $("settings").style.display = "none";
+$("settings").onclick = e => { if (e.target === $("settings")) $("settings").style.display = "none"; };
+$("snsave").onclick = async () => {
+  const e = await saveName($("sn").value, false);
+  $("snerr").textContent = e || "";
+  if (!e) reopen();
+};
+$("out").onclick = async () => { $("settings").style.display = "none"; await sb.auth.signOut(); };
+
+/* ---------- rendering ---------- */
+function renderMe() {
+  $("meav").replaceChildren(avatar(me.id));
+  $("men").textContent = nameOf(me.id); $("mee").textContent = me.email;
+}
+const folded = new Set();
+function renderChs() {
+  $("chs").innerHTML = "";
+  const cats = [...new Set(channels.map(c => c.category || "Channels"))];
+  cats.forEach(cat => {
+    const lbl = h("div", "lbl cat", (folded.has(cat) ? "▸ " : "▾ ") + cat.toUpperCase());
+    lbl.onclick = () => { folded.has(cat) ? folded.delete(cat) : folded.add(cat); renderChs(); };
+    $("chs").append(lbl);
+    if (folded.has(cat)) return;
+    channels.filter(c => (c.category || "Channels") === cat).forEach(c => {
+      const el = h("div", "item" + (view?.type === "ch" && view.id === c.id ? " act" : ""), "# " + c.name + (c.restricted ? " 🔒" : ""));
+      el.onclick = () => openChannel(c);
+      $("chs").append(el);
+    });
+  });
+}
+function renderDMs() {
+  $("dml").innerHTML = "";
+  if (!dmPartners.length) $("dml").append(h("div", "item", "Click a member to start a DM"));
+  dmPartners.forEach(uid => {
+    const el = h("div", "item" + (view?.type === "dm" && view.uid === uid ? " act" : "") + (unread.has(uid) ? " unread" : ""));
+    el.append(avatar(uid), h("span", "", nameOf(uid)));
+    el.onclick = () => openDM(uid);
+    $("dml").append(el);
+  });
+}
+function renderMembers() {
+  const list = Object.values(profiles).sort((a, b) => a.username.localeCompare(b.username));
+  $("mc").textContent = list.length; $("ml").innerHTML = "";
+  list.forEach(p => {
+    const r = h("div", "mrow"); r.append(avatar(p.id), h("span", "", p.username + (p.id === me.id ? " (you)" : "")));
+    if (p.id !== me.id) r.onclick = () => openDM(p.id);
+    $("ml").append(r);
+  });
+}
+function addMsg(m) {
+  const g = last && last.user_id === m.user_id && new Date(m.created_at) - new Date(last.created_at) < 3e5;
+  last = m;
+  const d = h("div", "msg" + (g ? " g" : "")), b = h("div", "mb");
+  if (g) d.append(h("div", "gs", hm(m.created_at)));
+  else {
+    d.append(avatar(m.user_id));
+    const t = h("div", "mh"); t.append(h("b", "", nameOf(m.user_id)), h("small", "", fmt(m.created_at))); b.append(t);
+  }
+  b.append(h("div", "mt", m.text)); d.append(b);
+  const box = $("msgs"), near = box.scrollHeight - box.scrollTop - box.clientHeight < 140;
+  box.append(d); if (near) box.scrollTop = 1e9;
+}
+function setInput(can, ph) { $("txt").disabled = !can; $("send").disabled = !can; $("txt").placeholder = ph; }
+
+/* ---------- app ---------- */
+function start() {
+  const back = localStorage.getItem("gc_return");
+  if (back && window.top === window.self) { localStorage.removeItem("gc_return"); location.replace(back); return; }
+  $("app").style.display = "flex";
+  renderMe(); renderMembers();
+  dmSub = sb.channel("dms").on("postgres_changes", { event: "INSERT", schema: "public", table: "dms" }, async p => {
+    const r = p.new, o = r.sender_id === me.id ? r.recipient_id : r.sender_id;
+    if (!profiles[o]) await loadProfiles();
+    dmPartners = [o, ...dmPartners.filter(x => x !== o)];
+    if (view?.type === "dm" && view.uid === o) addMsg({ user_id: r.sender_id, text: r.text, created_at: r.created_at });
+    else if (r.sender_id !== me.id) unread.add(o);
+    renderDMs();
+  }).subscribe();
+  timer = setInterval(loadProfiles, 60000);
+  loadDMs(); loadChannels();
+}
+async function loadChannels() {
+  const { data } = await sb.from("channels").select("*").order("position").order("name");
+  channels = data || []; renderChs();
+  const first = channels.find(c => !c.restricted) || channels[0];
+  if (first) openChannel(first);
+}
+async function loadDMs() {
+  const { data } = await sb.from("dms").select("sender_id,recipient_id").order("created_at", { ascending: false }).limit(300);
+  const s = [];
+  (data || []).forEach(r => { const o = r.sender_id === me.id ? r.recipient_id : r.sender_id; if (!s.includes(o)) s.push(o); });
+  dmPartners = s; renderDMs();
+}
+function reopen() {
+  if (view?.type === "ch") openChannel(channels.find(c => c.id === view.id));
+  else if (view?.type === "dm") openDM(view.uid);
+}
+
+async function openChannel(c) {
+  const v = view = { type: "ch", id: c.id };
+  renderChs(); renderDMs(); closeSide();
+  $("title").textContent = "# " + c.name; $("msgs").innerHTML = ""; last = null;
+  if (roomSub) { sb.removeChannel(roomSub); roomSub = null; }
+  const [{ data: ok }, { data: old }] = await Promise.all([
+    sb.rpc("can_post", { cid: c.id }),
+    sb.from("messages").select("*").eq("channel_id", c.id).order("created_at", { ascending: false }).limit(100)
+  ]);
+  if (view !== v) return;
+  setInput(!!ok, ok ? "Message #" + c.name : "You don't have permission to send messages in this channel");
+  (old || []).reverse().forEach(addMsg); $("msgs").scrollTop = 1e9;
+  roomSub = sb.channel("room-" + c.id).on("postgres_changes",
+    { event: "INSERT", schema: "public", table: "messages", filter: `channel_id=eq.${c.id}` },
+    async p => { if (view !== v) return; if (!profiles[p.new.user_id]) await loadProfiles(); addMsg(p.new); }
+  ).subscribe();
+}
+
+async function openDM(uid) {
+  const v = view = { type: "dm", uid };
+  if (!dmPartners.includes(uid)) dmPartners.unshift(uid);
+  unread.delete(uid); renderChs(); renderDMs(); closeSide();
+  if (roomSub) { sb.removeChannel(roomSub); roomSub = null; }
+  $("title").textContent = "@ " + nameOf(uid); $("msgs").innerHTML = ""; last = null;
+  const { data } = await sb.from("dms").select("*")
+    .or(`and(sender_id.eq.${me.id},recipient_id.eq.${uid}),and(sender_id.eq.${uid},recipient_id.eq.${me.id})`)
+    .order("created_at", { ascending: false }).limit(100);
+  if (view !== v) return;
+  setInput(true, "Message @" + nameOf(uid));
+  (data || []).reverse().forEach(r => addMsg({ user_id: r.sender_id, text: r.text, created_at: r.created_at }));
+  $("msgs").scrollTop = 1e9;
+}
+
+async function send() {
+  const text = $("txt").value.trim();
+  if (!text || !view) return;
+  const { error } = view.type === "ch"
+    ? await sb.from("messages").insert({ channel_id: view.id, text })
+    : await sb.from("dms").insert({ recipient_id: view.uid, text });
+  if (error) alert("Could not send: " + error.message);
+  else $("txt").value = "";
+}
+$("send").onclick = send;
+$("txt").addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+</script>
+</body>
+</html>

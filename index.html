@@ -35,12 +35,12 @@ body {
   transform: translateX(-50%);
   width: max-content;
   max-width: calc(100vw - 28px);
-  min-height: 60px;
+  min-height: 51px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  padding: 8px 11px 8px 15px;
+  gap: 13px;
+  padding: 7px 9px 7px 13px;
   border: 1px solid rgba(190, 220, 230, .15);
   border-radius: 999px;
   background: linear-gradient(135deg, rgba(7, 25, 19, .94), rgba(3, 11, 17, .91));
@@ -53,7 +53,7 @@ body {
   flex: 0 0 auto; text-decoration: none; min-width: 0;
   padding: 0 7px 0 1px;
 }
-.brand img { width: 44px; height: 44px; object-fit: contain; }
+.brand img { width: 37px; height: 37px; object-fit: contain; }
 .brand-name { font-size: 13px; font-weight: 800; letter-spacing: -.35px; color: var(--text); }
 .brand-dot { color: var(--accent); }
 .nav {
@@ -63,8 +63,8 @@ body {
 }
 .nav-btn {
   appearance: none; border: 1px solid transparent; color: #b5c9c2;
-  background: transparent; border-radius: 999px; padding: 10px 10px;
-  font: inherit; font-size: 12.5px; font-weight: 650; cursor: pointer;
+  background: transparent; border-radius: 999px; padding: 8.5px 8.5px;
+  font: inherit; font-size: 10.6px; font-weight: 650; cursor: pointer;
   transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease;
   white-space: nowrap;
 }
@@ -78,7 +78,7 @@ body {
   border-color: rgba(0,255,153,.28);
   box-shadow: inset 0 0 14px rgba(0,255,153,.045), 0 0 12px rgba(0,255,153,.035);
 }
-.nav-btn .icon-svg { margin-right: 7px; }
+.nav-btn .icon-svg { margin-right: 6px; }
 /* Tighten only the space between Online Games and AI. */
 .nav-btn[data-section="ai"] { margin-left: -4px; }
 .page-wrap {
@@ -92,27 +92,27 @@ body {
 @media (max-width: 680px) {
   .topbar {
     top: 10px; width: calc(100vw - 20px); max-width: 520px;
-    min-height: 54px; padding: 7px 8px; gap: 7px;
+    min-height: 46px; padding: 6px 7px; gap: 6px;
   }
   .brand { gap: 5px; padding-right: 5px; }
-  .brand img { width: 38px; height: 38px; }
+  .brand img { width: 32px; height: 32px; }
   .brand-name { display: none; }
   .nav { gap: 1px; padding-left: 6px; min-width: 0; }
-  .nav-btn { padding: 9px 8px; font-size: 11px; }
+  .nav-btn { padding: 7.5px 7px; font-size: 9.5px; }
   .nav-btn .icon-svg { margin-right: 4px; }
 }
 @media (max-width: 430px) {
   .topbar { gap: 4px; }
-  .brand img { width: 34px; height: 34px; }
-  .nav-btn { padding: 9px 7px; font-size: 10.5px; }
+  .brand img { width: 29px; height: 29px; }
+  .nav-btn { padding: 7.5px 6px; font-size: 9px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
 .icon-svg {
-  width: 17px;
-  height: 17px;
+  width: 14.5px;
+  height: 14.5px;
   display: inline-block;
   vertical-align: -3px;
   margin-right: 6px;
@@ -123,13 +123,13 @@ body {
   stroke-linejoin: round;
   flex: 0 0 auto;
 }
-.games-icon { width: 18px; height: 18px; vertical-align: -3px; margin-right: 7px; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.games-icon { width: 15.5px; height: 15.5px; vertical-align: -3px; margin-right: 7px; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .nav-btn.active .icon-svg { filter: drop-shadow(0 0 4px rgba(0,255,153,.25)); }
 .ai-robot-icon {
   stroke-width: 1.3;
-  width: 23px;
-  height: 23px;
-  vertical-align: -6px;
+  width: 19.5px;
+  height: 19.5px;
+  vertical-align: -5px;
   margin-right: 7px;
 }
 @media (max-width: 680px) {
@@ -187,8 +187,8 @@ body { background-image:radial-gradient(ellipse at 18% -5%,var(--season-bg-glow)
 
 <style id="theme-menu-styles">
 .theme-wrap { position: relative; flex: 0 0 auto; padding-left: 7px; border-left: 1px solid var(--season-border-soft); }
-.theme-btn { display: inline-flex; align-items: center; justify-content: center; padding: 9px 12px; }
-.waffle-icon { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; display: block; }
+.theme-btn { display: inline-flex; align-items: center; justify-content: center; padding: 7.5px 10px; }
+.waffle-icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; display: block; }
 .theme-btn[aria-expanded="true"] {
   color: var(--season-accent) !important;
   background: linear-gradient(110deg, rgba(var(--season-accent-rgb), .16), rgba(0,207,255,.07)) !important;
@@ -296,28 +296,28 @@ body.bar-collapsed .bar-tag svg { transform: rotate(180deg); }
 <style id="layout-settings-css">
 /* Layout settings. :where() keeps these rules weaker than the collapsed-menu rules. */
 @media (min-width: 681px) {
-  :where(html[data-menu-size="small"]) .topbar { min-height: 50px; padding: 6px 9px 6px 12px; gap: 12px; }
-  :where(html[data-menu-size="small"]) .brand img { width: 36px; height: 36px; }
-  :where(html[data-menu-size="small"]) .nav-btn { font-size: 11.5px; padding: 8px 8px; }
-  :where(html[data-menu-size="small"]) .icon-svg { width: 15px; height: 15px; }
-  :where(html[data-menu-size="small"]) .games-icon { width: 16px; height: 16px; }
-  :where(html[data-menu-size="small"]) .ai-robot-icon { width: 20px; height: 20px; }
-  :where(html[data-menu-size="small"]) .waffle-icon { width: 24px; height: 24px; }
+  :where(html[data-menu-size="small"]) .topbar { min-height: 42px; padding: 5px 8px 5px 10px; gap: 10px; }
+  :where(html[data-menu-size="small"]) .brand img { width: 31px; height: 31px; }
+  :where(html[data-menu-size="small"]) .nav-btn { font-size: 9.8px; padding: 7px 7px; }
+  :where(html[data-menu-size="small"]) .icon-svg { width: 12.8px; height: 12.8px; }
+  :where(html[data-menu-size="small"]) .games-icon { width: 13.6px; height: 13.6px; }
+  :where(html[data-menu-size="small"]) .ai-robot-icon { width: 17px; height: 17px; }
+  :where(html[data-menu-size="small"]) .waffle-icon { width: 20.5px; height: 20.5px; }
 
-  :where(html[data-menu-size="large"]) .topbar { min-height: 72px; padding: 10px 14px 10px 18px; gap: 20px; }
-  :where(html[data-menu-size="large"]) .brand img { width: 52px; height: 52px; }
-  :where(html[data-menu-size="large"]) .nav-btn { font-size: 14.5px; padding: 12px 13px; }
-  :where(html[data-menu-size="large"]) .icon-svg { width: 20px; height: 20px; }
-  :where(html[data-menu-size="large"]) .games-icon { width: 21px; height: 21px; }
-  :where(html[data-menu-size="large"]) .ai-robot-icon { width: 26px; height: 26px; }
-  :where(html[data-menu-size="large"]) .waffle-icon { width: 32px; height: 32px; }
+  :where(html[data-menu-size="large"]) .topbar { min-height: 61px; padding: 8.5px 12px 8.5px 15px; gap: 17px; }
+  :where(html[data-menu-size="large"]) .brand img { width: 44px; height: 44px; }
+  :where(html[data-menu-size="large"]) .nav-btn { font-size: 12.3px; padding: 10px 11px; }
+  :where(html[data-menu-size="large"]) .icon-svg { width: 17px; height: 17px; }
+  :where(html[data-menu-size="large"]) .games-icon { width: 18px; height: 18px; }
+  :where(html[data-menu-size="large"]) .ai-robot-icon { width: 22px; height: 22px; }
+  :where(html[data-menu-size="large"]) .waffle-icon { width: 27px; height: 27px; }
 }
 @media (min-width: 431px) {
-  html[data-nav-labels="icons"] .nav .nav-btn { font-size: 0; padding: 10px 13px; }
+  html[data-nav-labels="icons"] .nav .nav-btn { font-size: 0; padding: 8.5px 11px; }
   html[data-nav-labels="icons"] .nav .nav-btn .icon-svg { margin-right: 0; }
 }
 html[data-nav-labels="text"] .nav .nav-btn .icon-svg { display: none; }
-html[data-nav-labels="text"] .nav .nav-btn { padding: 10px 14px; }
+html[data-nav-labels="text"] .nav .nav-btn { padding: 8.5px 12px; }
 
 
 /* ===== Menu position ===== */
@@ -535,6 +535,12 @@ html[data-menu-pos="right"] .topbar.is-collapsed { flex-direction: column; }
 .acct-msg.ok { border-color: var(--season-border); color: var(--season-accent); }
 [hidden] { display: none !important; }
 </style>
+<style id="chat-icon-css">
+.nav-btn .chat-icon { width: 16.5px; height: 16.5px; vertical-align: -5px; stroke-width: 1.7; }
+html[data-menu-size="small"] .nav-btn .chat-icon { width: 14.5px; height: 14.5px; }
+html[data-menu-size="large"] .nav-btn .chat-icon { width: 19px; height: 19px; }
+@media (max-width: 680px) { .nav-btn .chat-icon { width: 15px; height: 15px; } }
+</style>
 </head>
 <body>
 
@@ -547,6 +553,7 @@ html[data-menu-pos="right"] .topbar.is-collapsed { flex-direction: column; }
     <button class="nav-btn" type="button" data-section="music"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Music</button>
     <button class="nav-btn" type="button" data-section="online-games"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 18.5a4.5 4.5 0 0 1 .3-9A6 6 0 0 1 18 8a4.2 4.2 0 1 1 .5 10.5Z"/></svg>Online Games</button>
     <button class="nav-btn" type="button" data-section="ai"><svg class="icon-svg ai-robot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5V3.2" stroke-width="1.2"/><circle cx="12" cy="2" r="1.25"/><rect x="5" y="6.5" width="14" height="13" rx="4"/><circle cx="9" cy="12" r=".8" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r=".8" fill="currentColor" stroke="none"/><path d="M9 16h6"/></svg>AI</button>
+    <button class="nav-btn" type="button" data-section="chat"><svg class="icon-svg chat-icon" viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(24 0) scale(-1 1)"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 9h10M7 13h6"/></g></svg>Chat</button>
   </nav>
   <div class="theme-wrap">
     <button class="nav-btn theme-btn" id="themeBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="themeMenu" aria-label="Settings" title="Settings"><svg class="waffle-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
@@ -657,7 +664,8 @@ html[data-menu-pos="right"] .topbar.is-collapsed { flex-direction: column; }
     movies: 'movies.html',
     music: 'music.html',
     'online-games': 'science.html',
-    ai: 'ai.html'
+    ai: 'ai.html',
+    chat: 'chat.html'
   };
   const labels = {
     games: 'Games',
@@ -665,7 +673,8 @@ html[data-menu-pos="right"] .topbar.is-collapsed { flex-direction: column; }
     movies: 'Movies',
     music: 'Music',
     'online-games': 'Online Games',
-    ai: 'AI'
+    ai: 'AI',
+    chat: 'Chat'
   };
   const frame = document.getElementById('sectionFrame');
   const buttons = [...document.querySelectorAll('[data-section]')];
