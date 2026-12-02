@@ -24,8 +24,16 @@ input::placeholder{color:var(--text-muted);opacity:1}
 input:hover:not(:disabled),input:focus{border-color:rgba(var(--season-accent-rgb),.75);box-shadow:0 0 0 3px rgba(var(--season-accent-rgb),.16),0 0 20px rgba(var(--season-accent-rgb),.22)}
 
 #app{display:none;height:100vh}
-#rail{width:72px;padding:12px 0;display:flex;flex-direction:column;align-items:center;gap:8px;background:rgba(0,0,0,.35);border-right:1px solid var(--season-accent-border)}
+#rail{width:72px;padding:12px 0;display:flex;flex-direction:column;align-items:center;gap:8px;overflow-y:auto;scrollbar-width:none;background:rgba(0,0,0,.35);border-right:1px solid var(--season-accent-border)}
 .ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;background:var(--nav-bg);border:1px solid var(--season-accent-border);color:var(--secondary-color);transition:var(--transition);cursor:pointer}
+#rail::-webkit-scrollbar{display:none}
+#rpeople{display:flex;flex-direction:column;align-items:center;gap:8px}
+.rsep{width:32px;height:2px;border-radius:2px;background:var(--season-accent-border);flex:none}
+.ic{position:relative;flex:none}
+.ic.pr{padding:0}
+.ic.pr .av{width:100%;height:100%;font-size:18px;border-radius:inherit}
+.ic.unread::after{content:"";position:absolute;right:-3px;bottom:-3px;width:13px;height:13px;border-radius:50%;background:var(--season-accent);border:2px solid #000}
+.ic img{width:34px;height:34px;object-fit:contain}
 .ic:hover,.ic.act{border-radius:16px;box-shadow:0 8px 25px var(--season-accent-soft)}
 #side{width:250px;display:flex;flex-direction:column;background:var(--panel-bg);border-right:1px solid var(--season-accent-border)}
 .sh{padding:16px;font-weight:800;border-bottom:1px solid var(--season-accent-border);box-shadow:0 1px 8px rgba(0,0,0,.3)}
@@ -74,7 +82,7 @@ input:hover:not(:disabled),input:focus{border-color:rgba(var(--season-accent-rgb
 .sw i{width:12px;height:12px;border-radius:50%;display:block}
 .sw.act{border-color:var(--season-accent);color:var(--secondary-color)}
 @media(max-width:900px){#mem{display:none}}
-@media(max-width:700px){#rail{display:none}#burger{display:block}#side{position:fixed;z-index:5;left:-270px;top:0;bottom:0;transition:left .25s}#side.open{left:0}}
+@media(max-width:700px){#rail{width:58px}.ic{width:42px;height:42px}.rsep{width:26px}#burger{display:block}#side{position:fixed;z-index:5;left:-270px;top:0;bottom:0;transition:left .25s}#side.open{left:58px}}
 </style>
 </head>
 <body data-season="iconic">
@@ -98,19 +106,15 @@ input:hover:not(:disabled),input:focus{border-color:rgba(var(--season-accent-rgb
   <input id="sn" maxlength="20" autocomplete="off">
   <div class="err" id="snerr"></div>
   <button id="snsave">Save username</button>
-  <div class="lbl" style="padding-left:0">THEME</div>
-  <div class="row" id="themes"></div>
-  <div class="lbl" style="padding-left:0">ACCOUNT</div>
-  <div class="row"><button id="out">Sign out / switch account</button><button id="sclose">Close</button></div>
+  <div class="row"><button id="sclose">Close</button></div>
 </div></div>
 
 <div id="app">
-  <nav id="rail"><div class="ic act" title="Geeked Chat">G</div></nav>
+  <nav id="rail"><div class="ic act" id="home" title="Geeked Chat"><img src="https://i.postimg.cc/Bv879tqb/Screenshot-2026-10-29-201630-removebg-preview.png" alt="Geeked"></div><div class="rsep"></div><div id="rpeople"></div></nav>
   <aside id="side">
     <div class="sh">Geeked Chat</div>
     <div class="sc">
       <div id="chs"></div>
-      <div class="lbl">DIRECT MESSAGES</div><div id="dml"></div>
     </div>
     <div id="me"><div id="meav"></div><div class="mn"><b id="men"></b><small id="mee"></small></div><button id="gear" title="Settings">⚙</button></div>
   </aside>
@@ -132,8 +136,8 @@ const h = (t, c, x) => { const e = document.createElement(t); if (c) e.className
 let me = null, booted = null, profiles = {}, channels = [], dmPartners = [], unread = new Set();
 let view = null, last = null, roomSub = null, dmSub = null, timer = null;
 
-/* ---------- themes (same seasons as movies.html) ---------- */
-const SEASONS = { iconic:["Iconic","#00ff99"], october:["October","#ff922e"], "november-brown":["Brown","#c18a59"], "winter-blue":["Winter","#9bdcff"], "february-pink":["Pink","#ffb6d5"] };
+/* ---------- theme: follows the site menu (index.html) ---------- */
+const THEMES = ["iconic", "october", "november-brown", "winter-blue", "february-pink"];
 function autoSeason() {
   const n = new Date(), m = n.getMonth(), d = n.getDate();
   if (m === 9) return "october";
@@ -142,18 +146,13 @@ function autoSeason() {
   if (m === 1) return "february-pink";
   return "iconic";
 }
+function setSeason(t) { if (THEMES.includes(t)) document.body.dataset.season = t; }
 function applyTheme() {
-  const t = localStorage.getItem("gc_theme") || "auto";
-  document.body.dataset.season = t === "auto" ? autoSeason() : t;
-  $("themes").innerHTML = "";
-  [["auto", ["Auto", "var(--season-accent)"]], ...Object.entries(SEASONS)].forEach(([k, [label, col]]) => {
-    const b = h("button", "sw" + (k === t ? " act" : ""));
-    const dot = h("i"); dot.style.background = col;
-    b.append(dot, label);
-    b.onclick = () => { localStorage.setItem("gc_theme", k); applyTheme(); };
-    $("themes").append(b);
-  });
+  let t = null; try { t = localStorage.getItem("siteTheme"); } catch (e) {}
+  setSeason(THEMES.includes(t) ? t : autoSeason());
 }
+window.addEventListener("message", e => { if (e.source === window.parent) setSeason(e.data?.siteTheme?.theme); });
+window.addEventListener("storage", e => { if (e.key === "siteTheme") applyTheme(); });
 applyTheme();
 
 /* ---------- helpers ---------- */
@@ -229,7 +228,7 @@ $("un").addEventListener("keydown", e => { if (e.key === "Enter") $("unsave").cl
 /* ---------- settings ---------- */
 $("gear").onclick = () => {
   $("sn").value = nameOf(me.id); $("snerr").textContent = ""; $("semail").textContent = me.email;
-  applyTheme(); $("settings").style.display = "flex";
+  $("settings").style.display = "flex";
 };
 $("sclose").onclick = () => $("settings").style.display = "none";
 $("settings").onclick = e => { if (e.target === $("settings")) $("settings").style.display = "none"; };
@@ -238,7 +237,6 @@ $("snsave").onclick = async () => {
   $("snerr").textContent = e || "";
   if (!e) reopen();
 };
-$("out").onclick = async () => { $("settings").style.display = "none"; await sb.auth.signOut(); };
 
 /* ---------- rendering ---------- */
 function renderMe() {
@@ -262,15 +260,18 @@ function renderChs() {
   });
 }
 function renderDMs() {
-  $("dml").innerHTML = "";
-  if (!dmPartners.length) $("dml").append(h("div", "item", "Click a member to start a DM"));
-  dmPartners.forEach(uid => {
-    const el = h("div", "item" + (view?.type === "dm" && view.uid === uid ? " act" : "") + (unread.has(uid) ? " unread" : ""));
-    el.append(avatar(uid), h("span", "", nameOf(uid)));
-    el.onclick = () => openDM(uid);
-    $("dml").append(el);
+  const box = $("rpeople"); box.innerHTML = "";
+  $("home").classList.toggle("act", view?.type !== "dm");
+  const others = Object.keys(profiles).filter(id => id !== me.id);
+  const order = [...dmPartners.filter(id => others.includes(id)),
+    ...others.filter(id => !dmPartners.includes(id)).sort((a, b) => nameOf(a).localeCompare(nameOf(b)))];
+  order.forEach(uid => {
+    const el = h("div", "ic pr" + (view?.type === "dm" && view.uid === uid ? " act" : "") + (unread.has(uid) ? " unread" : ""));
+    el.title = nameOf(uid); el.append(avatar(uid)); el.onclick = () => openDM(uid);
+    box.append(el);
   });
 }
+$("home").onclick = () => { const f = channels.find(c => !c.restricted) || channels[0]; if (f) openChannel(f); };
 function renderMembers() {
   const list = Object.values(profiles).sort((a, b) => a.username.localeCompare(b.username));
   $("mc").textContent = list.length; $("ml").innerHTML = "";
@@ -313,8 +314,12 @@ function start() {
   loadDMs(); loadChannels();
 }
 async function loadChannels() {
-  const { data } = await sb.from("channels").select("*").order("position").order("name");
-  channels = data || []; renderChs();
+  let { data, error } = await sb.from("channels").select("*").order("position").order("name");
+  if (error) ({ data, error } = await sb.from("channels").select("*").order("name"));
+  if (error) { $("chs").replaceChildren(h("div", "item", "Couldn't load channels: " + error.message)); return; }
+  channels = data || [];
+  if (!channels.length) { $("chs").replaceChildren(h("div", "item", "No channels found yet")); return; }
+  renderChs();
   const first = channels.find(c => !c.restricted) || channels[0];
   if (first) openChannel(first);
 }
