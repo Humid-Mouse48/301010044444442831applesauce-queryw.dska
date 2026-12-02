@@ -66,7 +66,15 @@ input:hover:not(:disabled),input:focus{border-color:rgba(var(--season-accent-rgb
 .mh b{color:var(--secondary-color);margin-right:8px}
 .mh small{color:var(--text-muted);font-size:11px}
 .mt{line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
-#bar{display:flex;gap:8px;padding:0 18px 18px}
+#bar{position:relative;display:flex;align-items:center;gap:8px;padding:0 18px 18px}
+#att,#emoBtn,#send{width:42px;height:42px;padding:0;display:grid;place-items:center;border-radius:50%;flex:none;font-size:18px}
+#send:not(:disabled){background:var(--season-accent);border-color:transparent;color:#000}
+#emo{display:none;position:absolute;right:18px;bottom:64px;width:300px;max-height:220px;overflow:auto;padding:8px;border-radius:14px;background:var(--panel-bg);border:1px solid var(--season-accent-border);box-shadow:0 12px 36px rgba(0,0,0,.5);grid-template-columns:repeat(8,1fr);gap:2px;z-index:6}
+#emo.open{display:grid}
+#emo button{border:0;background:none;padding:4px;font-size:20px;border-radius:8px;line-height:1}
+#emo button:hover{background:rgba(255,255,255,.1)}
+.mt a{color:var(--secondary-color)}
+.mt img{display:block;max-width:min(320px,100%);max-height:320px;margin-top:4px;border-radius:10px;cursor:zoom-in}
 #txt{flex:1;padding:12px 18px;border-radius:50px}
 #mem{width:230px;background:var(--card-bg);border-left:1px solid var(--season-accent-border);overflow:auto;padding:8px}
 .mrow{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:14px;color:var(--text-muted);font-weight:600}
@@ -121,7 +129,14 @@ input:hover:not(:disabled),input:focus{border-color:rgba(var(--season-accent-rgb
   <main id="chat">
     <header><button id="burger">☰</button><span id="title">Pick a channel</span></header>
     <div id="msgs"></div>
-    <div id="bar"><input id="txt" maxlength="500" placeholder="Pick a channel" disabled autocomplete="off"><button id="send" disabled>Send</button></div>
+    <div id="bar">
+      <div id="emo"></div>
+      <button id="att" title="Add an image" aria-label="Add an image" disabled>＋</button>
+      <input id="txt" maxlength="500" placeholder="Pick a channel" disabled autocomplete="off">
+      <button id="emoBtn" title="Emoji" aria-label="Emoji" disabled>😊</button>
+      <button id="send" title="Send" aria-label="Send" disabled><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <input type="file" id="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+    </div>
   </main>
   <aside id="mem"><div class="lbl">MEMBERS — <span id="mc">0</span></div><div id="ml"></div></aside>
 </div>
@@ -129,7 +144,9 @@ input:hover:not(:disabled),input:focus{border-color:rgba(var(--season-accent-rgb
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-const sb = createClient("https://qmxzlgftdtrmqlkmythc.supabase.co", "sb_publishable_m3_Ry6pJqb8JJGu0zNxOrw_95DjdeOG");
+const SB_URL = "https://qmxzlgftdtrmqlkmythc.supabase.co";
+const IMG_BASE = SB_URL + "/storage/v1/object/public/chat-images/";
+const sb = createClient(SB_URL, "sb_publishable_m3_Ry6pJqb8JJGu0zNxOrw_95DjdeOG");
 const $ = id => document.getElementById(id);
 const h = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 
@@ -281,6 +298,19 @@ function renderMembers() {
     $("ml").append(r);
   });
 }
+function body(text) {
+  const d = h("div", "mt");
+  if (text.startsWith(IMG_BASE) && !/\s/.test(text)) {
+    const a = h("a"); a.href = text; a.target = "_blank"; a.rel = "noopener";
+    const i = h("img"); i.src = text; i.loading = "lazy"; i.alt = "image"; a.append(i); d.append(a);
+    return d;
+  }
+  text.split(/(https?:\/\/[^\s<>"]+)/g).forEach((part, k) => {
+    if (k % 2) { const a = h("a", "", part); a.href = part; a.target = "_blank"; a.rel = "noopener noreferrer"; d.append(a); }
+    else d.append(document.createTextNode(part));
+  });
+  return d;
+}
 function addMsg(m) {
   const g = last && last.user_id === m.user_id && new Date(m.created_at) - new Date(last.created_at) < 3e5;
   last = m;
@@ -290,11 +320,11 @@ function addMsg(m) {
     d.append(avatar(m.user_id));
     const t = h("div", "mh"); t.append(h("b", "", nameOf(m.user_id)), h("small", "", fmt(m.created_at))); b.append(t);
   }
-  b.append(h("div", "mt", m.text)); d.append(b);
+  b.append(body(m.text)); d.append(b);
   const box = $("msgs"), near = box.scrollHeight - box.scrollTop - box.clientHeight < 140;
-  box.append(d); if (near) box.scrollTop = 1e9;
+  box.append(d); if (near) { box.scrollTop = 1e9; d.querySelectorAll("img").forEach(i => i.addEventListener("load", () => box.scrollTop = 1e9)); }
 }
-function setInput(can, ph) { $("txt").disabled = !can; $("send").disabled = !can; $("txt").placeholder = ph; }
+function setInput(can, ph) { ["txt", "send", "att", "emoBtn"].forEach(id => $(id).disabled = !can); $("txt").placeholder = ph; if (!can) $("emo").classList.remove("open"); }
 
 /* ---------- app ---------- */
 function start() {
@@ -338,6 +368,7 @@ async function openChannel(c) {
   const v = view = { type: "ch", id: c.id };
   renderChs(); renderDMs(); closeSide();
   $("title").textContent = "# " + c.name; $("msgs").innerHTML = ""; last = null;
+  setInput(false, "Message #" + c.name);
   if (roomSub) { sb.removeChannel(roomSub); roomSub = null; }
   const [{ data: ok }, { data: old }] = await Promise.all([
     sb.rpc("can_post", { cid: c.id }),
@@ -358,6 +389,7 @@ async function openDM(uid) {
   unread.delete(uid); renderChs(); renderDMs(); closeSide();
   if (roomSub) { sb.removeChannel(roomSub); roomSub = null; }
   $("title").textContent = "@ " + nameOf(uid); $("msgs").innerHTML = ""; last = null;
+  setInput(false, "Message @" + nameOf(uid));
   const { data } = await sb.from("dms").select("*")
     .or(`and(sender_id.eq.${me.id},recipient_id.eq.${uid}),and(sender_id.eq.${uid},recipient_id.eq.${me.id})`)
     .order("created_at", { ascending: false }).limit(100);
@@ -367,15 +399,53 @@ async function openDM(uid) {
   $("msgs").scrollTop = 1e9;
 }
 
+async function sendText(text) {
+  if (!text || !view) return false;
+  const { error } = view.type === "ch"
+    ? await sb.from("messages").insert({ channel_id: view.id, text, user_id: me.id })
+    : await sb.from("dms").insert({ recipient_id: view.uid, text, sender_id: me.id });
+  if (error) {
+    if (error.code === "42501" && view.type === "ch") {
+      const { data: ok, error: e2 } = await sb.rpc("can_post", { cid: view.id });
+      alert("The database blocked this post.\nSigned in as: " + me.email + "\nChannel: " + $("title").textContent +
+        "\nAllowed to post here: " + (e2 ? "check failed (" + e2.message + ")" : ok));
+    } else alert("Could not send: " + error.message);
+    return false;
+  }
+  return true;
+}
 async function send() {
   const text = $("txt").value.trim();
-  if (!text || !view) return;
-  const { error } = view.type === "ch"
-    ? await sb.from("messages").insert({ channel_id: view.id, text })
-    : await sb.from("dms").insert({ recipient_id: view.uid, text });
-  if (error) alert("Could not send: " + error.message);
-  else $("txt").value = "";
+  if (text && await sendText(text)) $("txt").value = "";
 }
+async function uploadImage(file) {
+  if (!file || !view || $("txt").disabled) return;
+  if (!/^image\/(png|jpe?g|gif|webp)$/.test(file.type)) return alert("Only PNG, JPG, GIF or WebP images.");
+  if (file.size > 5 * 1024 * 1024) return alert("Images must be under 5 MB.");
+  const ext = file.type.split("/")[1].replace("jpeg", "jpg");
+  const path = `${me.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  $("att").disabled = true;
+  const { error } = await sb.storage.from("chat-images").upload(path, file, { contentType: file.type });
+  $("att").disabled = $("txt").disabled;
+  if (error) return alert("Upload failed: " + error.message);
+  await sendText(sb.storage.from("chat-images").getPublicUrl(path).data.publicUrl);
+}
+$("att").onclick = () => $("file").click();
+$("file").onchange = () => { uploadImage($("file").files[0]); $("file").value = ""; };
+$("txt").addEventListener("paste", e => {
+  const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith("image/"));
+  if (f) { e.preventDefault(); uploadImage(f); }
+});
+$("chat").addEventListener("dragover", e => e.preventDefault());
+$("chat").addEventListener("drop", e => { e.preventDefault(); const f = [...e.dataTransfer.files].find(x => x.type.startsWith("image/")); if (f) uploadImage(f); });
+
+"😀 😁 😂 🤣 😊 😍 😘 😎 🤔 😅 😭 😡 🥺 😴 🤯 🥳 👍 👎 👏 🙌 🙏 💪 👀 🔥 ✨ 💯 🧡 💙 💚 💜 💔 🎉 🎮 🏆 💀 👻 🤡 🤖 🐸 🐶 🐱 🍕 🍔 🍟 🍿 ⚽ 🏀 🎧 🎵 📌 🔗 ✅ ❌ ❗ ❓ 💡 🚀 🌈 🌙 ⭐ 😤 😬 🙄 😜 🤝 👋".split(" ").forEach(em => {
+  const b = h("button", "", em); b.type = "button";
+  b.onclick = () => { const t = $("txt"), i = t.selectionStart ?? t.value.length; t.setRangeText(em, i, t.selectionEnd ?? i, "end"); t.focus(); };
+  $("emo").append(b);
+});
+$("emoBtn").onclick = e => { e.stopPropagation(); $("emo").classList.toggle("open"); };
+document.addEventListener("click", e => { if (!$("emo").contains(e.target)) $("emo").classList.remove("open"); });
 $("send").onclick = send;
 $("txt").addEventListener("keydown", e => { if (e.key === "Enter") send(); });
 </script>
