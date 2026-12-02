@@ -67,8 +67,15 @@ input:hover:not(:disabled),input:focus{border-color:rgba(var(--season-accent-rgb
 .mh small{color:var(--text-muted);font-size:11px}
 .mt{line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
 #bar{position:relative;display:flex;align-items:center;gap:8px;padding:0 18px 18px}
-#att,#emoBtn,#send{width:42px;height:42px;padding:0;display:grid;place-items:center;border-radius:50%;flex:none;font-size:18px}
-#send:not(:disabled){background:var(--season-accent);border-color:transparent;color:#000}
+#att{width:42px;height:42px;padding:0;display:grid;place-items:center;border-radius:50%;flex:none;font-size:18px}
+#field{flex:1;min-width:0;display:flex;align-items:center;gap:2px;padding:4px 5px 4px 4px;border-radius:50px;background:var(--card-bg);border:1px solid var(--season-accent-border);transition:var(--transition)}
+#field:hover,#field:focus-within{border-color:rgba(var(--season-accent-rgb),.75);box-shadow:0 0 0 3px rgba(var(--season-accent-rgb),.16),0 0 20px rgba(var(--season-accent-rgb),.22)}
+#field #txt{flex:1;min-width:0;border:0;background:none;box-shadow:none;border-radius:0;padding:8px 6px 8px 14px}
+#field #txt:hover,#field #txt:focus{border:0;box-shadow:none}
+#emoBtn,#send{width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:50%;flex:none;font-size:18px;border:0;background:none}
+#emoBtn:hover:not(:disabled){background:rgba(255,255,255,.1)}
+#send:not(:disabled){background:var(--season-accent);color:#000}
+#send:not(:disabled):hover{color:#000;filter:brightness(1.12)}
 #emo{display:none;position:absolute;right:18px;bottom:64px;width:300px;max-height:220px;overflow:auto;padding:8px;border-radius:14px;background:var(--panel-bg);border:1px solid var(--season-accent-border);box-shadow:0 12px 36px rgba(0,0,0,.5);grid-template-columns:repeat(8,1fr);gap:2px;z-index:6}
 #emo.open{display:grid}
 #emo button{border:0;background:none;padding:4px;font-size:20px;border-radius:8px;line-height:1}
@@ -132,9 +139,9 @@ input:hover:not(:disabled),input:focus{border-color:rgba(var(--season-accent-rgb
     <div id="bar">
       <div id="emo"></div>
       <button id="att" title="Add an image" aria-label="Add an image" disabled>＋</button>
-      <input id="txt" maxlength="500" placeholder="Pick a channel" disabled autocomplete="off">
+      <div id="field"><input id="txt" maxlength="500" placeholder="Pick a channel" disabled autocomplete="off">
       <button id="emoBtn" title="Emoji" aria-label="Emoji" disabled>😊</button>
-      <button id="send" title="Send" aria-label="Send" disabled><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <button id="send" title="Send" aria-label="Send" disabled><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
       <input type="file" id="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
     </div>
   </main>
@@ -408,7 +415,7 @@ async function sendText(text) {
     if (error.code === "42501" && view.type === "ch") {
       const { data: ok, error: e2 } = await sb.rpc("can_post", { cid: view.id });
       alert("The database blocked this post.\nSigned in as: " + me.email + "\nChannel: " + $("title").textContent +
-        "\nAllowed to post here: " + (e2 ? "check failed (" + e2.message + ")" : ok));
+        "\nAllowed to post here: " + (e2 ? "check failed (" + e2.message + ")" : ok) + "\nDatabase said: " + error.message);
     } else alert("Could not send: " + error.message);
     return false;
   }
