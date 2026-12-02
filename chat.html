@@ -158,7 +158,7 @@ const $ = id => document.getElementById(id);
 const h = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 
 let me = null, booted = null, profiles = {}, channels = [], dmPartners = [], unread = new Set();
-let view = null, last = null, roomSub = null, dmSub = null, timer = null;
+let view = null, last = null, roomSub = null, dmSub = null, timer = null, seenMessages = new Set();
 
 /* ---------- theme: follows the site menu (index.html) ---------- */
 const THEMES = ["iconic", "october", "november-brown", "winter-blue", "february-pink"];
@@ -374,20 +374,33 @@ function reopen() {
 async function openChannel(c) {
   const v = view = { type: "ch", id: c.id };
   renderChs(); renderDMs(); closeSide();
-  $("title").textContent = "# " + c.name; $("msgs").innerHTML = ""; last = null;
+  $("title").textContent = "# " + c.name; $("msgs").innerHTML = ""; last = null; seenMessages = new Set();
   setInput(false, "Message #" + c.name);
   if (roomSub) { sb.removeChannel(roomSub); roomSub = null; }
-  const [{ data: ok }, { data: old }] = await Promise.all([
+  roomSub = sb.channel("room-" + c.id)
+    .on("postgres_changes",
+      { event: "INSERT", schema: "public", table: "messages", filter: `channel_id=eq.${c.id}` },
+      async p => {
+        if (view !== v || !me) return;
+        if (!profiles[p.new.user_id]) await loadProfiles();
+        if (view === v) addMsg(p.new);
+      }
+    )
+    .subscribe(status => {
+      if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        console.warn("Channel realtime subscription status:", status, c.id);
+      }
+    });
+
+  const [{ data: ok }, { data: old, error: historyError }] = await Promise.all([
     sb.rpc("can_post", { cid: c.id }),
     sb.from("messages").select("*").eq("channel_id", c.id).order("created_at", { ascending: false }).limit(100)
   ]);
   if (view !== v) return;
   setInput(!!ok, ok ? "Message #" + c.name : "You don't have permission to send messages in this channel");
-  (old || []).reverse().forEach(addMsg); $("msgs").scrollTop = 1e9;
-  roomSub = sb.channel("room-" + c.id).on("postgres_changes",
-    { event: "INSERT", schema: "public", table: "messages", filter: `channel_id=eq.${c.id}` },
-    async p => { if (view !== v) return; if (!profiles[p.new.user_id]) await loadProfiles(); addMsg(p.new); }
-  ).subscribe();
+  if (historyError) console.error("Could not load channel messages:", historyError);
+  (old || []).reverse().forEach(addMsg);
+  $("msgs").scrollTop = 1e9;
 }
 
 async function openDM(uid) {
@@ -395,14 +408,14 @@ async function openDM(uid) {
   if (!dmPartners.includes(uid)) dmPartners.unshift(uid);
   unread.delete(uid); renderChs(); renderDMs(); closeSide();
   if (roomSub) { sb.removeChannel(roomSub); roomSub = null; }
-  $("title").textContent = "@ " + nameOf(uid); $("msgs").innerHTML = ""; last = null;
+  $("title").textContent = "@ " + nameOf(uid); $("msgs").innerHTML = ""; last = null; seenMessages = new Set();
   setInput(false, "Message @" + nameOf(uid));
   const { data } = await sb.from("dms").select("*")
     .or(`and(sender_id.eq.${me.id},recipient_id.eq.${uid}),and(sender_id.eq.${uid},recipient_id.eq.${me.id})`)
     .order("created_at", { ascending: false }).limit(100);
   if (view !== v) return;
   setInput(true, "Message @" + nameOf(uid));
-  (data || []).reverse().forEach(r => addMsg({ user_id: r.sender_id, text: r.text, created_at: r.created_at }));
+  (data || []).reverse().forEach(r => addMsg({ id: r.id, user_id: r.sender_id, text: r.text, created_at: r.created_at }));
   $("msgs").scrollTop = 1e9;
 }
 
