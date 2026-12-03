@@ -140,6 +140,14 @@ input:hover:not(:disabled),input:focus{border-color:rgba(var(--season-accent-rgb
 #ptmod{display:none;gap:8px;align-items:center;justify-content:center;margin:12px 0 4px;flex-wrap:wrap}
 #ptsel{background:var(--card-bg);color:var(--text-main);border:1px solid var(--season-accent-border);border-radius:8px;padding:8px 10px;font:inherit}
 #ptinfo{display:none;color:#f0b232;font-size:13px;font-weight:700;margin:8px 0 0}
+#gifBtn{display:grid;place-items:center}
+#gifBtn svg{width:22px;height:12px;display:block}
+
+/* ---------- role badges ---------- */
+.rb{display:inline-flex;vertical-align:middle;margin:0 8px 0 -2px;flex:none}
+.rb svg{width:16px;height:16px;display:block}
+#pname .rb{margin:0 0 0 6px}
+.mrow .rb{margin:0 0 0 -2px}
 </style>
 <style id="math-look">
 /* same look as math.html: floating glass panels on the seasonal background */
@@ -233,7 +241,7 @@ button:hover:not(:disabled){background:var(--season-panel-hover);color:var(--sea
       <div id="gifp"><div class="gh"><input id="gifq" placeholder="Search GIFs" autocomplete="off"></div><div id="gifg"></div><div class="gf">Powered by KLIPY</div></div>
       <button id="att" title="Add an image" aria-label="Add an image" disabled>＋</button>
       <div id="field"><input id="txt" maxlength="500" placeholder="Pick a channel" disabled autocomplete="off">
-      <button id="gifBtn" title="GIFs" aria-label="GIFs" disabled>GIF</button>
+      <button id="gifBtn" title="GIFs" aria-label="GIFs" disabled><svg viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.8 2.6C5.3 1.9 4.5 1.5 3.6 1.5C1.9 1.5 0.8 3 0.8 5S1.9 8.5 3.6 8.5C5 8.5 5.9 7.6 5.9 6.2V5.2H3.7"/><path d="M9.2 1.5V8.5"/><path d="M12.7 8.5V1.5H17.6M12.7 5H16.6"/></svg></button>
       <button id="emoBtn" title="Emoji" aria-label="Emoji" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M7.9 14.2c.9 1.8 2.4 2.8 4.1 2.8s3.2-1 4.1-2.8"/><circle cx="9" cy="9.6" r="1.15" fill="currentColor" stroke="none"/><circle cx="15" cy="9.6" r="1.15" fill="currentColor" stroke="none"/></svg></button>
       <button id="send" class="empty" title="Send" aria-label="Send" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></button></div>
       <input type="file" id="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
@@ -254,7 +262,7 @@ const h = (t, c, x) => { const e = document.createElement(t); if (c) e.className
 
 let online = new Set(), presenceSub = null;
 let me = null, booted = null, profiles = {}, channels = [], dmPartners = [], unread = new Set();
-let seen = new Set(), pollTimer = null, msgList = [], isMod = false, timeouts = {}, inputCan = false, inputPh = "";
+let seen = new Set(), pollTimer = null, msgList = [], isMod = false, isOwner = false, roles = {}, timeouts = {}, inputCan = false, inputPh = "";
 let view = null, last = null, roomSub = null, dmSub = null, timer = null;
 
 /* ---------- theme: follows the site menu (index.html) ---------- */
@@ -319,7 +327,7 @@ async function boot(u) {
   if (roomSub) { sb.removeChannel(roomSub); roomSub = null; }
   if (dmSub) { sb.removeChannel(dmSub); dmSub = null; }
   if (presenceSub) { sb.removeChannel(presenceSub); presenceSub = null; }
-  online = new Set(); isMod = false; timeouts = {}; msgList = [];
+  online = new Set(); isMod = false; isOwner = false; roles = {}; timeouts = {}; msgList = [];
   clearInterval(timer); clearInterval(pollTimer); view = null;
   if (!u) { $("app").style.display = "none"; $("uname").style.display = "none"; $("login").style.display = "flex"; return; }
   $("login").style.display = "none";
@@ -411,18 +419,19 @@ $("rmav").onclick = async () => {
 };
 
 /* ---------- profile card ---------- */
-function showProfile(uid) {
+function showProfile(uid, fresh) {
   const p = profiles[uid]; if (!p) return;
+  if (!fresh && isMod) loadTimeouts().then(() => { if ($("profile").style.display === "flex") showProfile(uid, true); });
   const mine = uid === me.id;
   $("pav").replaceChildren(avatar(uid));
-  $("pname").textContent = p.username + (mine ? " (you)" : "");
+  $("pname").textContent = p.username + (mine ? " (you)" : ""); { const bd = badge(uid); if (bd) $("pname").append(bd); }
   $("pbio").textContent = p.bio || "No bio yet.";
   $("pmsg").style.display = mine ? "none" : ""; $("pedit").style.display = mine ? "" : "none";
   $("pmsg").onclick = () => { $("profile").style.display = "none"; openDM(uid); };
   $("pedit").onclick = () => { $("profile").style.display = "none"; $("gear").click(); };
-  const t = timedOutUntil(uid), canMod = isMod && !mine;
+  const t = timedOutUntil(uid), canMod = isMod && !mine && roles[uid] !== "owner" && !(roles[uid] === "mod" && !isOwner);
   $("ptmod").style.display = canMod ? "flex" : "none";
-  $("ptclear").style.display = t ? "" : "none";
+  $("ptclear").style.display = t ? "" : "none"; $("ptsel").style.display = $("ptbtn").style.display = t ? "none" : "";
   $("ptinfo").style.display = t ? "block" : "none"; $("ptinfo").textContent = t ? "Timed out until " + fmt(t) : "";
   const setTO = async mins => {
     const { error } = await sb.rpc("timeout_user", { target: uid, minutes: mins });
@@ -470,11 +479,29 @@ function renderDMs() {
   });
 }
 $("home").onclick = () => { const f = channels.find(c => !c.restricted) || channels[0]; if (f) openChannel(f); };
+const SHIELD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2 4 5.4v6c0 4.9 3.2 8.8 8 10.4 4.8-1.6 8-5.5 8-10.4v-6z" fill="#5865f2" stroke="#3b46c4" stroke-width="1.2" stroke-linejoin="round"/><path d="m8.2 12.2 2.8 2.8 5-5.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CORN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c-5.5-1.6-7.6-6.6-5-10 .3 3.6 2.3 6.6 5 10z" fill="#4caf50" stroke="#2e7d32" stroke-width="1" stroke-linejoin="round"/><path d="M12 22c5.5-1.6 7.6-6.6 5-10-.3 3.6-2.3 6.6-5 10z" fill="#4caf50" stroke="#2e7d32" stroke-width="1" stroke-linejoin="round"/><ellipse cx="12" cy="10.5" rx="4.6" ry="8.2" fill="#f7c948" stroke="#c98f0a" stroke-width="1.2"/><path d="M12 2.6v16.2M8.2 6.6c2.6 1 5 1 7.6 0M7.7 10.6c2.8 1 5.8 1 8.6 0M8.2 14.6c2.6 1 5 1 7.6 0" fill="none" stroke="#c98f0a" stroke-width="1" stroke-linecap="round"/></svg>';
+function badge(uid) {
+  const r = roles[uid]; if (!r) return null;
+  const b = h("span", "rb"); b.title = r === "owner" ? "Owner" : "Moderator";
+  b.innerHTML = r === "owner" ? CORN : SHIELD; return b;
+}
+async function loadRoles() {
+  const { data, error } = await sb.rpc("get_roles");
+  if (error) return false;
+  const next = {}; (data || []).forEach(r => next[r.user_id] = r.kind);
+  const changed = JSON.stringify(next) !== JSON.stringify(roles);
+  roles = next; isOwner = roles[me.id] === "owner"; isMod = !!roles[me.id];
+  $("msgs").classList.toggle("mod", isMod);
+  if (changed) { renderMembers(); if (msgList.length) rerender(); }
+  return true;
+}
 function renderMembers() {
   const list = Object.values(profiles).sort((a, b) => a.username.localeCompare(b.username));
   $("mc").textContent = list.length; $("ml").innerHTML = "";
   list.forEach(p => {
-    const r = h("div", "mrow"); r.append(avatar(p.id), h("span", "", p.username + (p.id === me.id ? " (you)" : "")));
+    const r = h("div", "mrow"); r.append(avatar(p.id), h("span", "", p.username + (p.id === me.id ? " (you)" : "") + (timedOutUntil(p.id) ? " ⏳" : "")));
+    { const bd = badge(p.id); if (bd) r.append(bd); }
     r.onclick = () => showProfile(p.id);
     $("ml").append(r);
   });
@@ -514,7 +541,7 @@ function addMsg(m) {
   else {
     const av = avatar(m.user_id); av.onclick = () => showProfile(m.user_id); d.append(av);
     const nm = h("b", "", nameOf(m.user_id)); nm.onclick = () => showProfile(m.user_id);
-    const t = h("div", "mh"); t.append(nm, h("small", "", fmt(m.created_at))); b.append(t);
+    const t = h("div", "mh"); { const bd = badge(m.user_id); t.append(nm); if (bd) t.append(bd); t.append(h("small", "", fmt(m.created_at))); } b.append(t);
   }
   b.append(body(m.text)); d.append(b);
   const own = m.user_id === me.id;
@@ -532,7 +559,7 @@ async function loadTimeouts() {
   const { data, error } = await sb.from("timeouts").select("user_id,until").gt("until", new Date().toISOString());
   if (error) return;
   timeouts = {}; (data || []).forEach(r => timeouts[r.user_id] = new Date(r.until));
-  applyInput();
+  applyInput(); renderMembers();
 }
 function setInput(can, ph) { inputCan = can; inputPh = ph; applyInput(); }
 function applyInput() {
@@ -560,7 +587,7 @@ function start() {
     .on("presence", { event: "sync" }, () => { online = new Set(Object.keys(presenceSub.presenceState())); paintPresence(); })
     .subscribe(async st => { if (st === "SUBSCRIBED") await presenceSub.track({ at: Date.now() }); });
   let tick = 0; loadTimeouts();
-  timer = setInterval(() => { loadTimeouts(); if (++tick % 6 === 0) loadProfiles(); }, 10000);
+  timer = setInterval(() => { loadTimeouts(); if (++tick % 6 === 0) { loadProfiles(); loadRoles(); } }, 10000);
   pollTimer = setInterval(() => { if (!document.hidden) poll(); }, 1000);
   loadDMs(); loadChannels();
 }
@@ -570,9 +597,11 @@ async function loadChannels() {
   if (error) { $("chs").replaceChildren(h("div", "item", "Couldn't load channels: " + error.message)); return; }
   channels = data || [];
   if (!channels.length) { $("chs").replaceChildren(h("div", "item", "No channels found yet")); return; }
-  const ac = channels.find(c => /announce/i.test(c.name));
-  if (ac) { const { data: ok } = await sb.rpc("can_post", { cid: ac.id }); isMod = !!ok; }
-  $("msgs").classList.toggle("mod", isMod);
+  if (!(await loadRoles())) {
+    const ac = channels.find(c => /announce/i.test(c.name));
+    if (ac) { const { data: ok } = await sb.rpc("can_post", { cid: ac.id }); isMod = !!ok; }
+    $("msgs").classList.toggle("mod", isMod);
+  }
   renderChs();
   const first = channels.find(c => !c.restricted) || channels[0];
   if (first) openChannel(first);
