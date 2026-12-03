@@ -128,6 +128,18 @@ input:hover:not(:disabled),input:focus{border-color:rgba(var(--season-accent-rgb
 /* emoji button: round, SVG art */
 #emoBtn{color:var(--secondary-color)}
 #emoBtn svg{width:22px;height:22px;display:block}
+
+/* ---------- delete + timeout ---------- */
+.msg{position:relative}
+.mdel{display:none;position:absolute;right:18px;top:-8px;width:28px;height:28px;padding:0;place-items:center;border-radius:8px;background:var(--panel-bg);border:1px solid var(--season-accent-border);color:var(--text-muted)}
+.mdel svg{width:15px;height:15px;display:block}
+.msg:hover .mdel{display:grid}
+.msg:hover .mdel.modonly{display:none}
+#msgs.mod .msg:hover .mdel.modonly{display:grid}
+.mdel:hover:not(:disabled){color:#f04747;border-color:#f04747}
+#ptmod{display:none;gap:8px;align-items:center;justify-content:center;margin:12px 0 4px;flex-wrap:wrap}
+#ptsel{background:var(--card-bg);color:var(--text-main);border:1px solid var(--season-accent-border);border-radius:8px;padding:8px 10px;font:inherit}
+#ptinfo{display:none;color:#f0b232;font-size:13px;font-weight:700;margin:8px 0 0}
 </style>
 <style id="math-look">
 /* same look as math.html: floating glass panels on the seasonal background */
@@ -183,6 +195,8 @@ button:hover:not(:disabled){background:var(--season-panel-hover);color:var(--sea
 
 <div id="profile" class="ov"><div class="box" style="text-align:center">
   <div id="pav"></div><h2 id="pname"></h2><p id="pbio"></p>
+  <p id="ptinfo"></p>
+  <div id="ptmod"><select id="ptsel" aria-label="Timeout length"><option value="5">5 minutes</option><option value="60">1 hour</option><option value="1440">1 day</option><option value="4320">3 days</option><option value="10080">1 week</option></select><button id="ptbtn">Time out</button><button id="ptclear">Remove timeout</button></div>
   <div class="row" style="justify-content:center"><button id="pmsg">Message</button><button id="pedit">Edit profile</button><button id="pclose">Close</button></div>
 </div></div>
 
@@ -240,7 +254,7 @@ const h = (t, c, x) => { const e = document.createElement(t); if (c) e.className
 
 let online = new Set(), presenceSub = null;
 let me = null, booted = null, profiles = {}, channels = [], dmPartners = [], unread = new Set();
-let seen = new Set(), pollTimer = null;
+let seen = new Set(), pollTimer = null, msgList = [], isMod = false, timeouts = {}, inputCan = false, inputPh = "";
 let view = null, last = null, roomSub = null, dmSub = null, timer = null;
 
 /* ---------- theme: follows the site menu (index.html) ---------- */
@@ -305,7 +319,7 @@ async function boot(u) {
   if (roomSub) { sb.removeChannel(roomSub); roomSub = null; }
   if (dmSub) { sb.removeChannel(dmSub); dmSub = null; }
   if (presenceSub) { sb.removeChannel(presenceSub); presenceSub = null; }
-  online = new Set();
+  online = new Set(); isMod = false; timeouts = {}; msgList = [];
   clearInterval(timer); clearInterval(pollTimer); view = null;
   if (!u) { $("app").style.display = "none"; $("uname").style.display = "none"; $("login").style.display = "flex"; return; }
   $("login").style.display = "none";
@@ -406,6 +420,17 @@ function showProfile(uid) {
   $("pmsg").style.display = mine ? "none" : ""; $("pedit").style.display = mine ? "" : "none";
   $("pmsg").onclick = () => { $("profile").style.display = "none"; openDM(uid); };
   $("pedit").onclick = () => { $("profile").style.display = "none"; $("gear").click(); };
+  const t = timedOutUntil(uid), canMod = isMod && !mine;
+  $("ptmod").style.display = canMod ? "flex" : "none";
+  $("ptclear").style.display = t ? "" : "none";
+  $("ptinfo").style.display = t ? "block" : "none"; $("ptinfo").textContent = t ? "Timed out until " + fmt(t) : "";
+  const setTO = async mins => {
+    const { error } = await sb.rpc("timeout_user", { target: uid, minutes: mins });
+    if (error) return alert("Could not update timeout: " + error.message);
+    await loadTimeouts(); showProfile(uid);
+  };
+  $("ptbtn").onclick = () => setTO(+$("ptsel").value);
+  $("ptclear").onclick = () => setTO(0);
   $("profile").style.display = "flex";
 }
 $("pclose").onclick = () => $("profile").style.display = "none";
@@ -467,8 +492,21 @@ function body(text) {
   });
   return d;
 }
+function rerender() {
+  const box = $("msgs"), top = box.scrollTop, list = msgList;
+  msgList = []; box.innerHTML = ""; last = null; seen = new Set();
+  list.forEach(addMsg); box.scrollTop = top;
+}
+async function deleteMsg(m) {
+  if (!view || !confirm("Delete this message? This can't be undone.")) return;
+  const { data, error } = await sb.from(view.type === "ch" ? "messages" : "dms").delete().eq("id", m.id).select("id");
+  if (error) return alert("Could not delete: " + error.message);
+  if (!data?.length) return alert("The database didn't allow that delete. Run moderation.sql in Supabase to turn deleting on.");
+  msgList = msgList.filter(x => x.id !== m.id); rerender();
+}
 function addMsg(m) {
   if (m.id != null) { if (seen.has(m.id)) return; seen.add(m.id); }
+  msgList.push(m);
   const g = last && last.user_id === m.user_id && new Date(m.created_at) - new Date(last.created_at) < 3e5;
   last = m;
   const d = h("div", "msg" + (g ? " g" : "")), b = h("div", "mb");
@@ -479,10 +517,30 @@ function addMsg(m) {
     const t = h("div", "mh"); t.append(nm, h("small", "", fmt(m.created_at))); b.append(t);
   }
   b.append(body(m.text)); d.append(b);
+  const own = m.user_id === me.id;
+  if (m.id != null && (own || view?.type === "ch")) {
+    const x = h("button", "mdel" + (own ? "" : " modonly")); x.type = "button"; x.title = "Delete message"; x.setAttribute("aria-label", "Delete message");
+    x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v5M14 11v5"/></svg>';
+    x.onclick = e => { e.stopPropagation(); deleteMsg(m); };
+    d.append(x);
+  }
   const box = $("msgs"), near = box.scrollHeight - box.scrollTop - box.clientHeight < 140;
   box.append(d); if (near) { box.scrollTop = 1e9; d.querySelectorAll("img").forEach(i => i.addEventListener("load", () => box.scrollTop = 1e9)); }
 }
-function setInput(can, ph) { ["txt", "send", "att", "emoBtn", "gifBtn"].forEach(id => $(id).disabled = !can); $("txt").placeholder = ph; if (!can) { $("emo").classList.remove("open"); $("gifp").classList.remove("open"); } }
+const timedOutUntil = uid => { const d = timeouts[uid]; return d && d > Date.now() ? d : null; };
+async function loadTimeouts() {
+  const { data, error } = await sb.from("timeouts").select("user_id,until").gt("until", new Date().toISOString());
+  if (error) return;
+  timeouts = {}; (data || []).forEach(r => timeouts[r.user_id] = new Date(r.until));
+  applyInput();
+}
+function setInput(can, ph) { inputCan = can; inputPh = ph; applyInput(); }
+function applyInput() {
+  const t = me && timedOutUntil(me.id), can = inputCan && !t;
+  ["txt", "send", "att", "emoBtn", "gifBtn"].forEach(id => $(id).disabled = !can);
+  $("txt").placeholder = inputCan && t ? "You're timed out until " + fmt(t) : inputPh;
+  if (!can) { $("emo").classList.remove("open"); $("gifp").classList.remove("open"); }
+}
 
 /* ---------- app ---------- */
 function start() {
@@ -501,7 +559,8 @@ function start() {
   presenceSub = sb.channel("online", { config: { presence: { key: me.id } } })
     .on("presence", { event: "sync" }, () => { online = new Set(Object.keys(presenceSub.presenceState())); paintPresence(); })
     .subscribe(async st => { if (st === "SUBSCRIBED") await presenceSub.track({ at: Date.now() }); });
-  timer = setInterval(loadProfiles, 60000);
+  let tick = 0; loadTimeouts();
+  timer = setInterval(() => { loadTimeouts(); if (++tick % 6 === 0) loadProfiles(); }, 10000);
   pollTimer = setInterval(() => { if (!document.hidden) poll(); }, 1000);
   loadDMs(); loadChannels();
 }
@@ -511,6 +570,9 @@ async function loadChannels() {
   if (error) { $("chs").replaceChildren(h("div", "item", "Couldn't load channels: " + error.message)); return; }
   channels = data || [];
   if (!channels.length) { $("chs").replaceChildren(h("div", "item", "No channels found yet")); return; }
+  const ac = channels.find(c => /announce/i.test(c.name));
+  if (ac) { const { data: ok } = await sb.rpc("can_post", { cid: ac.id }); isMod = !!ok; }
+  $("msgs").classList.toggle("mod", isMod);
   renderChs();
   const first = channels.find(c => !c.restricted) || channels[0];
   if (first) openChannel(first);
@@ -529,7 +591,7 @@ function reopen() {
 async function openChannel(c) {
   const v = view = { type: "ch", id: c.id };
   renderChs(); renderDMs(); closeSide();
-  $("title").textContent = "# " + c.name; $("msgs").innerHTML = ""; last = null; seen = new Set();
+  $("title").textContent = "# " + c.name; $("msgs").innerHTML = ""; last = null; seen = new Set(); msgList = [];
   setInput(false, "Message #" + c.name);
   if (roomSub) { sb.removeChannel(roomSub); roomSub = null; }
   const [{ data: ok }, { data: old }] = await Promise.all([
@@ -537,7 +599,7 @@ async function openChannel(c) {
     sb.from("messages").select("*").eq("channel_id", c.id).order("created_at", { ascending: false }).limit(100)
   ]);
   if (view !== v) return;
-  setInput(!!ok, ok ? "Message #" + c.name : "You don't have permission to send messages in this channel");
+  setInput(!!ok, ok ? "Message #" + c.name : "You can't type in this channel");
   (old || []).reverse().forEach(addMsg); $("msgs").scrollTop = 1e9;
   roomSub = sb.channel("room-" + c.id).on("postgres_changes",
     { event: "INSERT", schema: "public", table: "messages", filter: `channel_id=eq.${c.id}` },
@@ -550,7 +612,7 @@ async function openDM(uid) {
   if (!dmPartners.includes(uid)) dmPartners.unshift(uid);
   unread.delete(uid); renderChs(); renderDMs(); closeSide();
   if (roomSub) { sb.removeChannel(roomSub); roomSub = null; }
-  $("title").textContent = "@ " + nameOf(uid); $("msgs").innerHTML = ""; last = null; seen = new Set();
+  $("title").textContent = "@ " + nameOf(uid); $("msgs").innerHTML = ""; last = null; seen = new Set(); msgList = [];
   setInput(false, "Message @" + nameOf(uid));
   const { data } = await sb.from("dms").select("*")
     .or(`and(sender_id.eq.${me.id},recipient_id.eq.${uid}),and(sender_id.eq.${uid},recipient_id.eq.${me.id})`)
@@ -568,6 +630,10 @@ async function poll() {
     : sb.from("dms").select("*").or(`and(sender_id.eq.${me.id},recipient_id.eq.${v.uid}),and(sender_id.eq.${v.uid},recipient_id.eq.${me.id})`);
   const { data } = await q.order("id", { ascending: false }).limit(30);
   if (view !== v || !data) return;
+  const ids = new Set(data.map(x => x.id)), nums = data.map(x => x.id).filter(n => typeof n === "number");
+  const minId = nums.length ? Math.min(...nums) : -Infinity;
+  const gone = msgList.filter(m => typeof m.id === "number" && !ids.has(m.id) && Date.now() - new Date(m.created_at) > 5000 && (data.length < 30 || m.id > minId));
+  if (gone.length) { msgList = msgList.filter(m => !gone.includes(m)); rerender(); }
   const fresh = data.filter(x => !seen.has(x.id)).reverse();
   if (!fresh.length) return;
   if (fresh.some(x => !profiles[x.user_id || x.sender_id])) await loadProfiles();
@@ -577,15 +643,14 @@ async function poll() {
 document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
 async function sendText(text) {
   if (!text || !view) return false;
+  if (timedOutUntil(me.id)) { applyInput(); return false; }
   const { error } = view.type === "ch"
     ? await sb.from("messages").insert({ channel_id: view.id, text, user_id: me.id })
     : await sb.from("dms").insert({ recipient_id: view.uid, text, sender_id: me.id });
   if (error) {
-    if (error.code === "42501" && view.type === "ch") {
-      const { data: ok, error: e2 } = await sb.rpc("can_post", { cid: view.id });
-      alert("The database blocked this post.\nSigned in as: " + me.email + "\nChannel: " + $("title").textContent +
-        "\nAllowed to post here: " + (e2 ? "check failed (" + e2.message + ")" : ok) + "\nDatabase said: " + error.message);
-    } else alert("Could not send: " + error.message);
+    if (error.code === "42501") { await loadTimeouts(); if (timedOutUntil(me.id)) return false; }
+    if (error.code === "42501" && view.type === "ch") setInput(false, "You can't type in this channel");
+    else alert("Could not send: " + error.message);
     return false;
   }
   poll();
