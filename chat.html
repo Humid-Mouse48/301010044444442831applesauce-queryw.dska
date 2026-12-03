@@ -488,7 +488,7 @@ function badge(uid) {
 }
 async function loadRoles() {
   const { data, error } = await sb.rpc("get_roles");
-  if (error) return false;
+  if (error) { console.error("get_roles failed:", error); if (!window.__rolesWarned) { window.__rolesWarned = true; alert("Badges couldn't load: " + error.message + "\n\nRun the latest moderation.sql in Supabase."); } return false; }
   const next = {}; (data || []).forEach(r => next[r.user_id] = r.kind);
   const changed = JSON.stringify(next) !== JSON.stringify(roles);
   roles = next; isOwner = roles[me.id] === "owner"; isMod = !!roles[me.id];
