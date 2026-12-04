@@ -52,6 +52,11 @@ input:hover:not(:disabled),input:focus{border-color:rgba(var(--season-accent-rgb
 #sav .av{width:48px;height:48px;font-size:20px}
 #meav .av,.msg .av,.msg .mh b{cursor:pointer}
 #pbio{white-space:pre-wrap}
+.bn{background-size:cover;background-position:center;background-repeat:no-repeat}
+#pbanner{height:120px;margin:-26px -26px 0}
+#pav{position:relative;margin-top:-50px}
+#pav .av{box-shadow:0 0 0 5px var(--panel-bg)}
+#sban{height:90px;border-radius:10px;margin:6px 0}
 .item .av,.mrow .av{width:26px;height:26px;font-size:12px}
 #me{display:flex;align-items:center;gap:8px;padding:10px;background:rgba(0,0,0,.28);border-top:1px solid var(--season-accent-border)}
 #me .av{width:34px;height:34px}
@@ -202,7 +207,7 @@ button:hover:not(:disabled){background:var(--season-panel-hover);color:var(--sea
 </div></div>
 
 <div id="profile" class="ov"><div class="box" style="text-align:center">
-  <div id="pav"></div><h2 id="pname"></h2><p id="pbio"></p>
+  <div id="pbanner" class="bn"></div><div id="pav"></div><h2 id="pname"></h2><p id="pbio"></p>
   <p id="ptinfo"></p>
   <div id="ptmod"><select id="ptsel" aria-label="Timeout length"><option value="5">5 minutes</option><option value="60">1 hour</option><option value="1440">1 day</option><option value="4320">3 days</option><option value="10080">1 week</option></select><button id="ptbtn">Time out</button><button id="ptclear">Remove timeout</button></div>
   <div class="row" style="justify-content:center"><button id="pmsg">Message</button><button id="pedit">Edit profile</button><button id="pclose">Close</button></div>
@@ -215,6 +220,11 @@ button:hover:not(:disabled){background:var(--season-panel-hover);color:var(--sea
   <div class="row" style="align-items:center"><div id="sav"></div><button id="upav">Upload picture</button><button id="rmav">Remove</button></div>
   <input type="file" id="avfile" accept="image/*" hidden>
   <div class="err" id="averr"></div>
+  <div class="lbl" style="padding-left:0">PROFILE BANNER</div>
+  <div id="sban" class="bn"></div>
+  <div class="row"><button id="upban">Upload banner</button><button id="rmban">Remove</button></div>
+  <input type="file" id="banfile" accept="image/*" hidden>
+  <div class="err" id="banerr"></div>
   <div class="lbl" style="padding-left:0">USERNAME</div>
   <input id="sn" maxlength="20" autocomplete="off">
   <div class="err" id="snerr"></div>
@@ -294,12 +304,21 @@ const isOn = id => (me && id === me.id) || online.has(id);
 function paintPresence() {
   document.querySelectorAll(".pd[data-uid]").forEach(d => { const on = isOn(d.dataset.uid); d.classList.toggle("on", on); d.title = on ? "Online" : "Offline"; });
 }
+function iconColor(id) {
+  let x = 0;
+  for (const c of nameOf(id)) x = (x * 31 + c.charCodeAt(0)) % 360;
+  return `hsl(${x} 45% 38%)`;
+}
+function paintBanner(el, id) {
+  const url = profiles[id]?.banner_url;
+  el.style.backgroundColor = iconColor(id);
+  el.style.backgroundImage = safeUrl(url) ? `url("${url}")` : "none";
+}
 function avatar(id, noDot) {
-  const n = nameOf(id), url = profiles[id]?.avatar_url; let x = 0;
-  for (const c of n) x = (x * 31 + c.charCodeAt(0)) % 360;
+  const n = nameOf(id), url = profiles[id]?.avatar_url;
   const a = h("div", "av", safeUrl(url) ? "" : n[0].toUpperCase());
   if (safeUrl(url)) a.style.backgroundImage = `url("${url}")`;
-  else a.style.background = `hsl(${x} 45% 38%)`;
+  else a.style.background = iconColor(id);
   if (!noDot) { const d = h("span", "pd" + (isOn(id) ? " on" : "")); d.dataset.uid = id; d.title = isOn(id) ? "Online" : "Offline"; a.append(d); }
   return a;
 }
@@ -341,7 +360,8 @@ async function boot(u) {
 }
 
 async function loadProfiles() {
-  let { data, error } = await sb.from("profiles").select("id,username,avatar_url,bio");
+  let { data, error } = await sb.from("profiles").select("id,username,avatar_url,bio,banner_url");
+  if (error) ({ data, error } = await sb.from("profiles").select("id,username,avatar_url,bio"));
   if (error) ({ data } = await sb.from("profiles").select("id,username"));
   profiles = {}; (data || []).forEach(p => profiles[p.id] = p);
   if (me && profiles[me.id]) { renderMe(); renderMembers(); renderDMs(); }
@@ -370,6 +390,7 @@ $("un").addEventListener("keydown", e => { if (e.key === "Enter") $("unsave").cl
 $("gear").onclick = () => {
   $("sn").value = nameOf(me.id); $("sbio").value = profiles[me.id]?.bio || ""; $("snerr").textContent = ""; $("averr").textContent = "";
   $("sav").replaceChildren(avatar(me.id)); $("semail").textContent = me.email;
+  paintBanner($("sban"), me.id); $("banerr").textContent = "";
   $("settings").style.display = "flex";
 };
 $("sclose").onclick = () => $("settings").style.display = "none";
@@ -418,11 +439,46 @@ $("rmav").onclick = async () => {
   try { await setAvatar(null); $("averr").textContent = ""; } catch (e) { $("averr").textContent = "Could not remove picture: " + e.message; }
 };
 
+async function bannerBlob(file) {
+  if (!file.type.startsWith("image/")) throw new Error("Pick an image file");
+  if (file.size > 10 * 1024 * 1024) throw new Error("Image must be under 10 MB");
+  const bmp = await createImageBitmap(file);
+  let sw = bmp.width, sh = sw / 3; if (sh > bmp.height) { sh = bmp.height; sw = sh * 3; }
+  const c = document.createElement("canvas"); c.width = 900; c.height = 300;
+  c.getContext("2d").drawImage(bmp, (bmp.width - sw) / 2, (bmp.height - sh) / 2, sw, sh, 0, 0, 900, 300);
+  let blob = await new Promise(r => c.toBlob(r, "image/webp", 0.88));
+  if (!blob || blob.type !== "image/webp") blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.88));
+  return blob;
+}
+async function setBanner(url) {
+  const { error } = await sb.from("profiles").update({ banner_url: url }).eq("id", me.id);
+  if (error) throw new Error(/banner_url/.test(error.message) ? "Banners need a one-time database step: run banner.sql in Supabase." : error.message);
+  profiles[me.id].banner_url = url; paintBanner($("sban"), me.id);
+  if ($("profile").style.display === "flex") paintBanner($("pbanner"), me.id);
+}
+$("upban").onclick = () => $("banfile").click();
+$("banfile").onchange = async () => {
+  const f = $("banfile").files[0]; $("banfile").value = ""; if (!f) return;
+  $("banerr").textContent = "Uploading…";
+  try {
+    const blob = await bannerBlob(f);
+    const path = `${me.id}/banner-${Date.now()}.${blob.type === "image/webp" ? "webp" : "jpg"}`;
+    const up = await sb.storage.from("chat-images").upload(path, blob, { contentType: blob.type });
+    if (up.error) throw up.error;
+    await setBanner(sb.storage.from("chat-images").getPublicUrl(path).data.publicUrl);
+    $("banerr").textContent = "";
+  } catch (e) { $("banerr").textContent = "Could not set banner: " + (e.message || e); }
+};
+$("rmban").onclick = async () => {
+  try { await setBanner(null); $("banerr").textContent = ""; } catch (e) { $("banerr").textContent = "Could not remove banner: " + e.message; }
+};
+
 /* ---------- profile card ---------- */
 function showProfile(uid, fresh) {
   const p = profiles[uid]; if (!p) return;
   if (!fresh && isMod) loadTimeouts().then(() => { if ($("profile").style.display === "flex") showProfile(uid, true); });
   const mine = uid === me.id;
+  paintBanner($("pbanner"), uid);
   $("pav").replaceChildren(avatar(uid));
   $("pname").textContent = p.username + (mine ? " (you)" : ""); { const bd = badge(uid); if (bd) $("pname").append(bd); }
   $("pbio").textContent = p.bio || "No bio yet.";
