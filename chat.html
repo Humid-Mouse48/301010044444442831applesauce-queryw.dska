@@ -32,7 +32,7 @@ input:hover:not(:disabled),input:focus{border-color:rgba(var(--season-accent-rgb
 .ic{position:relative;flex:none}
 .ic.pr{padding:0}
 .ic.pr .av{width:100%;height:100%;font-size:18px;border-radius:inherit}
-.ic.unread::after{content:"";position:absolute;right:-3px;top:-3px;width:13px;height:13px;border-radius:50%;background:var(--season-accent);border:2px solid #000}
+.nb{position:absolute;right:-6px;top:-6px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#f23f43;color:#fff;font-size:12px;font-weight:800;line-height:16px;text-align:center;border:2px solid #0b0b0d;pointer-events:none;z-index:2}
 .ic img{width:34px;height:34px;object-fit:contain}
 .ic:hover,.ic.act{border-radius:16px;box-shadow:0 8px 25px var(--season-accent-soft)}
 #side{width:250px;display:flex;flex-direction:column;background:var(--panel-bg);border-right:1px solid var(--season-accent-border)}
@@ -124,7 +124,6 @@ input:hover:not(:disabled),input:focus{border-color:rgba(var(--season-accent-rgb
 #side,#me,.mrow{--dot-ring:#1a1a1f}
 #pav .pd{width:26px;height:26px;border-width:5px;right:0;bottom:0}
 #pav .pd:not(.on)::after{inset:2px}
-.msg .pd{min-width:12px;min-height:12px}
 /* emoji button: round, SVG art */
 #emoBtn{color:var(--secondary-color)}
 #emoBtn svg{width:22px;height:22px;display:block}
@@ -260,8 +259,8 @@ const sb = createClient(SB_URL, "sb_publishable_m3_Ry6pJqb8JJGu0zNxOrw_95DjdeOG"
 const $ = id => document.getElementById(id);
 const h = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 
-let online = new Set(), presenceSub = null;
-let me = null, booted = null, profiles = {}, channels = [], dmPartners = [], unread = new Set();
+let online = new Set(), presenceSub = null, dmTimer = null;
+let me = null, booted = null, profiles = {}, channels = [], dmPartners = [], unread = new Map(), dmRead = undefined, dmSig = "";
 let seen = new Set(), pollTimer = null, msgList = [], isMod = false, isOwner = false, roles = {}, timeouts = {}, inputCan = false, inputPh = "";
 let view = null, last = null, roomSub = null, dmSub = null, timer = null;
 
@@ -290,17 +289,17 @@ const hm = t => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2
 const fmt = t => (new Date(t).toDateString() === new Date().toDateString() ? "Today at " : new Date(t).toLocaleDateString() + " ") + hm(t);
 const isKlipy = t => { try { const u = new URL(t); return u.protocol === "https:" && /(^|\.)klipy\.com$/.test(u.hostname) && !/\s/.test(t); } catch (e) { return false; } };
 const safeUrl = u => typeof u === "string" && u.startsWith(IMG_BASE) && !/["'()\s]/.test(u);
+const isOn = id => (me && id === me.id) || online.has(id);
 function paintPresence() {
-  document.querySelectorAll(".pd[data-uid]").forEach(d => { const on = online.has(d.dataset.uid); d.classList.toggle("on", on); d.title = on ? "Online" : "Offline"; });
+  document.querySelectorAll(".pd[data-uid]").forEach(d => { const on = isOn(d.dataset.uid); d.classList.toggle("on", on); d.title = on ? "Online" : "Offline"; });
 }
-function avatar(id) {
+function avatar(id, noDot) {
   const n = nameOf(id), url = profiles[id]?.avatar_url; let x = 0;
   for (const c of n) x = (x * 31 + c.charCodeAt(0)) % 360;
   const a = h("div", "av", safeUrl(url) ? "" : n[0].toUpperCase());
   if (safeUrl(url)) a.style.backgroundImage = `url("${url}")`;
   else a.style.background = `hsl(${x} 45% 38%)`;
-  const d = h("span", "pd" + (online.has(id) ? " on" : "")); d.dataset.uid = id; d.title = online.has(id) ? "Online" : "Offline";
-  a.append(d);
+  if (!noDot) { const d = h("span", "pd" + (isOn(id) ? " on" : "")); d.dataset.uid = id; d.title = isOn(id) ? "Online" : "Offline"; a.append(d); }
   return a;
 }
 const closeSide = () => $("side").classList.remove("open");
@@ -327,8 +326,8 @@ async function boot(u) {
   if (roomSub) { sb.removeChannel(roomSub); roomSub = null; }
   if (dmSub) { sb.removeChannel(dmSub); dmSub = null; }
   if (presenceSub) { sb.removeChannel(presenceSub); presenceSub = null; }
-  online = new Set(); isMod = false; isOwner = false; roles = {}; timeouts = {}; msgList = [];
-  clearInterval(timer); clearInterval(pollTimer); view = null;
+  online = new Set(); dmRead = undefined; dmSig = ""; dmPartners = []; unread = new Map(); isMod = false; isOwner = false; roles = {}; timeouts = {}; msgList = [];
+  clearInterval(timer); clearInterval(pollTimer); clearInterval(dmTimer); view = null;
   if (!u) { $("app").style.display = "none"; $("uname").style.display = "none"; $("login").style.display = "flex"; return; }
   $("login").style.display = "none";
   await loadProfiles();
@@ -469,12 +468,13 @@ function renderChs() {
 function renderDMs() {
   const box = $("rpeople"); box.innerHTML = "";
   $("home").classList.toggle("act", view?.type !== "dm");
-  const others = Object.keys(profiles).filter(id => id !== me.id);
-  const order = [...dmPartners.filter(id => others.includes(id)),
-    ...others.filter(id => !dmPartners.includes(id)).sort((a, b) => nameOf(a).localeCompare(nameOf(b)))];
-  order.forEach(uid => {
-    const el = h("div", "ic pr" + (view?.type === "dm" && view.uid === uid ? " act" : "") + (unread.has(uid) ? " unread" : ""));
-    el.title = nameOf(uid); el.append(avatar(uid)); el.onclick = () => showProfile(uid);
+  dmPartners.filter(id => id !== me.id && profiles[id]).forEach(uid => {
+    const n = unread.get(uid) || 0;
+    const el = h("div", "ic pr" + (view?.type === "dm" && view.uid === uid ? " act" : ""));
+    el.title = nameOf(uid) + (n ? ` (${n} unread)` : "");
+    el.append(avatar(uid));
+    if (n) el.append(h("span", "nb", n > 99 ? "99+" : String(n)));
+    el.onclick = () => showProfile(uid);
     box.append(el);
   });
 }
@@ -539,7 +539,7 @@ function addMsg(m) {
   const d = h("div", "msg" + (g ? " g" : "")), b = h("div", "mb");
   if (g) d.append(h("div", "gs", hm(m.created_at)));
   else {
-    const av = avatar(m.user_id); av.onclick = () => showProfile(m.user_id); d.append(av);
+    const av = avatar(m.user_id, true); av.onclick = () => showProfile(m.user_id); d.append(av);
     const nm = h("b", "", nameOf(m.user_id)); nm.onclick = () => showProfile(m.user_id);
     const t = h("div", "mh"); { const bd = badge(m.user_id); t.append(nm); if (bd) t.append(bd); t.append(h("small", "", fmt(m.created_at))); } b.append(t);
   }
@@ -569,6 +569,39 @@ function applyInput() {
   if (!can) { $("emo").classList.remove("open"); $("gifp").classList.remove("open"); }
 }
 
+/* ---------- presence ---------- */
+function syncPresence() {
+  if (!presenceSub) return;
+  const st = presenceSub.presenceState();
+  online = new Set(Object.keys(st));
+  if (me) online.add(me.id); // you're always online to yourself
+  paintPresence();
+}
+let presTries = 0;
+function startPresence() {
+  if (presenceSub) { sb.removeChannel(presenceSub); presenceSub = null; }
+  const ch = sb.channel("online", { config: { presence: { key: me.id } } });
+  presenceSub = ch;
+  ch.on("presence", { event: "sync" }, syncPresence)
+    .on("presence", { event: "join" }, syncPresence)
+    .on("presence", { event: "leave" }, syncPresence)
+    .subscribe(async (st, err) => {
+      if (presenceSub !== ch) return;
+      if (st === "SUBSCRIBED") {
+        const r = await ch.track({ at: Date.now() });
+        presTries = 0;
+        if (r !== "ok") console.error("presence track failed:", r);
+        syncPresence();
+      } else if (st === "CHANNEL_ERROR" || st === "TIMED_OUT") {
+        console.error("presence channel", st, err || "");
+        if (++presTries <= 3) setTimeout(() => { if (presenceSub === ch && me) startPresence(); }, 5000 * presTries);
+      }
+    });
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && presenceSub && me) presenceSub.track({ at: Date.now() });
+});
+
 /* ---------- app ---------- */
 function start() {
   const back = localStorage.getItem("gc_return");
@@ -578,18 +611,14 @@ function start() {
   dmSub = sb.channel("dms").on("postgres_changes", { event: "INSERT", schema: "public", table: "dms" }, async p => {
     const r = p.new, o = r.sender_id === me.id ? r.recipient_id : r.sender_id;
     if (!profiles[o]) await loadProfiles();
-    dmPartners = [o, ...dmPartners.filter(x => x !== o)];
     if (view?.type === "dm" && view.uid === o) addMsg({ id: r.id, user_id: r.sender_id, text: r.text, created_at: r.created_at });
-    else if (r.sender_id !== me.id) unread.add(o);
-    renderDMs();
+    refreshDMs();
   }).subscribe();
-  presenceSub = sb.channel("online", { config: { presence: { key: me.id } } })
-    .on("presence", { event: "sync" }, () => { online = new Set(Object.keys(presenceSub.presenceState())); paintPresence(); })
-    .subscribe(async st => { if (st === "SUBSCRIBED") await presenceSub.track({ at: Date.now() }); });
+  try { startPresence(); } catch (e) { console.error("realtime presence unavailable:", e); }
   let tick = 0; loadTimeouts();
   timer = setInterval(() => { loadTimeouts(); if (++tick % 6 === 0) { loadProfiles(); loadRoles(); } }, 10000);
   pollTimer = setInterval(() => { if (!document.hidden) poll(); }, 1000);
-  loadDMs(); loadChannels();
+  refreshDMs(); dmTimer = setInterval(refreshDMs, 4000); loadChannels();
 }
 async function loadChannels() {
   let { data, error } = await sb.from("channels").select("*").order("position").order("name");
@@ -606,11 +635,33 @@ async function loadChannels() {
   const first = channels.find(c => !c.restricted) || channels[0];
   if (first) openChannel(first);
 }
-async function loadDMs() {
-  const { data } = await sb.from("dms").select("sender_id,recipient_id").order("created_at", { ascending: false }).limit(300);
-  const s = [];
-  (data || []).forEach(r => { const o = r.sender_id === me.id ? r.recipient_id : r.sender_id; if (!s.includes(o)) s.push(o); });
-  dmPartners = s; renderDMs();
+/* DM inbox: who you've talked to, and how many of their messages you haven't read */
+const dmKey = () => "dmRead:" + me.id;
+async function refreshDMs() {
+  if (!me) return;
+  const uid0 = me.id;
+  const { data, error } = await sb.from("dms").select("sender_id,recipient_id,created_at")
+    .or(`sender_id.eq.${uid0},recipient_id.eq.${uid0}`).order("created_at", { ascending: false }).limit(500);
+  if (error || !data || !me || me.id !== uid0) return;
+  if (dmRead === undefined) { try { dmRead = JSON.parse(localStorage.getItem(dmKey()) || "null"); } catch (e) { dmRead = null; } }
+  const first = dmRead === null; if (first) dmRead = {};
+  const partners = [], latest = {};
+  data.forEach(r => { const o = r.sender_id === uid0 ? r.recipient_id : r.sender_id; if (!latest[o]) { latest[o] = r.created_at; partners.push(o); } });
+  const ts = x => Date.parse(x) || 0;
+  let dirty = false;
+  const viewing = view?.type === "dm" && !document.hidden ? view.uid : null;
+  partners.forEach(o => {
+    if ((first || o === viewing) && (!dmRead[o] || ts(dmRead[o]) < ts(latest[o]))) { dmRead[o] = latest[o]; dirty = true; }
+  });
+  const counts = new Map();
+  data.forEach(r => {
+    if (r.sender_id === uid0) return;
+    if (ts(r.created_at) > ts(dmRead[r.sender_id])) counts.set(r.sender_id, (counts.get(r.sender_id) || 0) + 1);
+  });
+  if (dirty) { try { localStorage.setItem(dmKey(), JSON.stringify(dmRead)); } catch (e) {} }
+  const sig = partners.join(",") + "|" + [...counts].map(c => c.join(":")).join(",");
+  dmPartners = partners; unread = counts;
+  if (sig !== dmSig) { dmSig = sig; renderDMs(); }
 }
 function reopen() {
   if (view?.type === "ch") openChannel(channels.find(c => c.id === view.id));
@@ -638,8 +689,7 @@ async function openChannel(c) {
 
 async function openDM(uid) {
   const v = view = { type: "dm", uid };
-  if (!dmPartners.includes(uid)) dmPartners.unshift(uid);
-  unread.delete(uid); renderChs(); renderDMs(); closeSide();
+  unread.delete(uid); renderChs(); renderDMs(); closeSide(); refreshDMs();
   if (roomSub) { sb.removeChannel(roomSub); roomSub = null; }
   $("title").textContent = "@ " + nameOf(uid); $("msgs").innerHTML = ""; last = null; seen = new Set(); msgList = [];
   setInput(false, "Message @" + nameOf(uid));
@@ -669,7 +719,7 @@ async function poll() {
   if (view !== v) return;
   fresh.forEach(x => addMsg(v.type === "ch" ? x : { id: x.id, user_id: x.sender_id, text: x.text, created_at: x.created_at }));
 }
-document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { poll(); refreshDMs(); } });
 async function sendText(text) {
   if (!text || !view) return false;
   if (timedOutUntil(me.id)) { applyInput(); return false; }
@@ -682,6 +732,7 @@ async function sendText(text) {
     else alert("Could not send: " + error.message);
     return false;
   }
+  if (view.type === "dm") refreshDMs();
   poll();
   return true;
 }
