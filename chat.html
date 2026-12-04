@@ -32,7 +32,8 @@ input:hover:not(:disabled),input:focus{border-color:rgba(var(--season-accent-rgb
 .ic{position:relative;flex:none}
 .ic.pr{padding:0}
 .ic.pr .av{width:100%;height:100%;font-size:18px;border-radius:inherit}
-.nb{position:absolute;right:-6px;top:-6px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#f23f43;color:#fff;font-size:12px;font-weight:800;line-height:16px;text-align:center;border:2px solid #0b0b0d;pointer-events:none;z-index:2}
+.ic.hasun .pd{display:none}
+.nb{position:absolute;right:-6px;bottom:-6px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#f23f43;color:#fff;font-size:12px;font-weight:800;line-height:16px;text-align:center;border:2px solid #0b0b0d;pointer-events:none;z-index:2}
 .ic img{width:34px;height:34px;object-fit:contain}
 .ic:hover,.ic.act{border-radius:16px;box-shadow:0 8px 25px var(--season-accent-soft)}
 #side{width:250px;display:flex;flex-direction:column;background:var(--panel-bg);border-right:1px solid var(--season-accent-border)}
@@ -470,7 +471,7 @@ function renderDMs() {
   $("home").classList.toggle("act", view?.type !== "dm");
   dmPartners.filter(id => id !== me.id && profiles[id]).forEach(uid => {
     const n = unread.get(uid) || 0;
-    const el = h("div", "ic pr" + (view?.type === "dm" && view.uid === uid ? " act" : ""));
+    const el = h("div", "ic pr" + (view?.type === "dm" && view.uid === uid ? " act" : "") + (n ? " hasun" : ""));
     el.title = nameOf(uid) + (n ? ` (${n} unread)` : "");
     el.append(avatar(uid));
     if (n) el.append(h("span", "nb", n > 99 ? "99+" : String(n)));
@@ -642,7 +643,8 @@ async function refreshDMs() {
   const uid0 = me.id;
   const { data, error } = await sb.from("dms").select("sender_id,recipient_id,created_at")
     .or(`sender_id.eq.${uid0},recipient_id.eq.${uid0}`).order("created_at", { ascending: false }).limit(500);
-  if (error || !data || !me || me.id !== uid0) return;
+  if (error) { console.error("DM check failed:", error.message); return; }
+  if (!data || !me || me.id !== uid0) return;
   if (dmRead === undefined) { try { dmRead = JSON.parse(localStorage.getItem(dmKey()) || "null"); } catch (e) { dmRead = null; } }
   const first = dmRead === null; if (first) dmRead = {};
   const partners = [], latest = {};
