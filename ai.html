@@ -5,362 +5,150 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Geeked AI</title>
 <style>
-  :root { --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+body{--season-bg:#010b0a;--season-bg-glow:rgba(0,255,153,.12);--season-panel:#071912;--season-panel-2:#0a211b;--season-panel-hover:#103126;--season-card:#0a1b17;--season-text:#f4fff9;--season-muted:#9bb8ad;--season-accent:#00ff99;--season-accent-rgb:0,255,153;--season-border:rgba(0,255,153,.30);--season-border-soft:rgba(190,220,230,.15);--season-shadow:rgba(0,255,153,.14);--season-overlay:rgba(0,8,7,.84)}
+body[data-season=october]{--season-bg:#100904;--season-bg-glow:rgba(255,125,30,.16);--season-panel:#291508;--season-panel-2:#351b0b;--season-panel-hover:#48230d;--season-card:#241308;--season-text:#fff4e8;--season-muted:#d0a17b;--season-accent:#ff922e;--season-accent-rgb:255,146,46;--season-border:rgba(255,146,46,.38);--season-border-soft:rgba(255,194,137,.22);--season-shadow:rgba(255,112,24,.20);--season-overlay:rgba(18,8,2,.88)}
+body[data-season=november-brown]{--season-bg:#100b07;--season-bg-glow:rgba(174,126,82,.16);--season-panel:#261a11;--season-panel-2:#342317;--season-panel-hover:#49301e;--season-card:#21170f;--season-text:#fff5e9;--season-muted:#c5a487;--season-accent:#c18a59;--season-accent-rgb:193,138,89;--season-border:rgba(193,138,89,.38);--season-border-soft:rgba(218,190,160,.20);--season-shadow:rgba(170,112,62,.18);--season-overlay:rgba(14,9,5,.89)}
+body[data-season=winter-blue]{--season-bg:#06101a;--season-bg-glow:rgba(113,195,255,.16);--season-panel:#0b2030;--season-panel-2:#102b40;--season-panel-hover:#183b54;--season-card:#0c1d2b;--season-text:#eff9ff;--season-muted:#a8c9df;--season-accent:#9bdcff;--season-accent-rgb:155,220,255;--season-border:rgba(155,220,255,.38);--season-border-soft:rgba(190,226,248,.22);--season-shadow:rgba(93,185,255,.18);--season-overlay:rgba(3,10,18,.88)}
+body[data-season=february-pink]{--season-bg:#150a12;--season-bg-glow:rgba(255,142,190,.16);--season-panel:#2b1424;--season-panel-2:#3a1b30;--season-panel-hover:#512640;--season-card:#251321;--season-text:#fff2f8;--season-muted:#d8a9c0;--season-accent:#ffb6d5;--season-accent-rgb:255,182,213;--season-border:rgba(255,182,213,.40);--season-border-soft:rgba(255,211,231,.22);--season-shadow:rgba(255,120,178,.19);--season-overlay:rgba(18,6,14,.89)}
+body{--bg-dark:var(--season-bg);--text-main:var(--season-text);--text-muted:var(--season-muted);--secondary-color:var(--season-accent);--season-accent-border:var(--season-border);--season-accent-soft:var(--season-shadow);--nav-bg:linear-gradient(135deg,var(--season-panel-2),var(--season-panel));--panel-bg:linear-gradient(145deg,var(--season-panel-2),var(--season-panel) 58%,var(--season-bg));--card-bg:var(--season-panel-2);--transition:all .3s cubic-bezier(.4,0,.2,1)}
 
-  * { box-sizing: border-box; }
-  html, body { height: 100%; }
+*{box-sizing:border-box}
+html,body{height:100%}
+html{background:var(--season-bg)}
+body{margin:0;padding:14px;display:flex;flex-direction:row;gap:14px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--season-text);overflow:hidden;scrollbar-color:var(--season-accent) var(--season-panel);
+  background:radial-gradient(ellipse at 14% 0%,var(--season-bg-glow),transparent 38%),radial-gradient(ellipse at 92% 10%,rgba(var(--season-accent-rgb),.07),transparent 32%),var(--season-bg)}
+body *{scrollbar-color:var(--season-accent) transparent}
+button,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--season-accent);outline-offset:3px}
 
-  body {
-    margin: 0;
-    display: flex;
-    flex-direction: row;
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    background:
-      radial-gradient(circle at 12% 8%, rgba(var(--season-accent-rgb), .09), transparent 28%),
-      radial-gradient(circle at 88% 18%, rgba(218,190,160,.045), transparent 30%),
-      var(--bg-dark);
-    color: var(--text-main);
-    overflow: hidden;
-  }
+/* keep everything clear of the floating menu (position is set by the menu page) */
+html:not([data-menu-pos]) body,html[data-menu-pos="top"] body{padding-top:84px}
+html[data-menu-pos="bottom"] body{padding-bottom:96px}
+html[data-menu-pos="left"] body{padding-left:84px}
+html[data-menu-pos="right"] body{padding-right:84px}
 
-  button { font: inherit; color: inherit; }
-  button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--season-accent); outline-offset: 2px; }
+/* floating glass panels */
+.chat-sidebar,.panel{border:1px solid var(--season-border-soft);border-radius:16px;background:var(--panel-bg);box-shadow:0 18px 52px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.07)}
 
-  /* ---------- Saved chat sidebar ---------- */
-  .chat-sidebar {
-    width: 270px;
-    flex: 0 0 270px;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding: 18px 12px;
-    background: var(--panel-bg);
-    border-right: 1px solid var(--season-accent-border);
-    min-height: 0;
-    z-index: 5;
-  }
-  .sidebar-top { display: flex; align-items: center; justify-content: space-between; padding: 2px 5px 8px; }
-  .sidebar-title { font-size: 1rem; font-weight: 700; letter-spacing: -.2px; }
-  .sidebar-new {
-    display: flex; align-items: center; justify-content: center; gap: 9px;
-    width: 100%; min-height: 42px; padding: 9px 13px;
-    border: 1px solid var(--season-accent-border); border-radius: 13px;
-    background: rgba(var(--season-accent-rgb), .08); color: var(--text-main);
-    cursor: pointer; font-weight: 650; transition: var(--transition);
-  }
-  .sidebar-new:hover { border-color: var(--season-accent); background: rgba(var(--season-accent-rgb), .15); }
-  .sidebar-new svg { width: 17px; height: 17px; color: var(--season-accent); }
-  .chat-list { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; scrollbar-width: thin; }
-  .chat-entry {
-    width: 100%; display: flex; align-items: center; gap: 8px;
-    padding: 10px 9px; border: 1px solid transparent; border-radius: 10px;
-    background: transparent; color: var(--text-muted); text-align: left;
-    cursor: pointer; transition: var(--transition);
-  }
-  .chat-entry:hover { background: rgba(255,255,255,.055); color: var(--text-main); }
-  .chat-entry.active { background: rgba(var(--season-accent-rgb), .10); border-color: var(--season-accent-border); color: var(--text-main); }
-  .chat-entry svg { width: 15px; height: 15px; flex: 0 0 auto; color: var(--season-accent); }
-  .chat-entry span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .86rem; }
-  .chat-empty { color: var(--text-muted); font-size: .8rem; padding: 10px; line-height: 1.5; }
-  .stage {
-    flex: 1;
-    min-height: 0;
-    width: 100%;
-    max-width: 780px;
-    margin: 0 auto;
-    padding: 0 20px;
-    display: flex;
-    flex-direction: column;
-  }
-  body.empty .stage { justify-content: center; padding-bottom: 48px; }
-  body.empty #chat { display: none; }
-  body:not(.empty) .hero, body:not(.empty) .chips { display: none; }
+/* ---------- Saved chat sidebar ---------- */
+.chat-sidebar{width:260px;flex:0 0 260px;min-height:0;display:flex;flex-direction:column;gap:12px;padding:0 10px 10px;overflow:hidden;z-index:5}
+.sidebar-top{display:flex;align-items:center;margin:0 -10px;padding:16px;border-bottom:1px solid var(--season-border-soft)}
+.sidebar-title{font-size:1rem;font-weight:800}
+.sidebar-new{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:40px;padding:8px 14px;border:1px solid var(--season-border-soft);border-radius:9999px;background:linear-gradient(135deg,var(--season-panel-2),var(--season-panel));color:var(--text-main);cursor:pointer;font-size:14px;font-weight:700;transition:var(--transition)}
+.sidebar-new:hover{background:var(--season-panel-hover);border-color:var(--season-border);color:var(--season-accent);box-shadow:0 8px 25px var(--season-shadow)}
+.sidebar-new svg{width:16px;height:16px;color:var(--season-accent)}
+.chat-list{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:4px;scrollbar-width:thin}
+.chat-entry{width:100%;display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text-muted);text-align:left;cursor:pointer;font-weight:600;transition:var(--transition)}
+.chat-entry:hover{background:var(--season-panel-hover);border-color:var(--season-border-soft);color:var(--text-main)}
+.chat-entry.active{background:linear-gradient(135deg,rgba(var(--season-accent-rgb),.17),rgba(var(--season-accent-rgb),.045));border-color:var(--season-border);color:var(--text-main)}
+.chat-entry svg{width:15px;height:15px;flex:0 0 auto;color:var(--season-accent)}
+.chat-entry span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px}
+.chat-empty{color:var(--text-muted);font-size:13px;padding:8px 10px;line-height:1.5}
 
-  /* ---------- Empty state ---------- */
-  .hero { text-align: center; margin-bottom: 26px; }
-  .hero-mark {
-    width: 46px; height: 46px; margin: 0 auto 14px;
-    display: grid; place-items: center;
-    color: var(--season-accent);
-  }
-  .hero-mark svg { width: 42px; height: 42px; }
-  .hero h1 { margin: 0; font-size: clamp(1.6rem, 4.2vw, 2.2rem); font-weight: 700; letter-spacing: -.4px; }
-  .hero p { margin: 8px 0 0; color: var(--text-muted); font-size: .98rem; }
+/* ---------- Main panel ---------- */
+.panel{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.panel-head{padding:14px 18px;font-weight:800;border-bottom:1px solid var(--season-border-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage{flex:1;min-height:0;width:100%;max-width:780px;margin:0 auto;padding:0 20px;display:flex;flex-direction:column}
+body.empty .stage{justify-content:center;padding-bottom:28px}
+body.empty #chat{display:none}
+body:not(.empty) .hero,body:not(.empty) .chips{display:none}
 
-  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
-  .chip {
-    padding: 8px 16px;
-    font-size: .85rem; font-weight: 600;
-    color: var(--text-muted);
-    background: var(--card-bg);
-    border: 1px solid var(--season-accent-border);
-    border-radius: 999px;
-    cursor: pointer;
-    transition: var(--transition);
-  }
-  .chip:hover { color: var(--text-main); border-color: var(--season-accent); box-shadow: 0 6px 20px var(--season-accent-soft); }
+/* empty state */
+.hero{text-align:center;margin-bottom:26px}
+.hero-mark{width:64px;height:64px;margin:0 auto 16px;display:grid;place-items:center;border-radius:50%;background:var(--nav-bg);border:1px solid var(--season-border);color:var(--season-accent);box-shadow:0 8px 25px var(--season-shadow)}
+.hero-mark svg{width:32px;height:32px}
+.hero h1{margin:0;font-size:clamp(1.5rem,4vw,2rem);font-weight:800;letter-spacing:-.3px}
+.hero p{margin:8px 0 0;color:var(--text-muted);font-size:.98rem}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.chip{padding:8px 16px;font-size:13px;font-weight:600;color:var(--text-main);background:linear-gradient(135deg,var(--season-panel-2),var(--season-panel));border:1px solid var(--season-border-soft);border-radius:9999px;cursor:pointer;transition:var(--transition)}
+.chip:hover{color:var(--season-accent);background:var(--season-panel-hover);border-color:var(--season-border);box-shadow:0 8px 25px var(--season-shadow)}
 
-  /* ---------- Conversation ---------- */
-  #chat {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    padding: 90px 0 24px; /* top space clears the floating menu */
-    display: flex;
-    flex-direction: column;
-    gap: 26px;
-    scrollbar-width: thin;
-    scrollbar-color: var(--season-accent-border) transparent;
-  }
+/* conversation */
+#chat{flex:1;min-height:0;overflow-y:auto;padding:22px 0 24px;display:flex;flex-direction:column;gap:26px;scrollbar-width:thin}
+.row-user{display:flex;justify-content:flex-end}
+.bubble{max-width:82%;padding:11px 17px;border-radius:20px 20px 6px 20px;background:linear-gradient(135deg,var(--season-panel-2),var(--season-panel));border:1px solid var(--season-border);box-shadow:0 8px 25px var(--season-shadow);line-height:1.55;font-size:.97rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.row-bot{display:flex;gap:14px;align-items:flex-start}
+.avatar{flex:0 0 auto;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:rgba(var(--season-accent-rgb),.14);border:1px solid var(--season-border);color:var(--season-accent)}
+.avatar svg{width:18px;height:18px}
+.bot-main{min-width:0;flex:1}
+.bot-text{line-height:1.7;font-size:.97rem;overflow-wrap:anywhere}
+.bot-text > :first-child{margin-top:0}
+.bot-text > :last-child{margin-bottom:0}
+.bot-text p{margin:0 0 12px}
+.bot-text h3,.bot-text h4{margin:18px 0 8px;line-height:1.3}
+.bot-text h3{font-size:1.12rem}
+.bot-text h4{font-size:1rem;color:var(--season-accent)}
+.bot-text ul,.bot-text ol{margin:0 0 12px;padding-left:24px}
+.bot-text li{margin:3px 0}
+.bot-text a{color:var(--season-accent)}
+.bot-text code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px}
+.bot-text pre{margin:0 0 14px;padding:14px 16px;background:rgba(0,0,0,.4);border:1px solid var(--season-border-soft);border-radius:12px;overflow-x:auto}
+.bot-text pre code{background:none;padding:0;font-size:.85rem;line-height:1.55;white-space:pre}
+.bot-text.err{color:#fca5a5;white-space:pre-wrap}
+.bot-actions{margin-top:6px;display:flex;gap:4px}
+.act{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;font-size:12px;font-weight:600;color:var(--text-muted);background:transparent;border:1px solid transparent;border-radius:9999px;cursor:pointer;transition:var(--transition)}
+.act:hover{color:var(--season-accent);background:var(--season-panel-hover);border-color:var(--season-border-soft)}
+.act svg{width:15px;height:15px}
+.dots{display:inline-flex;gap:5px;padding:10px 0;align-items:center}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--season-accent);opacity:.35;animation:pulse 1.2s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.15s}
+.dots i:nth-child(3){animation-delay:.3s}
+@keyframes pulse{0%,80%,100%{opacity:.25;transform:scale(.85)}40%{opacity:1;transform:scale(1)}}
+.status{color:var(--text-muted);font-size:.85rem;margin-left:10px}
 
-  .row-user { display: flex; justify-content: flex-end; }
-  .bubble {
-    max-width: 82%;
-    padding: 11px 17px;
-    border-radius: 20px 20px 6px 20px;
-    background: var(--nav-bg);
-    border: 1px solid var(--season-accent-border);
-    box-shadow: 0 8px 25px var(--season-accent-soft);
-    line-height: 1.55;
-    font-size: .97rem;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
+/* composer */
+.composer-wrap{padding:0 0 calc(18px + env(safe-area-inset-bottom,0px))}
+body.empty .composer-wrap{padding-bottom:0}
+.box{background:var(--season-panel-2);border:1px solid var(--season-border-soft);border-radius:26px;padding:14px 12px 10px 18px;transition:var(--transition)}
+.box:hover,.box:focus-within{border-color:var(--season-border);box-shadow:0 0 0 3px rgba(var(--season-accent-rgb),.16),0 0 20px rgba(var(--season-accent-rgb),.22)}
+.box.drag{border-color:var(--season-accent);box-shadow:0 0 0 3px rgba(var(--season-accent-rgb),.28)}
+#input{display:block;width:100%;min-height:28px;max-height:200px;padding:2px 6px 2px 0;margin:0;border:0;outline:0;resize:none;background:transparent;color:var(--text-main);font:inherit;font-size:1rem;line-height:1.5;scrollbar-width:thin}
+#input::placeholder{color:var(--text-muted);opacity:1}
+.box-bar{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.bar-left{display:flex;align-items:center;gap:8px}
+.round{width:36px;height:36px;display:grid;place-items:center;padding:0;border-radius:50%;cursor:pointer;transition:var(--transition)}
+.round svg{width:19px;height:19px}
+#attach{background:linear-gradient(135deg,var(--season-panel-2),var(--season-panel));border:1px solid var(--season-border-soft);color:var(--text-main)}
+#attach:hover{color:var(--season-accent);background:var(--season-panel-hover);border-color:var(--season-border);box-shadow:0 8px 25px var(--season-shadow)}
+#send{background:var(--season-accent);border:0;color:#000;box-shadow:0 2px 10px rgba(var(--season-accent-rgb),.4)}
+#send:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
+#send:disabled{opacity:.3;box-shadow:none;cursor:default}
+.fine{text-align:center;margin:10px 0 0;color:var(--text-muted);font-size:.75rem}
+body.empty .fine{display:none}
 
-  .row-bot { display: flex; gap: 14px; align-items: flex-start; }
-  .avatar {
-    flex: 0 0 auto;
-    width: 26px; height: 30px; margin-top: 0;
-    display: grid; place-items: center;
-    color: var(--season-accent);
-  }
-  .avatar svg { width: 22px; height: 22px; }
-  .bot-main { min-width: 0; flex: 1; }
-  .bot-text { line-height: 1.7; font-size: .97rem; overflow-wrap: anywhere; }
-  .bot-text > :first-child { margin-top: 0; }
-  .bot-text > :last-child { margin-bottom: 0; }
-  .bot-text p { margin: 0 0 12px; }
-  .bot-text h3, .bot-text h4 { margin: 18px 0 8px; line-height: 1.3; }
-  .bot-text h3 { font-size: 1.12rem; }
-  .bot-text h4 { font-size: 1rem; color: var(--secondary-color); }
-  .bot-text ul, .bot-text ol { margin: 0 0 12px; padding-left: 24px; }
-  .bot-text li { margin: 3px 0; }
-  .bot-text a { color: var(--secondary-color); }
-  .bot-text code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: .88em;
-    background: rgba(255,255,255,.08);
-    padding: 1px 6px; border-radius: 6px;
-  }
-  .bot-text pre {
-    margin: 0 0 14px; padding: 14px 16px;
-    background: rgba(0,0,0,.4);
-    border: 1px solid var(--season-accent-border);
-    border-radius: 14px;
-    overflow-x: auto;
-  }
-  .bot-text pre code { background: none; padding: 0; font-size: .85rem; line-height: 1.55; white-space: pre; }
-  .bot-text.err { color: #fca5a5; white-space: pre-wrap; }
+/* attachments */
+.note{color:#fca5a5;font-size:.8rem;margin:0 0 8px}
+.note:empty{display:none}
+.attach-strip{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.attach-strip:empty{display:none}
+.att{display:flex;align-items:center;gap:9px;max-width:230px;padding:6px 8px 6px 6px;background:rgba(255,255,255,.06);border:1px solid var(--season-border-soft);border-radius:12px;font-size:.8rem;white-space:normal}
+.att img,.att .ico{flex:0 0 auto;width:40px;height:40px;border-radius:8px}
+.att img{object-fit:cover}
+.att .ico{display:grid;place-items:center;background:rgba(var(--season-accent-rgb),.14);color:var(--season-accent)}
+.att .ico svg{width:20px;height:20px}
+.att .meta{min-width:0}
+.att .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att .sz{color:var(--text-muted);font-size:.72rem}
+.att .rm{flex:0 0 auto;width:24px;height:24px;margin-left:2px;display:grid;place-items:center;background:transparent;border:0;border-radius:50%;color:var(--text-muted);cursor:pointer}
+.att .rm:hover{color:var(--text-main);background:rgba(255,255,255,.1)}
+.att .rm svg{width:14px;height:14px}
+.att-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;white-space:normal}
+.att-row:last-child{margin-bottom:0}
 
-  .bot-actions { margin-top: 6px; display: flex; gap: 4px; }
-  .act {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 5px 9px;
-    font-size: .78rem; font-weight: 600;
-    color: var(--text-muted);
-    background: transparent; border: 0; border-radius: 8px;
-    cursor: pointer;
-    transition: var(--transition);
-  }
-  .act:hover { color: var(--text-main); background: rgba(255,255,255,.07); }
-  .act svg { width: 15px; height: 15px; }
+/* menu on the bottom edge: leave room for the composer */
+html[data-menu-pos="bottom"] body:not(.empty) .composer-wrap{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
 
-  .dots { display: inline-flex; gap: 5px; padding: 10px 0; align-items: center; }
-  .dots i {
-    width: 7px; height: 7px; border-radius: 50%;
-    background: var(--season-accent);
-    opacity: .35;
-    animation: pulse 1.2s infinite ease-in-out;
-  }
-  .dots i:nth-child(2) { animation-delay: .15s; }
-  .dots i:nth-child(3) { animation-delay: .3s; }
-  @keyframes pulse { 0%, 80%, 100% { opacity: .25; transform: scale(.85); } 40% { opacity: 1; transform: scale(1); } }
-  .status { color: var(--text-muted); font-size: .85rem; margin-left: 10px; }
-
-  /* ---------- Composer ---------- */
-  .composer-wrap { padding: 0 0 calc(18px + env(safe-area-inset-bottom, 0px)); }
-  body.empty .composer-wrap { padding-bottom: 0; }
-
-  .box {
-    background: var(--card-bg);
-    border: 1px solid var(--season-accent-border);
-    border-radius: 26px;
-    padding: 14px 12px 10px 18px;
-    box-shadow: 0 10px 40px rgba(0,0,0,.28);
-    transition: border-color .2s ease, box-shadow .2s ease;
-  }
-  .box:hover, .box:focus-within {
-    border-color: rgba(var(--season-accent-rgb), .75);
-    box-shadow: 0 0 0 3px rgba(var(--season-accent-rgb), .14), 0 10px 40px rgba(0,0,0,.28), 0 0 24px rgba(var(--season-accent-rgb), .18);
-  }
-  #input {
-    display: block;
-    width: 100%;
-    min-height: 28px;
-    max-height: 200px;
-    padding: 2px 6px 2px 0;
-    margin: 0;
-    border: 0; outline: 0; resize: none;
-    background: transparent;
-    color: var(--text-main);
-    font: inherit; font-size: 1rem; line-height: 1.5;
-    scrollbar-width: thin;
-  }
-  #input::placeholder { color: var(--text-muted); opacity: 1; }
-  .box-bar { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
-  .round {
-    width: 36px; height: 36px;
-    display: grid; place-items: center;
-    border-radius: 50%;
-    cursor: pointer;
-    transition: var(--transition);
-  }
-  .round svg { width: 19px; height: 19px; }
-  #attach { background: transparent; border: 1px solid var(--season-accent-border); color: var(--text-muted); }
-  #attach:hover { color: var(--text-main); border-color: var(--season-accent); }
-  .bar-left { display: flex; align-items: center; gap: 8px; }
-  .pill {
-    display: inline-flex; align-items: center; gap: 7px;
-    height: 36px; padding: 0 14px 0 11px;
-    font-size: .82rem; font-weight: 600;
-    color: var(--text-muted);
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: var(--transition);
-  }
-  .pill:hover { color: var(--text-main); background: rgba(255,255,255,.07); }
-  .pill svg { width: 16px; height: 16px; }
-
-  /* Attachments */
-  .note { color: #fca5a5; font-size: .8rem; margin: 0 0 8px; }
-  .note:empty { display: none; }
-  .attach-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
-  .attach-strip:empty { display: none; }
-  .att {
-    display: flex; align-items: center; gap: 9px;
-    max-width: 230px;
-    padding: 6px 8px 6px 6px;
-    background: rgba(255,255,255,.06);
-    border: 1px solid var(--season-accent-border);
-    border-radius: 12px;
-    font-size: .8rem;
-    white-space: normal;
-  }
-  .att img, .att .ico { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 8px; }
-  .att img { object-fit: cover; }
-  .att .ico { display: grid; place-items: center; background: rgba(var(--season-accent-rgb), .14); color: var(--season-accent); }
-  .att .ico svg { width: 20px; height: 20px; }
-  .att .meta { min-width: 0; }
-  .att .nm { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .att .sz { color: var(--text-muted); font-size: .72rem; }
-  .att .rm {
-    flex: 0 0 auto; width: 24px; height: 24px; margin-left: 2px;
-    display: grid; place-items: center;
-    background: transparent; border: 0; border-radius: 50%;
-    color: var(--text-muted); cursor: pointer;
-  }
-  .att .rm:hover { color: var(--text-main); background: rgba(255,255,255,.1); }
-  .att .rm svg { width: 14px; height: 14px; }
-  .att-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; white-space: normal; }
-  .att-row:last-child { margin-bottom: 0; }
-  .box.drag { border-color: var(--season-accent); box-shadow: 0 0 0 3px rgba(var(--season-accent-rgb), .25); }
-  #send { background: var(--season-accent); border: 0; color: #0a0a0a; }
-  #send:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 22px var(--season-accent-soft); }
-  #send:disabled { opacity: .3; cursor: default; }
-  .fine { text-align: center; margin: 10px 0 0; color: var(--text-muted); font-size: .75rem; }
-  body.empty .fine { display: none; }
-
-  /* The floating menu can sit on any edge; keep content clear of it. */
-  html[data-menu-pos="bottom"] #chat { padding-top: 20px; }
-  html[data-menu-pos="bottom"] body:not(.empty) .composer-wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
-  html[data-menu-pos="bottom"] body.empty .stage { padding-bottom: 110px; }
-  html[data-menu-pos="left"]  body { padding-left: 84px; }
-  html[data-menu-pos="right"] body { padding-right: 84px; }
-  html[data-menu-pos="left"] #chat, html[data-menu-pos="right"] #chat { padding-top: 24px; }
-
-  @media (max-width: 760px) {
-    .chat-sidebar { width: 220px; flex-basis: 220px; padding: 14px 9px; }
-  }
-  @media (max-width: 560px) {
-    .chat-sidebar { width: 68px; flex-basis: 68px; padding: 12px 7px; }
-    .sidebar-top { justify-content: center; padding: 2px 0 8px; }
-    .sidebar-title, .sidebar-new span, .chat-entry span, .chat-empty { display: none; }
-    .sidebar-new { padding: 0; min-height: 42px; }
-    .chat-entry { justify-content: center; padding: 11px 5px; }
-  }
-  @media (max-width: 680px) {
-    #chat { padding-top: 80px; }
-    .bubble { max-width: 92%; }
-    .row-bot { gap: 10px; }
-    .stage { padding: 0 14px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { transition: none !important; animation: none !important; }
-  }
-</style>
-
-<!-- Theme variables: same block as movies.html, keyed on body[data-season] -->
-<style id="geeked-seasonal-glass-theme">
-:root {
-  --secondary-color: #00ff99;
-  --season-accent: #00ff99;
-  --season-accent-rgb: 0,255,153;
-  --season-accent-soft: rgba(0,255,153,.16);
-  --season-accent-border: rgba(0,255,153,.42);
-  --bg-dark: #000000;
-  --text-main: #ffffff;
-  --text-muted: #64748b;
-  --nav-bg: rgba(5, 11, 10, 0.95);
-  --panel-bg: rgba(5, 11, 10, 0.95);
-  --card-bg: rgba(5, 11, 10, 0.92);
+@media(max-width:760px){.chat-sidebar{width:220px;flex-basis:220px}}
+@media(max-width:560px){
+  body{gap:10px}
+  .chat-sidebar{width:68px;flex-basis:68px;padding:0 7px 10px}
+  .sidebar-top{justify-content:center;margin:0 -7px;padding:16px 0}
+  .sidebar-title,.sidebar-new span,.chat-entry span,.chat-empty{display:none}
+  .sidebar-new{padding:0;min-height:42px}
+  .chat-entry{justify-content:center;padding:11px 5px}
 }
-body[data-season="october"] {
-  --secondary-color: #ff922e; --season-accent: #ff922e; --season-accent-rgb: 255,146,46;
-  --season-accent-soft: rgba(255,112,24,.20); --season-accent-border: rgba(255,146,46,.48);
-  --bg-dark: #0a0705; --text-main: #fff3ec; --text-muted: #d4a382;
-  --nav-bg: linear-gradient(135deg, #2b180d, #1a0f08);
-  --panel-bg: linear-gradient(135deg, #2b180d, #1a0f08 58%, #0a0705); --card-bg: #1f120a;
-}
-body[data-season="november-brown"] {
-  --secondary-color: #c18a59; --season-accent: #c18a59; --season-accent-rgb: 193,138,89;
-  --season-accent-soft: rgba(170,112,62,.18); --season-accent-border: rgba(193,138,89,.48);
-  --bg-dark: #100b07; --text-main: #fff5e9; --text-muted: #c5a487;
-  --nav-bg: linear-gradient(135deg, #342317, #261a11);
-  --panel-bg: linear-gradient(135deg, #342317, #261a11 58%, #100b07); --card-bg: #21170f;
-}
-body[data-season="winter-blue"] {
-  --secondary-color: #9bdcff; --season-accent: #9bdcff; --season-accent-rgb: 155,220,255;
-  --season-accent-soft: rgba(93,185,255,.18); --season-accent-border: rgba(155,220,255,.48);
-  --bg-dark: #070a10; --text-main: #eef6ff; --text-muted: #94b2d2;
-  --nav-bg: linear-gradient(135deg, #101c2e, #0a111b);
-  --panel-bg: linear-gradient(135deg, #101c2e, #0a111b 58%, #070a10); --card-bg: #0d1522;
-}
-body[data-season="february-pink"] {
-  --secondary-color: #ffb6d5; --season-accent: #ffb6d5; --season-accent-rgb: 255,182,213;
-  --season-accent-soft: rgba(255,120,178,.19); --season-accent-border: rgba(255,182,213,.5);
-  --bg-dark: #10070c; --text-main: #fff0f6; --text-muted: #d49db6;
-  --nav-bg: linear-gradient(135deg, #2b111e, #1a0a12);
-  --panel-bg: linear-gradient(135deg, #2b111e, #1a0a12 58%, #10070c); --card-bg: #211019;
-}
-body[data-season="iconic"] {
-  --secondary-color: #00ff99; --season-accent: #00ff99; --season-accent-rgb: 0,255,153;
-  --season-accent-soft: rgba(0,255,153,.16); --season-accent-border: rgba(0,255,153,.42);
-  --bg-dark: #000000; --text-main: #ffffff; --text-muted: #64748b;
-  --nav-bg: rgba(5, 11, 10, 0.95); --panel-bg: rgba(5, 11, 10, 0.95); --card-bg: rgba(5, 11, 10, 0.92);
-}
+@media(max-width:680px){.bubble{max-width:92%}.row-bot{gap:10px}.stage{padding:0 14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
 
@@ -382,6 +170,8 @@ body[data-season="iconic"] {
     <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></g></symbol>
   </svg>
 
+  <main class="panel">
+  <header class="panel-head" id="title">New chat</header>
   <div class="stage">
     <div class="hero">
       <div class="hero-mark"><svg><use href="#i-spark"/></svg></div>
@@ -414,6 +204,8 @@ body[data-season="iconic"] {
       <button type="button" class="chip" data-fill="Give me 10 ideas for ">Brainstorm</button>
     </div>
   </div>
+  </main>
+
 
 <script>
   // The API key is stored encrypted (AES-256-GCM, PBKDF2) and decrypted in the browser when needed.
@@ -617,6 +409,7 @@ body[data-season="iconic"] {
   const sendBtn = document.getElementById("send");
   const newBtn = document.getElementById("newchat");
   const chatList = document.getElementById("chat-list");
+  const titleEl = document.getElementById("title");
   const STORAGE_KEY = "geeked-ai-chats-v1";
   let savedChats = loadSavedChats();
   let currentChatId = null;
@@ -645,6 +438,8 @@ body[data-season="iconic"] {
   }
   function renderChatList() {
     chatList.innerHTML = "";
+    const cur = savedChats.find((c) => c.id === currentChatId);
+    titleEl.textContent = (cur && cur.title) || "New chat";
     if (!savedChats.length) {
       const empty = document.createElement("div");
       empty.className = "chat-empty";
