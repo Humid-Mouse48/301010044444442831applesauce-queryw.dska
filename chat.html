@@ -190,6 +190,50 @@ button:hover:not(:disabled){background:var(--season-panel-hover);color:var(--sea
 .mt a,.mh b{color:var(--season-accent)}
 :focus-visible{outline:2px solid var(--season-accent);outline-offset:3px}
 @media(max-width:700px){#rail{width:60px}#side{top:14px;bottom:14px;left:-280px;border-radius:16px}#side.open{left:86px}}
+
+/* ---------- glowing emoji + GIF buttons ---------- */
+#emoBtn,#gifBtn{color:var(--season-accent)}
+#emoBtn{box-shadow:0 0 12px rgba(var(--season-accent-rgb),.45),inset 0 0 8px rgba(var(--season-accent-rgb),.16)}
+#gifBtn{border-color:rgba(var(--season-accent-rgb),.75);box-shadow:0 0 12px rgba(var(--season-accent-rgb),.45),inset 0 0 8px rgba(var(--season-accent-rgb),.16)}
+#emoBtn svg,#gifBtn svg{filter:drop-shadow(0 0 4px rgba(var(--season-accent-rgb),.95))}
+#emoBtn:disabled,#gifBtn:disabled{opacity:.8}
+
+/* ---------- message actions, replies, reactions, mentions ---------- */
+.macts{display:none;position:absolute;right:18px;top:-14px;gap:4px;z-index:3}
+.msg:hover .macts{display:flex}
+.mact,.macts .mdel{position:static;width:28px;height:28px;padding:0;display:grid;place-items:center;border-radius:8px;background:var(--panel-bg);border:1px solid var(--season-accent-border);color:var(--text-muted)}
+.mact svg{width:15px;height:15px;display:block}
+.mact:hover:not(:disabled){color:var(--season-accent);border-color:var(--season-accent)}
+.rq{display:flex;align-items:center;gap:6px;max-width:100%;margin-bottom:3px;font-size:12px;color:var(--text-muted);cursor:pointer;overflow:hidden;white-space:nowrap}
+.rq b{color:var(--season-accent);flex:none}
+.rq span:last-child{overflow:hidden;text-overflow:ellipsis}
+.rq .ra{flex:none;color:var(--season-accent)}
+.rq.gone{cursor:default;font-style:italic}
+.rq:not(.gone):hover span:last-child{color:var(--text-main)}
+.msg.flash{animation:flashmsg 1.4s ease-out}
+@keyframes flashmsg{0%,55%{background:rgba(var(--season-accent-rgb),.28)}100%{background:transparent}}
+.rx{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.rx:empty{display:none}
+.rxc{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:9px;font-size:13px;line-height:1.5;border:1px solid var(--season-accent-border);background:rgba(255,255,255,.04)}
+.rxc span{font-weight:700;font-size:12px;color:var(--text-muted)}
+.rxc.mine{border-color:var(--season-accent);background:rgba(var(--season-accent-rgb),.16)}
+.rxc.mine span{color:var(--season-accent)}
+.rxp{position:fixed;z-index:30;display:flex;flex-wrap:wrap;gap:2px;width:228px;padding:6px;border-radius:12px;background:var(--panel-bg);border:1px solid var(--season-accent-border);box-shadow:0 12px 36px rgba(0,0,0,.5)}
+.rxp button{border:0;background:none;padding:5px;font-size:20px;border-radius:8px;line-height:1}
+.rxp button:hover{background:rgba(255,255,255,.1)}
+#rbar{display:none;position:absolute;left:68px;right:18px;bottom:100%;align-items:center;gap:8px;padding:6px 12px;border-radius:10px 10px 0 0;background:var(--panel-bg);border:1px solid var(--season-accent-border);border-bottom:0;font-size:12px;color:var(--text-muted);z-index:5}
+#rbar.open{display:flex}
+#rbar b{color:var(--season-accent)}
+#rbar .rs{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rbar .rbx{border:0;background:none;padding:2px 6px;font-size:14px}
+#mpop{display:none;position:absolute;left:68px;bottom:64px;width:260px;padding:4px;border-radius:12px;background:var(--panel-bg);border:1px solid var(--season-accent-border);box-shadow:0 12px 36px rgba(0,0,0,.5);z-index:7}
+#mpop.open{display:block}
+.mpi{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px}
+.mpi .av{width:24px;height:24px;font-size:11px}
+.mpi.act,.mpi:hover{background:rgba(var(--season-accent-rgb),.18)}
+.mention{color:var(--season-accent);background:rgba(var(--season-accent-rgb),.14);border-radius:4px;padding:0 3px;font-weight:600;cursor:pointer}
+.mention.me{background:rgba(var(--season-accent-rgb),.34)}
+.msg.mentioned,.msg.mentioned:hover{background:rgba(var(--season-accent-rgb),.08);box-shadow:inset 3px 0 0 var(--season-accent)}
 </style>
 </head>
 <body data-season="iconic">
@@ -247,7 +291,7 @@ button:hover:not(:disabled){background:var(--season-panel-hover);color:var(--sea
     <header><button id="burger">☰</button><span id="title">Pick a channel</span></header>
     <div id="msgs"></div>
     <div id="bar">
-      <div id="emo"></div>
+      <div id="emo"></div><div id="rbar"></div><div id="mpop"></div>
       <div id="gifp"><div class="gh"><input id="gifq" placeholder="Search GIFs" autocomplete="off"></div><div id="gifg"></div><div class="gf">Powered by KLIPY</div></div>
       <button id="att" title="Add an image" aria-label="Add an image" disabled>＋</button>
       <div id="field"><input id="txt" maxlength="500" placeholder="Pick a channel" disabled autocomplete="off">
@@ -563,6 +607,23 @@ function renderMembers() {
     $("ml").append(r);
   });
 }
+const escRe = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const mentionsMe = text => { const n = me && nameOf(me.id); return !!n && new RegExp("(^|[^A-Za-z0-9_])@" + escRe(n) + "(?![A-Za-z0-9_])", "i").test(text || ""); };
+function addText(d, part) {
+  const people = Object.values(profiles).filter(p => p.username);
+  const re = /@([A-Za-z0-9_.-]{2,20})/g; let i = 0, m;
+  while ((m = re.exec(part))) {
+    if (m.index > 0 && /[A-Za-z0-9_]/.test(part[m.index - 1])) continue;
+    let hit = null;
+    for (let n = m[1].length; n >= 2 && !hit; n--) hit = people.find(p => p.username.toLowerCase() === m[1].slice(0, n).toLowerCase());
+    if (!hit) continue;
+    d.append(document.createTextNode(part.slice(i, m.index)));
+    const sp = h("span", "mention" + (hit.id === me?.id ? " me" : ""), "@" + hit.username);
+    sp.onclick = () => showProfile(hit.id); d.append(sp);
+    i = m.index + 1 + hit.username.length; re.lastIndex = i;
+  }
+  d.append(document.createTextNode(part.slice(i)));
+}
 function body(text) {
   const d = h("div", "mt");
   if ((text.startsWith(IMG_BASE) || isKlipy(text)) && !/\s/.test(text)) {
@@ -572,7 +633,7 @@ function body(text) {
   }
   text.split(/(https?:\/\/[^\s<>"]+)/g).forEach((part, k) => {
     if (k % 2) { const a = h("a", "", part); a.href = part; a.target = "_blank"; a.rel = "noopener noreferrer"; d.append(a); }
-    else d.append(document.createTextNode(part));
+    else addText(d, part);
   });
   return d;
 }
@@ -588,28 +649,160 @@ async function deleteMsg(m) {
   if (!data?.length) return alert("The database didn't allow that delete. Run moderation.sql in Supabase to turn deleting on.");
   msgList = msgList.filter(x => x.id !== m.id); rerender();
 }
+const ICON_REACT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14c.8 1.6 2.2 2.4 4 2.4s3.2-.8 4-2.4"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>';
+const ICON_REPLY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v3"/></svg>';
+const snip = t => (t.startsWith(IMG_BASE) || isKlipy(t)) && !/\s/.test(t) ? "📷 Image" : t.length > 70 ? t.slice(0, 70) + "…" : t;
+function replyQuote(rid) {
+  const o = msgList.find(x => String(x.id) === String(rid));
+  const q = h("div", "rq" + (o ? "" : " gone"));
+  q.append(h("span", "ra", "↩"));
+  if (o) { q.append(h("b", "", nameOf(o.user_id)), h("span", "", snip(o.text))); q.onclick = () => jumpTo(o.id); }
+  else q.append(h("span", "", "Original message unavailable"));
+  return q;
+}
+const msgEl = id => document.querySelector(`#msgs .msg[data-mid="${CSS.escape(String(id))}"]`);
+function jumpTo(id) {
+  const el = msgEl(id); if (!el) return;
+  el.scrollIntoView({ block: "center", behavior: "smooth" });
+  el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1500);
+}
+function actBtn(label, act, html, fn) {
+  const x = h("button", "mact"); x.type = "button"; x.title = label; x.setAttribute("aria-label", label); x.dataset.act = act; x.innerHTML = html;
+  x.onclick = e => { e.stopPropagation(); fn(e); }; return x;
+}
 function addMsg(m) {
   if (m.id != null) { if (seen.has(m.id)) return; seen.add(m.id); }
   msgList.push(m);
-  const g = last && last.user_id === m.user_id && new Date(m.created_at) - new Date(last.created_at) < 3e5;
+  const g = !m.reply_to && last && last.user_id === m.user_id && new Date(m.created_at) - new Date(last.created_at) < 3e5;
   last = m;
-  const d = h("div", "msg" + (g ? " g" : "")), b = h("div", "mb");
+  const own = m.user_id === me.id;
+  const d = h("div", "msg" + (g ? " g" : "") + (!own && mentionsMe(m.text) ? " mentioned" : "")), b = h("div", "mb");
+  if (m.id != null) d.dataset.mid = String(m.id);
+  if (m.reply_to) b.append(replyQuote(m.reply_to));
   if (g) d.append(h("div", "gs", hm(m.created_at)));
   else {
     const av = avatar(m.user_id, true); av.onclick = () => showProfile(m.user_id); d.append(av);
     const nm = h("b", "", nameOf(m.user_id)); nm.onclick = () => showProfile(m.user_id);
     const t = h("div", "mh"); { const bd = badge(m.user_id); t.append(nm); if (bd) t.append(bd); t.append(h("small", "", fmt(m.created_at))); } b.append(t);
   }
-  b.append(body(m.text)); d.append(b);
-  const own = m.user_id === me.id;
-  if (m.id != null && (own || view?.type === "ch")) {
-    const x = h("button", "mdel" + (own ? "" : " modonly")); x.type = "button"; x.title = "Delete message"; x.setAttribute("aria-label", "Delete message");
-    x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v5M14 11v5"/></svg>';
-    x.onclick = e => { e.stopPropagation(); deleteMsg(m); };
-    d.append(x);
+  b.append(body(m.text)); b.append(h("div", "rx")); d.append(b);
+  if (m.id != null) {
+    const bar = h("div", "macts");
+    if (rxOK !== false) bar.append(actBtn("Add reaction", "react", ICON_REACT, e => openRxPicker(e.currentTarget, m)));
+    if (replyOK) bar.append(actBtn("Reply", "reply", ICON_REPLY, () => setReply(m)));
+    if (own || view?.type === "ch") {
+      const x = h("button", "mdel" + (own ? "" : " modonly")); x.type = "button"; x.title = "Delete message"; x.setAttribute("aria-label", "Delete message");
+      x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v5M14 11v5"/></svg>';
+      x.onclick = e => { e.stopPropagation(); deleteMsg(m); };
+      bar.append(x);
+    }
+    d.append(bar); paintRx(d);
   }
   const box = $("msgs"), near = box.scrollHeight - box.scrollTop - box.clientHeight < 140;
   box.append(d); if (near) { box.scrollTop = 1e9; d.querySelectorAll("img").forEach(i => i.addEventListener("load", () => box.scrollTop = 1e9)); }
+}
+
+/* ---------- reactions ---------- */
+let rxMap = {}, rxOK, rxSig = "", rxTick = 0;
+const RX = ["👍", "❤️", "😂", "😮", "😢", "🔥", "🎉", "👀", "💯", "🙏"];
+function paintRx(d) {
+  const rx = d.querySelector(".rx"); if (!rx) return;
+  const id = d.dataset.mid, by = {};
+  (rxMap[id] || []).forEach(r => (by[r.emoji] = by[r.emoji] || []).push(r.user_id));
+  rx.replaceChildren();
+  Object.entries(by).forEach(([em, users]) => {
+    const c = h("button", "rxc" + (users.includes(me.id) ? " mine" : "")); c.type = "button";
+    c.append(document.createTextNode(em), h("span", "", String(users.length)));
+    c.title = users.map(nameOf).join(", ");
+    c.onclick = () => toggleRx(id, em);
+    rx.append(c);
+  });
+}
+async function loadReactions(force) {
+  const v = view; if (!v || rxOK === false) return;
+  const ids = msgList.filter(m => m.id != null).map(m => String(m.id)); if (!ids.length) return;
+  const { data, error } = await sb.from("reactions").select("msg_id,user_id,emoji").eq("kind", v.type).in("msg_id", ids);
+  if (view !== v) return;
+  if (error) {
+    if (/reactions|schema cache|does not exist/i.test(error.message || "")) { rxOK = false; document.querySelectorAll('.macts [data-act="react"]').forEach(x => x.remove()); console.warn("Reactions are off: run chat-features.sql in Supabase.", error.message); }
+    return;
+  }
+  rxOK = true;
+  const map = {}; (data || []).forEach(r => (map[r.msg_id] = map[r.msg_id] || []).push({ user_id: r.user_id, emoji: r.emoji }));
+  const sig = JSON.stringify(map); if (sig === rxSig && !force) return;
+  rxSig = sig; rxMap = map;
+  document.querySelectorAll("#msgs .msg[data-mid]").forEach(paintRx);
+}
+async function toggleRx(id, em) {
+  const v = view; if (!v) return;
+  const list = rxMap[id] = rxMap[id] || [];
+  const i = list.findIndex(r => r.user_id === me.id && r.emoji === em);
+  let error;
+  if (i >= 0) { list.splice(i, 1); }
+  else { list.push({ user_id: me.id, emoji: em }); }
+  const el = msgEl(id); if (el) paintRx(el);
+  if (i >= 0) ({ error } = await sb.from("reactions").delete().eq("kind", v.type).eq("msg_id", id).eq("user_id", me.id).eq("emoji", em));
+  else ({ error } = await sb.from("reactions").insert({ kind: v.type, msg_id: id, user_id: me.id, emoji: em }));
+  if (error && error.code !== "23505") alert("Could not react: " + error.message + (/reactions|schema cache|policy/i.test(error.message) ? "\n\nRun chat-features.sql in Supabase to turn reactions on." : ""));
+  loadReactions(true);
+}
+const closeRxPicker = () => document.getElementById("rxp")?.remove();
+function openRxPicker(btn, m) {
+  closeRxPicker();
+  const p = h("div", "rxp"); p.id = "rxp";
+  RX.forEach(em => { const b = h("button", "", em); b.type = "button"; b.onclick = e => { e.stopPropagation(); closeRxPicker(); toggleRx(String(m.id), em); }; p.append(b); });
+  document.body.append(p);
+  const r = btn.getBoundingClientRect(), w = p.offsetWidth, ht = p.offsetHeight;
+  p.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + "px";
+  p.style.top = (r.top - ht - 6 < 8 ? r.bottom + 6 : r.top - ht - 6) + "px";
+}
+document.addEventListener("click", e => { if (!e.target.closest?.("#rxp")) closeRxPicker(); });
+
+/* ---------- replies ---------- */
+let replyTo = null, replyOK = false;
+function setReply(m) {
+  replyTo = m ? { id: m.id, user_id: m.user_id, text: m.text } : null;
+  const bar = $("rbar"); bar.replaceChildren();
+  if (!m) return bar.classList.remove("open");
+  const lab = h("span", ""); lab.append(document.createTextNode("Replying to "), h("b", "", nameOf(m.user_id)));
+  const x = h("button", "rbx", "✕"); x.type = "button"; x.title = "Cancel reply"; x.onclick = () => setReply(null);
+  bar.append(lab, h("span", "rs", snip(m.text)), x);
+  bar.classList.add("open"); $("txt").focus();
+}
+
+/* ---------- @mention autocomplete ---------- */
+let mpItems = [], mpIdx = 0;
+function mentionToken() {
+  const t = $("txt"), i = t.selectionStart ?? t.value.length;
+  const m = /(^|\s)@([A-Za-z0-9_.-]{0,20})$/.exec(t.value.slice(0, i));
+  return m ? { q: m[2], start: i - m[2].length - 1, end: i } : null;
+}
+const mentionClose = () => { $("mpop").classList.remove("open"); mpItems = []; };
+function mentionUpdate() {
+  const tok = mentionToken();
+  if (!tok || $("txt").disabled) return mentionClose();
+  const q = tok.q.toLowerCase();
+  mpItems = Object.values(profiles).filter(p => p.username && p.username.toLowerCase().startsWith(q))
+    .sort((a, b) => a.username.localeCompare(b.username)).slice(0, 6);
+  if (!mpItems.length) return mentionClose();
+  mpIdx = Math.min(mpIdx, mpItems.length - 1);
+  const pop = $("mpop"); pop.replaceChildren();
+  mpItems.forEach((p, i) => {
+    const r = h("div", "mpi" + (i === mpIdx ? " act" : "")); r.append(avatar(p.id, true), h("span", "", p.username));
+    r.onmousedown = e => { e.preventDefault(); mentionPick(p); }; pop.append(r);
+  });
+  pop.classList.add("open");
+}
+function mentionPick(p) {
+  const t = $("txt"), tok = mentionToken(); if (!tok) return;
+  t.setRangeText("@" + p.username + " ", tok.start, tok.end, "end"); mentionClose(); t.focus(); syncSend();
+}
+function mentionKey(e) {
+  if (!$("mpop").classList.contains("open")) return false;
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); mpIdx = (mpIdx + (e.key === "ArrowDown" ? 1 : -1) + mpItems.length) % mpItems.length; mentionUpdate(); return true; }
+  if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); mentionPick(mpItems[mpIdx]); return true; }
+  if (e.key === "Escape") { mentionClose(); return true; }
+  return false;
 }
 const timedOutUntil = uid => { const d = timeouts[uid]; return d && d > Date.now() ? d : null; };
 async function loadTimeouts() {
@@ -668,10 +861,11 @@ function start() {
   dmSub = sb.channel("dms").on("postgres_changes", { event: "INSERT", schema: "public", table: "dms" }, async p => {
     const r = p.new, o = r.sender_id === me.id ? r.recipient_id : r.sender_id;
     if (!profiles[o]) await loadProfiles();
-    if (view?.type === "dm" && view.uid === o) addMsg({ id: r.id, user_id: r.sender_id, text: r.text, created_at: r.created_at });
+    if (view?.type === "dm" && view.uid === o) addMsg({ id: r.id, user_id: r.sender_id, text: r.text, created_at: r.created_at, reply_to: r.reply_to });
     refreshDMs();
   }).subscribe();
   try { startPresence(); } catch (e) { console.error("realtime presence unavailable:", e); }
+  Promise.all([sb.from("messages").select("reply_to").limit(1), sb.from("dms").select("reply_to").limit(1)]).then(r => { replyOK = r.every(x => !x.error); if (!replyOK) console.warn("Replies are off: run chat-features.sql in Supabase."); });
   let tick = 0; loadTimeouts();
   timer = setInterval(() => { loadTimeouts(); if (++tick % 6 === 0) { loadProfiles(); loadRoles(); } }, 10000);
   pollTimer = setInterval(() => { if (!document.hidden) poll(); }, 1000);
@@ -729,7 +923,7 @@ function reopen() {
 async function openChannel(c) {
   const v = view = { type: "ch", id: c.id };
   renderChs(); renderDMs(); closeSide();
-  $("title").textContent = "# " + c.name; $("msgs").innerHTML = ""; last = null; seen = new Set(); msgList = [];
+  $("title").textContent = "# " + c.name; $("msgs").innerHTML = ""; last = null; seen = new Set(); msgList = []; rxMap = {}; rxSig = ""; setReply(null);
   setInput(false, "Message #" + c.name);
   if (roomSub) { sb.removeChannel(roomSub); roomSub = null; }
   const [{ data: ok }, { data: old }] = await Promise.all([
@@ -738,7 +932,7 @@ async function openChannel(c) {
   ]);
   if (view !== v) return;
   setInput(!!ok, ok ? "Message #" + c.name : "You can't type in this channel");
-  (old || []).reverse().forEach(addMsg); $("msgs").scrollTop = 1e9;
+  (old || []).reverse().forEach(addMsg); $("msgs").scrollTop = 1e9; loadReactions(true);
   roomSub = sb.channel("room-" + c.id).on("postgres_changes",
     { event: "INSERT", schema: "public", table: "messages", filter: `channel_id=eq.${c.id}` },
     async p => { if (view !== v) return; if (!profiles[p.new.user_id]) await loadProfiles(); addMsg(p.new); }
@@ -749,19 +943,20 @@ async function openDM(uid) {
   const v = view = { type: "dm", uid };
   unread.delete(uid); renderChs(); renderDMs(); closeSide(); refreshDMs();
   if (roomSub) { sb.removeChannel(roomSub); roomSub = null; }
-  $("title").textContent = "@ " + nameOf(uid); $("msgs").innerHTML = ""; last = null; seen = new Set(); msgList = [];
+  $("title").textContent = "@ " + nameOf(uid); $("msgs").innerHTML = ""; last = null; seen = new Set(); msgList = []; rxMap = {}; rxSig = ""; setReply(null);
   setInput(false, "Message @" + nameOf(uid));
   const { data } = await sb.from("dms").select("*")
     .or(`and(sender_id.eq.${me.id},recipient_id.eq.${uid}),and(sender_id.eq.${uid},recipient_id.eq.${me.id})`)
     .order("created_at", { ascending: false }).limit(100);
   if (view !== v) return;
   setInput(true, "Message @" + nameOf(uid));
-  (data || []).reverse().forEach(r => addMsg({ id: r.id, user_id: r.sender_id, text: r.text, created_at: r.created_at }));
-  $("msgs").scrollTop = 1e9;
+  (data || []).reverse().forEach(r => addMsg({ id: r.id, user_id: r.sender_id, text: r.text, created_at: r.created_at, reply_to: r.reply_to }));
+  $("msgs").scrollTop = 1e9; loadReactions(true);
 }
 
 async function poll() {
   const v = view; if (!v || !me) return;
+  if (++rxTick % 3 === 0) loadReactions();
   const q = v.type === "ch"
     ? sb.from("messages").select("*").eq("channel_id", v.id)
     : sb.from("dms").select("*").or(`and(sender_id.eq.${me.id},recipient_id.eq.${v.uid}),and(sender_id.eq.${v.uid},recipient_id.eq.${me.id})`);
@@ -775,21 +970,22 @@ async function poll() {
   if (!fresh.length) return;
   if (fresh.some(x => !profiles[x.user_id || x.sender_id])) await loadProfiles();
   if (view !== v) return;
-  fresh.forEach(x => addMsg(v.type === "ch" ? x : { id: x.id, user_id: x.sender_id, text: x.text, created_at: x.created_at }));
+  fresh.forEach(x => addMsg(v.type === "ch" ? x : { id: x.id, user_id: x.sender_id, text: x.text, created_at: x.created_at, reply_to: x.reply_to }));
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { poll(); refreshDMs(); } });
 async function sendText(text) {
   if (!text || !view) return false;
   if (timedOutUntil(me.id)) { applyInput(); return false; }
-  const { error } = view.type === "ch"
-    ? await sb.from("messages").insert({ channel_id: view.id, text, user_id: me.id })
-    : await sb.from("dms").insert({ recipient_id: view.uid, text, sender_id: me.id });
+  const row = view.type === "ch" ? { channel_id: view.id, text, user_id: me.id } : { recipient_id: view.uid, text, sender_id: me.id };
+  if (replyTo && replyOK) row.reply_to = String(replyTo.id);
+  const { error } = await sb.from(view.type === "ch" ? "messages" : "dms").insert(row);
   if (error) {
     if (error.code === "42501") { await loadTimeouts(); if (timedOutUntil(me.id)) return false; }
     if (error.code === "42501" && view.type === "ch") setInput(false, "You can't type in this channel");
     else alert("Could not send: " + error.message);
     return false;
   }
+  if (replyTo) setReply(null);
   if (view.type === "dm") refreshDMs();
   poll();
   return true;
@@ -857,7 +1053,14 @@ $("gifBtn").onclick = e => {
 $("gifq").addEventListener("input", () => { clearTimeout(gifTimer); gifTimer = setTimeout(() => loadGifs($("gifq").value.trim()), 400); });
 document.addEventListener("click", e => { if (!$("gifp").contains(e.target)) $("gifp").classList.remove("open"); });
 $("send").onclick = send;
-$("txt").addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+$("txt").addEventListener("keydown", e => {
+  if (mentionKey(e)) return;
+  if (e.key === "Escape" && replyTo) { setReply(null); return; }
+  if (e.key === "Enter") send();
+});
+$("txt").addEventListener("input", () => { mpIdx = 0; mentionUpdate(); });
+["click", "keyup"].forEach(ev => $("txt").addEventListener(ev, e => { if (!["ArrowUp", "ArrowDown", "Enter", "Tab", "Escape"].includes(e.key)) mentionUpdate(); }));
+$("txt").addEventListener("blur", () => setTimeout(mentionClose, 120));
 </script>
 </body>
 </html>
