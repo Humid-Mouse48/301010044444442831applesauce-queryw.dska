@@ -1664,6 +1664,75 @@ html[data-mode="light"] .game-card .card-title { color:#fff !important; text-sha
   window.addEventListener('load', fromStorage);
 })();
 </script>
+<script id="custom-hue-theme">
+/* Custom hue from the site menu (index.html) -> applies inside this page.
+   Works with the 5 presets too: picking a preset removes the custom colors. */
+(function () {
+  var KEYS = ['--season-bg','--season-bg-glow','--season-panel','--season-panel-2','--season-panel-hover','--season-card','--season-text','--season-muted','--season-accent','--season-accent-rgb','--season-border','--season-border-soft','--season-shadow','--season-overlay','--season-accent-border','--season-accent-soft','--secondary-color','--primary-color','--bg-dark','--text-main','--text-muted','--nav-bg','--panel-bg','--card-bg'];
+  var applied = false;
+  function hslToRgb(h, s, l) {
+    var k = function (n) { return (n + h / 30) % 12; }, a = s * Math.min(l, 1 - l);
+    var f = function (n) { return l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); };
+    return [Math.round(f(0) * 255), Math.round(f(8) * 255), Math.round(f(4) * 255)];
+  }
+  function palette(h) {
+    var bg = 'hsl(' + h + ', 65%, 3.5%)', p = 'hsl(' + h + ', 50%, 8%)', p2 = 'hsl(' + h + ', 45%, 11%)', acc = 'hsl(' + h + ', 100%, 62%)';
+    return {
+      '--season-bg': bg, '--season-bg-glow': 'hsla(' + h + ', 100%, 60%, .14)',
+      '--season-panel': p, '--season-panel-2': p2, '--season-panel-hover': 'hsl(' + h + ', 42%, 16%)',
+      '--season-card': 'hsl(' + h + ', 48%, 7%)', '--season-text': 'hsl(' + h + ', 100%, 96%)', '--season-muted': 'hsl(' + h + ', 25%, 68%)',
+      '--season-accent': acc, '--season-accent-rgb': hslToRgb(h, 1, .62).join(','),
+      '--season-border': 'hsla(' + h + ', 100%, 62%, .36)', '--season-border-soft': 'hsla(' + h + ', 45%, 82%, .18)',
+      '--season-shadow': 'hsla(' + h + ', 100%, 58%, .18)', '--season-overlay': 'hsla(' + h + ', 70%, 2%, .84)',
+      '--season-accent-border': 'hsla(' + h + ', 100%, 62%, .48)', '--season-accent-soft': 'hsla(' + h + ', 100%, 58%, .18)',
+      '--secondary-color': acc, '--primary-color': p2, '--bg-dark': bg,
+      '--text-main': 'hsl(' + h + ', 100%, 96%)', '--text-muted': 'hsl(' + h + ', 25%, 68%)',
+      '--nav-bg': 'linear-gradient(135deg, ' + p2 + ', ' + p + ')',
+      '--panel-bg': 'linear-gradient(135deg, ' + p2 + ', ' + p + ' 58%, ' + bg + ')',
+      '--card-bg': 'hsl(' + h + ', 48%, 7%)'
+    };
+  }
+  function targets() { return [document.documentElement, document.body].filter(Boolean); }
+  function wantedHue() {
+    try {
+      if (localStorage.getItem('siteTheme') !== 'custom') return null;
+      var h = parseInt(localStorage.getItem('siteHue'), 10);
+      return h >= 0 && h <= 360 ? h : null;
+    } catch (e) { return null; }
+  }
+  function setVars(h) {
+    var pal = h == null ? null : palette(h);
+    targets().forEach(function (el) {
+      KEYS.forEach(function (k) { if (pal) el.style.setProperty(k, pal[k]); else el.style.removeProperty(k); });
+      if (pal && el.dataset.season !== 'custom') el.dataset.season = 'custom';
+    });
+    applied = h != null;
+    if (pal) window.__accentRgb = pal['--season-accent-rgb'];
+  }
+  function sync(forceHue) {
+    var h = forceHue !== undefined ? forceHue : wantedHue();
+    if (h != null) setVars(h);
+    else if (applied) setVars(null);
+  }
+  window.addEventListener('message', function (e) {
+    var d = e.data && e.data.siteTheme; if (!d) return;
+    if (d.theme === 'custom' && d.hue >= 0 && d.hue <= 360) sync(d.hue);
+    else if (applied) sync(null);
+  });
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'siteTheme' || e.key === 'siteHue') sync();
+  });
+  new MutationObserver(function () {
+    var h = wantedHue();
+    if (h != null) { var el = document.documentElement; if (el.dataset.season !== 'custom' || (document.body && document.body.dataset.season !== 'custom')) sync(h); }
+    else if (applied) sync(null);
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-season'], subtree: true });
+  sync();
+  document.addEventListener('DOMContentLoaded', function () { sync(); });
+  window.addEventListener('load', function () { sync(); });
+})();
+</script>
+
 </head>
 <body>
 
@@ -3318,6 +3387,7 @@ html[data-mode="light"] .game-card .card-title { color:#fff !important; text-sha
   // when a new seasonal period has started since the last automatic switch.
   const today = seasonForToday();
   let theme = read(KEY_THEME);
+  if (theme === 'custom') return; // custom hue from the site menu is applied by the custom-hue-theme script
   if (read(KEY_LAST_AUTO) !== today) {
     theme = today;
     write(KEY_LAST_AUTO, today);

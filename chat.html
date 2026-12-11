@@ -239,9 +239,84 @@ button:hover:not(:disabled){background:var(--season-panel-hover);color:var(--sea
 .mention.me{background:rgba(var(--season-accent-rgb),.34)}
 .msg.mentioned,.msg.mentioned:hover{background:rgba(var(--season-accent-rgb),.17);box-shadow:inset 4px 0 0 var(--season-accent)}
 .msg.mentioned .mt{color:var(--text-main)}
+
+/* ---------- @everyone + editing ---------- */
+.mention.everyone{background:rgba(var(--season-accent-rgb),.30);cursor:default}
+.mpi .av.at{background:rgba(var(--season-accent-rgb),.25);color:var(--season-accent)}
+.mpi small{margin-left:auto;color:var(--text-muted);font-size:11px;font-weight:600}
+.medit{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.medit textarea{width:100%;min-height:42px;max-height:180px;resize:none;padding:10px 12px;border-radius:12px;border:1px solid var(--season-border);background:var(--season-panel-2);color:var(--text-main);font:inherit;font-size:14px;line-height:1.4;outline:none;box-shadow:0 0 0 3px rgba(var(--season-accent-rgb),.14)}
+.medit .mebtns{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-muted)}
+.medit .mebtns button{padding:4px 12px;font-size:12px}
+.edtag{font-size:11px;color:var(--text-muted);margin-left:4px;user-select:none}
+.msg.editing,.msg.editing:hover{background:rgba(var(--season-accent-rgb),.08)}
 </style>
 </head>
 <body data-season="iconic">
+<script id="custom-hue-theme">
+/* Custom hue from the site menu (index.html) -> applies inside this page too. */
+(function () {
+  var KEYS = ['--season-bg','--season-bg-glow','--season-panel','--season-panel-2','--season-panel-hover','--season-card','--season-text','--season-muted','--season-accent','--season-accent-rgb','--season-border','--season-border-soft','--season-shadow','--season-overlay','--season-accent-border','--season-accent-soft','--secondary-color','--bg-dark','--text-main','--text-muted','--nav-bg','--panel-bg','--card-bg'];
+  var applied = false;
+  function hslToRgb(h, s, l) {
+    var k = function (n) { return (n + h / 30) % 12; }, a = s * Math.min(l, 1 - l);
+    var f = function (n) { return l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); };
+    return [Math.round(f(0) * 255), Math.round(f(8) * 255), Math.round(f(4) * 255)];
+  }
+  function palette(h) {
+    var bg = 'hsl(' + h + ', 65%, 3.5%)', p = 'hsl(' + h + ', 50%, 8%)', p2 = 'hsl(' + h + ', 45%, 11%)', acc = 'hsl(' + h + ', 100%, 62%)';
+    return {
+      '--season-bg': bg, '--season-bg-glow': 'hsla(' + h + ', 100%, 60%, .14)',
+      '--season-panel': p, '--season-panel-2': p2, '--season-panel-hover': 'hsl(' + h + ', 42%, 16%)',
+      '--season-card': 'hsl(' + h + ', 48%, 7%)', '--season-text': 'hsl(' + h + ', 100%, 96%)', '--season-muted': 'hsl(' + h + ', 25%, 68%)',
+      '--season-accent': acc, '--season-accent-rgb': hslToRgb(h, 1, .62).join(','),
+      '--season-border': 'hsla(' + h + ', 100%, 62%, .36)', '--season-border-soft': 'hsla(' + h + ', 45%, 82%, .18)',
+      '--season-shadow': 'hsla(' + h + ', 100%, 58%, .18)', '--season-overlay': 'hsla(' + h + ', 70%, 2%, .84)',
+      '--season-accent-border': 'hsla(' + h + ', 100%, 62%, .48)', '--season-accent-soft': 'hsla(' + h + ', 100%, 58%, .18)',
+      '--secondary-color': acc, '--bg-dark': bg,
+      '--text-main': 'hsl(' + h + ', 100%, 96%)', '--text-muted': 'hsl(' + h + ', 25%, 68%)',
+      '--nav-bg': 'linear-gradient(135deg, ' + p2 + ', ' + p + ')',
+      '--panel-bg': 'linear-gradient(145deg, ' + p2 + ', ' + p + ' 58%, ' + bg + ')',
+      '--card-bg': p2
+    };
+  }
+  function targets() { return [document.documentElement, document.body].filter(Boolean); }
+  function wantedHue() {
+    try {
+      if (localStorage.getItem('siteTheme') !== 'custom') return null;
+      var h = parseInt(localStorage.getItem('siteHue'), 10);
+      return h >= 0 && h <= 360 ? h : null;
+    } catch (e) { return null; }
+  }
+  function setVars(h) {
+    var pal = h == null ? null : palette(h);
+    targets().forEach(function (el) {
+      KEYS.forEach(function (k) { if (pal) el.style.setProperty(k, pal[k]); else el.style.removeProperty(k); });
+      if (pal && el.dataset.season !== 'custom') el.dataset.season = 'custom';
+    });
+    applied = h != null;
+  }
+  function sync(forceHue) {
+    var h = forceHue !== undefined ? forceHue : wantedHue();
+    if (h != null) setVars(h);
+    else if (applied) setVars(null);
+  }
+  window.addEventListener('message', function (e) {
+    var d = e.data && e.data.siteTheme; if (!d) return;
+    if (d.theme === 'custom' && d.hue >= 0 && d.hue <= 360) sync(d.hue);
+    else if (applied) sync(null);
+  });
+  window.addEventListener('storage', function (e) { if (e.key === 'siteTheme' || e.key === 'siteHue') sync(); });
+  new MutationObserver(function () {
+    var h = wantedHue();
+    if (h != null) { if (document.documentElement.dataset.season !== 'custom' || (document.body && document.body.dataset.season !== 'custom')) sync(h); }
+    else if (applied) sync(null);
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-season'], subtree: true });
+  sync();
+  document.addEventListener('DOMContentLoaded', function () { sync(); });
+  window.addEventListener('load', function () { sync(); });
+})();
+</script>
 
 <div id="login" class="ov" style="display:flex"><div class="box">
   <h2>Geeked Chat</h2><p>Sign in to join the channels and DMs.</p>
@@ -323,6 +398,7 @@ let online = new Set(), presenceSub = null, dmTimer = null;
 let me = null, booted = null, profiles = {}, channels = [], dmPartners = [], unread = new Map(), dmRead = undefined, dmSig = "";
 let seen = new Set(), pollTimer = null, msgList = [], isMod = false, isOwner = false, roles = {}, timeouts = {}, inputCan = false, inputPh = "";
 let view = null, last = null, roomSub = null, dmSub = null, timer = null;
+let editingId = null, editDraft = "";
 
 /* ---------- theme: follows the site menu (index.html) ---------- */
 const THEMES = ["iconic", "october", "november-brown", "winter-blue", "february-pink"];
@@ -345,9 +421,11 @@ applyTheme();
 
 /* ---------- helpers ---------- */
 const nameOf = id => profiles[id]?.username || "unknown";
+const canPing = uid => roles[uid] === "owner" || roles[uid] === "mod";
 const hm = t => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 const fmt = t => (new Date(t).toDateString() === new Date().toDateString() ? "Today at " : new Date(t).toLocaleDateString() + " ") + hm(t);
 const isKlipy = t => { try { const u = new URL(t); return u.protocol === "https:" && /(^|\.)klipy\.com$/.test(u.hostname) && !/\s/.test(t); } catch (e) { return false; } };
+const isMedia = t => (t.startsWith(IMG_BASE) || isKlipy(t)) && !/\s/.test(t);
 const safeUrl = u => typeof u === "string" && u.startsWith(IMG_BASE) && !/["'()\s]/.test(u);
 const isOn = id => (me && id === me.id) || online.has(id);
 function paintPresence() {
@@ -395,7 +473,7 @@ async function boot(u) {
   if (roomSub) { sb.removeChannel(roomSub); roomSub = null; }
   if (dmSub) { sb.removeChannel(dmSub); dmSub = null; }
   if (presenceSub) { sb.removeChannel(presenceSub); presenceSub = null; }
-  online = new Set(); dmRead = undefined; dmSig = ""; dmPartners = []; unread = new Map(); isMod = false; isOwner = false; roles = {}; timeouts = {}; msgList = [];
+  online = new Set(); dmRead = undefined; dmSig = ""; dmPartners = []; unread = new Map(); isMod = false; isOwner = false; roles = {}; timeouts = {}; msgList = []; editingId = null;
   clearInterval(timer); clearInterval(pollTimer); clearInterval(dmTimer); view = null;
   if (!u) { $("app").style.display = "none"; $("uname").style.display = "none"; $("login").style.display = "flex"; return; }
   $("login").style.display = "none";
@@ -419,6 +497,7 @@ async function loadProfiles() {
 async function saveName(name, isNew) {
   name = name.trim();
   if (!/^[A-Za-z0-9_.-]{2,20}$/.test(name)) return "Use 2–20 letters, numbers, . _ or -";
+  if (name.toLowerCase() === "everyone" && name !== nameOf(me.id)) return "That name is reserved";
   const { error } = isNew
     ? await sb.from("profiles").insert({ id: me.id, username: name })
     : await sb.from("profiles").update({ username: name }).eq("id", me.id);
@@ -614,11 +693,19 @@ function renderMembers() {
 }
 const escRe = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const mentionsMe = text => { const n = me && nameOf(me.id); return !!n && new RegExp("(^|[^A-Za-z0-9_])@" + escRe(n) + "(?![A-Za-z0-9_])", "i").test(text || ""); };
-function addText(d, part) {
+/* @everyone only counts when it was written by a moderator or the owner */
+const pingsEveryone = (text, uid) => canPing(uid) && /(^|[^A-Za-z0-9_])@everyone(?![A-Za-z0-9_])/i.test(text || "");
+function addText(d, part, uid) {
   const people = Object.values(profiles).filter(p => p.username);
   const re = /@([A-Za-z0-9_.-]{2,20})/g; let i = 0, m;
   while ((m = re.exec(part))) {
     if (m.index > 0 && /[A-Za-z0-9_]/.test(part[m.index - 1])) continue;
+    if (canPing(uid) && /^everyone(?![A-Za-z0-9_])/i.test(m[1])) {
+      d.append(document.createTextNode(part.slice(i, m.index)));
+      d.append(h("span", "mention everyone", "@everyone"));
+      i = m.index + 9; re.lastIndex = i;
+      continue;
+    }
     let hit = null;
     for (let n = m[1].length; n >= 2 && !hit; n--) hit = people.find(p => p.username.toLowerCase() === m[1].slice(0, n).toLowerCase());
     if (!hit) continue;
@@ -629,7 +716,7 @@ function addText(d, part) {
   }
   d.append(document.createTextNode(part.slice(i)));
 }
-function body(text) {
+function body(text, uid) {
   const d = h("div", "mt");
   if ((text.startsWith(IMG_BASE) || isKlipy(text)) && !/\s/.test(text)) {
     const a = h("a"); a.href = text; a.target = "_blank"; a.rel = "noopener";
@@ -638,14 +725,15 @@ function body(text) {
   }
   text.split(/(https?:\/\/[^\s<>"]+)/g).forEach((part, k) => {
     if (k % 2) { const a = h("a", "", part); a.href = part; a.target = "_blank"; a.rel = "noopener noreferrer"; d.append(a); }
-    else addText(d, part);
+    else addText(d, part, uid);
   });
   return d;
 }
 function rerender() {
   const box = $("msgs"), top = box.scrollTop, list = msgList;
   msgList = []; box.innerHTML = ""; last = null; seen = new Set();
-  list.forEach(addMsg); box.scrollTop = top;
+  list.forEach(m => addMsg(m)); box.scrollTop = top;
+  if (editingId != null) focusEditor();
 }
 async function deleteMsg(m) {
   if (!view || !confirm("Delete this message? This can't be undone.")) return;
@@ -656,6 +744,7 @@ async function deleteMsg(m) {
 }
 const ICON_REACT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14c.8 1.6 2.2 2.4 4 2.4s3.2-.8 4-2.4"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>';
 const ICON_REPLY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v3"/></svg>';
+const ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
 const snip = t => (t.startsWith(IMG_BASE) || isKlipy(t)) && !/\s/.test(t) ? "📷 Image" : t.length > 70 ? t.slice(0, 70) + "…" : t;
 function replyQuote(rid) {
   const o = msgList.find(x => String(x.id) === String(rid));
@@ -675,13 +764,72 @@ function actBtn(label, act, html, fn) {
   const x = h("button", "mact"); x.type = "button"; x.title = label; x.setAttribute("aria-label", label); x.dataset.act = act; x.innerHTML = html;
   x.onclick = e => { e.stopPropagation(); fn(e); }; return x;
 }
+
+/* ---------- editing your own messages ---------- */
+const sameId = (a, b) => a != null && b != null && String(a) === String(b);
+function startEdit(m) {
+  if (m.user_id !== me.id || m.id == null || isMedia(m.text)) return;
+  if (timedOutUntil(me.id)) return;
+  editingId = m.id; editDraft = m.text; rerender();
+  const el = msgEl(m.id); if (el) el.scrollIntoView({ block: "nearest" });
+}
+function cancelEdit() { if (editingId == null) return; editingId = null; editDraft = ""; rerender(); }
+function focusEditor() {
+  setTimeout(() => {
+    const ta = document.querySelector("#msgs .medit textarea"); if (!ta) return;
+    ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+  }, 0);
+}
+function editorEl(m) {
+  const ed = h("div", "medit"), ta = h("textarea"); ta.value = editDraft; ta.maxLength = 500; ta.rows = 1; ta.setAttribute("aria-label", "Edit message");
+  const fit = () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 180) + "px"; };
+  ta.addEventListener("input", () => { editDraft = ta.value; fit(); });
+  ta.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); saveEdit(m, ta.value); }
+    else if (e.key === "Escape") { e.preventDefault(); cancelEdit(); }
+  });
+  const row = h("div", "mebtns");
+  const save = h("button", "", "Save"); save.type = "button"; save.onclick = e => { e.stopPropagation(); saveEdit(m, ta.value); };
+  const cancel = h("button", "", "Cancel"); cancel.type = "button"; cancel.onclick = e => { e.stopPropagation(); cancelEdit(); };
+  row.append(save, cancel, h("span", "", "Enter to save · Esc to cancel"));
+  ed.append(ta, row);
+  requestAnimationFrame(fit);
+  return ed;
+}
+async function saveEdit(m, raw) {
+  if (!view || m.user_id !== me.id) return;
+  const text = (raw || "").trim();
+  if (!text) return alert("A message can't be empty. Use the trash button to delete it instead.");
+  if (text === m.text) return cancelEdit();
+  if (timedOutUntil(me.id)) { applyInput(); return cancelEdit(); }
+  const tbl = view.type === "ch" ? "messages" : "dms", col = view.type === "ch" ? "user_id" : "sender_id";
+  const upd = { text, edited_at: new Date().toISOString() };
+  const run = () => sb.from(tbl).update(upd).eq("id", m.id).eq(col, me.id).select("id");
+  let { data, error } = await run();
+  if (error && /edited_at/.test(error.message || "")) { delete upd.edited_at; ({ data, error } = await run()); }
+  if (error) return alert("Could not edit: " + error.message + (/policy|permission|row-level/i.test(error.message) ? "\n\nRun edit-messages.sql in Supabase to turn editing on." : ""));
+  if (!data?.length) return alert("The database didn't allow that edit.\n\nRun edit-messages.sql in Supabase's SQL Editor to turn editing on.");
+  m.text = text; if (upd.edited_at) m.edited_at = upd.edited_at; m._editedAt = Date.now();
+  editingId = null; editDraft = ""; rerender();
+}
+
+/* title badge when a moderator pings @everyone while the tab is in the background */
+const baseTitle = document.title; let pingBadge = false;
+function notifyPing(m) {
+  if (!document.hidden || !me || m.user_id === me.id || view?.type !== "ch" || !pingsEveryone(m.text, m.user_id)) return;
+  pingBadge = true; document.title = "(@) " + baseTitle;
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && pingBadge) { pingBadge = false; document.title = baseTitle; } });
+
 function addMsg(m) {
   if (m.id != null) { if (seen.has(m.id)) return; seen.add(m.id); }
   msgList.push(m);
   const g = !m.reply_to && last && last.user_id === m.user_id && new Date(m.created_at) - new Date(last.created_at) < 3e5;
   last = m;
   const own = m.user_id === me.id;
-  const d = h("div", "msg" + (g ? " g" : "") + (mentionsMe(m.text) ? " mentioned" : "")), b = h("div", "mb");
+  const editing = editingId != null && sameId(editingId, m.id);
+  const everyonePing = view?.type === "ch" && !own && pingsEveryone(m.text, m.user_id);
+  const d = h("div", "msg" + (g ? " g" : "") + (mentionsMe(m.text) || everyonePing ? " mentioned" : "") + (editing ? " editing" : "")), b = h("div", "mb");
   if (m.id != null) d.dataset.mid = String(m.id);
   if (m.reply_to) b.append(replyQuote(m.reply_to));
   if (g) d.append(h("div", "gs", hm(m.created_at)));
@@ -690,14 +838,21 @@ function addMsg(m) {
     const nm = h("b", "", nameOf(m.user_id)); nm.onclick = () => showProfile(m.user_id);
     const t = h("div", "mh"); { const bd = badge(m.user_id); t.append(nm); if (bd) t.append(bd); t.append(h("small", "", fmt(m.created_at))); } b.append(t);
   }
-  b.append(body(m.text)); b.append(h("div", "rx")); d.append(b);
-  if (m.id != null) {
+  if (editing) b.append(editorEl(m));
+  else {
+    const bd = body(m.text, m.user_id);
+    if (m.edited_at && !isMedia(m.text)) bd.append(h("span", "edtag", "(edited)"));
+    b.append(bd);
+  }
+  b.append(h("div", "rx")); d.append(b);
+  if (m.id != null && !editing) {
     const bar = h("div", "macts");
     bar.append(actBtn("Add reaction", "react", ICON_REACT, e => reactClick(e.currentTarget, m)));
     bar.append(actBtn("Reply", "reply", ICON_REPLY, () => {
       if (!replyOK) return alert("Replies aren't turned on yet.\n\nRun chat-features.sql in Supabase's SQL Editor, then reload.");
       setReply(m);
     }));
+    if (own && !isMedia(m.text)) bar.append(actBtn("Edit message", "edit", ICON_EDIT, () => startEdit(m)));
     if (own || view?.type === "ch") {
       const x = h("button", "mdel" + (own ? "" : " modonly")); x.type = "button"; x.title = "Delete message"; x.setAttribute("aria-label", "Delete message");
       x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v5M14 11v5"/></svg>';
@@ -786,7 +941,7 @@ document.addEventListener("click", e => {
   if (!e.target.closest?.("#msgs")) document.querySelectorAll("#msgs .msg.sel").forEach(x => x.classList.remove("sel"));
 });
 $("msgs").addEventListener("click", e => {
-  if (e.target.closest("a,button,img,.mention,.rq,.av,.mh b")) return;
+  if (e.target.closest("a,button,img,.mention,.rq,.av,.mh b,textarea")) return;
   const m = e.target.closest(".msg");
   document.querySelectorAll("#msgs .msg.sel").forEach(x => x !== m && x.classList.remove("sel"));
   if (m) m.classList.toggle("sel");
@@ -818,11 +973,15 @@ function mentionUpdate() {
   const q = tok.q.toLowerCase();
   mpItems = Object.values(profiles).filter(p => p.username && p.username.toLowerCase().startsWith(q))
     .sort((a, b) => a.username.localeCompare(b.username)).slice(0, 6);
+  /* moderators and the owner also get @everyone at the top of the list (channels only) */
+  if (view?.type === "ch" && me && canPing(me.id) && "everyone".startsWith(q)) mpItems.unshift({ id: "__everyone", username: "everyone", everyone: true });
   if (!mpItems.length) return mentionClose();
   mpIdx = Math.min(mpIdx, mpItems.length - 1);
   const pop = $("mpop"); pop.replaceChildren();
   mpItems.forEach((p, i) => {
-    const r = h("div", "mpi" + (i === mpIdx ? " act" : "")); r.append(avatar(p.id, true), h("span", "", p.username));
+    const r = h("div", "mpi" + (i === mpIdx ? " act" : ""));
+    if (p.everyone) { r.append(h("div", "av at", "@"), h("span", "", "everyone"), h("small", "", "notify all")); }
+    else r.append(avatar(p.id, true), h("span", "", p.username));
     r.onmousedown = e => { e.preventDefault(); mentionPick(p); }; pop.append(r);
   });
   pop.classList.add("open");
@@ -895,7 +1054,7 @@ function start() {
   dmSub = sb.channel("dms").on("postgres_changes", { event: "INSERT", schema: "public", table: "dms" }, async p => {
     const r = p.new, o = r.sender_id === me.id ? r.recipient_id : r.sender_id;
     if (!profiles[o]) await loadProfiles();
-    if (view?.type === "dm" && view.uid === o) addMsg({ id: r.id, user_id: r.sender_id, text: r.text, created_at: r.created_at, reply_to: r.reply_to });
+    if (view?.type === "dm" && view.uid === o) addMsg({ id: r.id, user_id: r.sender_id, text: r.text, created_at: r.created_at, reply_to: r.reply_to, edited_at: r.edited_at });
     refreshDMs();
   }).subscribe();
   try { startPresence(); } catch (e) { console.error("realtime presence unavailable:", e); }
@@ -956,6 +1115,7 @@ function reopen() {
 
 async function openChannel(c) {
   const v = view = { type: "ch", id: c.id };
+  editingId = null; editDraft = "";
   renderChs(); renderDMs(); closeSide();
   $("title").textContent = "# " + c.name; $("msgs").innerHTML = ""; last = null; seen = new Set(); msgList = []; rxMap = {}; rxSig = ""; setReply(null);
   setInput(false, "Message #" + c.name);
@@ -966,15 +1126,16 @@ async function openChannel(c) {
   ]);
   if (view !== v) return;
   setInput(!!ok, ok ? "Message #" + c.name : "You can't type in this channel");
-  (old || []).reverse().forEach(addMsg); $("msgs").scrollTop = 1e9; loadReactions(true);
+  (old || []).reverse().forEach(m => addMsg(m)); $("msgs").scrollTop = 1e9; loadReactions(true);
   roomSub = sb.channel("room-" + c.id).on("postgres_changes",
     { event: "INSERT", schema: "public", table: "messages", filter: `channel_id=eq.${c.id}` },
-    async p => { if (view !== v) return; if (!profiles[p.new.user_id]) await loadProfiles(); addMsg(p.new); }
+    async p => { if (view !== v) return; if (!profiles[p.new.user_id]) await loadProfiles(); addMsg(p.new); notifyPing(p.new); }
   ).subscribe();
 }
 
 async function openDM(uid) {
   const v = view = { type: "dm", uid };
+  editingId = null; editDraft = "";
   unread.delete(uid); renderChs(); renderDMs(); closeSide(); refreshDMs();
   if (roomSub) { sb.removeChannel(roomSub); roomSub = null; }
   $("title").textContent = "@ " + nameOf(uid); $("msgs").innerHTML = ""; last = null; seen = new Set(); msgList = []; rxMap = {}; rxSig = ""; setReply(null);
@@ -984,7 +1145,7 @@ async function openDM(uid) {
     .order("created_at", { ascending: false }).limit(100);
   if (view !== v) return;
   setInput(true, "Message @" + nameOf(uid));
-  (data || []).reverse().forEach(r => addMsg({ id: r.id, user_id: r.sender_id, text: r.text, created_at: r.created_at, reply_to: r.reply_to }));
+  (data || []).reverse().forEach(r => addMsg({ id: r.id, user_id: r.sender_id, text: r.text, created_at: r.created_at, reply_to: r.reply_to, edited_at: r.edited_at }));
   $("msgs").scrollTop = 1e9; loadReactions(true);
 }
 
@@ -1000,11 +1161,23 @@ async function poll() {
   const minId = nums.length ? Math.min(...nums) : -Infinity;
   const gone = msgList.filter(m => typeof m.id === "number" && !ids.has(m.id) && Date.now() - new Date(m.created_at) > 5000 && (data.length < 30 || m.id > minId));
   if (gone.length) { msgList = msgList.filter(m => !gone.includes(m)); rerender(); }
+  /* edits made by other people (or from another tab) show up here */
+  let edited = false;
+  data.forEach(x => {
+    const o = msgList.find(mm => mm.id === x.id);
+    if (!o || Date.now() - (o._editedAt || 0) < 4000) return;
+    const ea = x.edited_at || null;
+    if (o.text !== x.text || (o.edited_at || null) !== ea) { o.text = x.text; o.edited_at = ea; edited = true; }
+  });
+  if (edited) rerender();
   const fresh = data.filter(x => !seen.has(x.id)).reverse();
   if (!fresh.length) return;
   if (fresh.some(x => !profiles[x.user_id || x.sender_id])) await loadProfiles();
   if (view !== v) return;
-  fresh.forEach(x => addMsg(v.type === "ch" ? x : { id: x.id, user_id: x.sender_id, text: x.text, created_at: x.created_at, reply_to: x.reply_to }));
+  fresh.forEach(x => {
+    const m = v.type === "ch" ? x : { id: x.id, user_id: x.sender_id, text: x.text, created_at: x.created_at, reply_to: x.reply_to, edited_at: x.edited_at };
+    addMsg(m); notifyPing(m);
+  });
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { poll(); refreshDMs(); } });
 async function sendText(text) {
@@ -1090,6 +1263,11 @@ $("send").onclick = send;
 $("txt").addEventListener("keydown", e => {
   if (mentionKey(e)) return;
   if (e.key === "Escape" && replyTo) { setReply(null); return; }
+  /* press Up in an empty box to edit your most recent message */
+  if (e.key === "ArrowUp" && !$("txt").value && editingId == null) {
+    const mine = [...msgList].reverse().find(x => x.user_id === me.id && x.id != null && !isMedia(x.text));
+    if (mine) { e.preventDefault(); startEdit(mine); return; }
+  }
   if (e.key === "Enter") send();
 });
 $("txt").addEventListener("input", () => { mpIdx = 0; mentionUpdate(); });
