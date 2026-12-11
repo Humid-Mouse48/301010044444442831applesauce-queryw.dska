@@ -542,15 +542,15 @@ html[data-menu-size="large"] .nav-btn .chat-icon { width: 19px; height: 19px; }
 @media (max-width: 680px) { .nav-btn .chat-icon { width: 15px; height: 15px; } }
 </style>
 <style id="games-chooser-css">
-.games-chooser{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:70px 20px 20px;box-sizing:border-box;overflow:hidden;background:var(--season-bg,#010206);background-image:radial-gradient(ellipse 60% 50% at 50% 55%,rgba(var(--season-accent-rgb,0,255,153),.10),transparent 70%);}
+.games-chooser{position:absolute;inset:0;z-index:5;display:none;align-items:flex-start;justify-content:center;padding:clamp(92px,14vh,124px) 20px 20px;box-sizing:border-box;overflow:hidden;background:var(--season-bg,#010206);background-image:radial-gradient(ellipse 60% 50% at 50% 55%,rgba(var(--season-accent-rgb,0,255,153),.10),transparent 70%);}
 .games-chooser.show{display:flex;}
-.gc-inner{display:flex;flex-direction:column;align-items:center;gap:clamp(22px,5vh,44px);width:100%;max-width:820px;animation:gcRise .4s ease both;}
+.gc-inner{display:flex;flex-direction:column;align-items:center;gap:clamp(16px,3vh,28px);width:100%;max-width:1008px;animation:gcRise .4s ease both;}
 @keyframes gcRise{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
 .gc-head{text-align:center;}
 .gc-head h2{margin:0;font-size:clamp(26px,4.6vw,44px);font-weight:800;letter-spacing:-1.2px;line-height:1.1;color:var(--season-text,#f4fff9);}
 .gc-head p{margin:10px 0 0;color:var(--season-muted,#9bb8ad);font-size:clamp(13px,1.6vw,15px);}
 .gc-options{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,20px);width:100%;}
-.gc-card{position:relative;isolation:isolate;appearance:none;text-align:left;font:inherit;cursor:pointer;color:var(--season-text,#f4fff9);padding:clamp(20px,3.4vh,32px) clamp(18px,2.4vw,28px);min-height:clamp(120px,24vh,190px);border-radius:20px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;border:1px solid var(--season-border-soft,rgba(190,220,230,.15));background-color:var(--season-card,#0a1b17);background-size:cover;background-position:center;overflow:hidden;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;}
+.gc-card{position:relative;isolation:isolate;appearance:none;text-align:left;font:inherit;cursor:pointer;color:var(--season-text,#f4fff9);padding:clamp(22px,4vh,40px) clamp(20px,3vw,36px);min-height:clamp(179px,40vh,357px);border-radius:20px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;border:1px solid var(--season-border-soft,rgba(190,220,230,.15));background-color:var(--season-card,#0a1b17);background-size:cover;background-position:center;overflow:hidden;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;}
 .gc-card[data-games="og"]{background-image:url("https://i.postimg.cc/GBhNb2F0/Screenshot-2026-12-10-232524.png");}
 .gc-card[data-games="new"]{background-image:url("https://i.postimg.cc/SXTPRhrP/Screenshot-2026-12-10-232449.png");}
 .gc-card::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,.15) 65%);transition:background .2s ease;}
@@ -559,10 +559,24 @@ html[data-menu-size="large"] .nav-btn .chat-icon { width: 19px; height: 19px; }
 .gc-card:hover,.gc-card:focus-visible{transform:translateY(-5px);border-color:var(--season-border,rgba(0,255,153,.3));box-shadow:0 18px 40px rgba(0,0,0,.4),0 0 28px var(--season-shadow,rgba(0,255,153,.14));outline:none;}
 .gc-card:hover::after,.gc-card:focus-visible::after{opacity:1;}
 .gc-card:active{transform:translateY(-2px);}
-.gc-title{color:#fff;font-size:clamp(22px,3vw,30px);font-weight:800;letter-spacing:-.6px;}
-.gc-desc{color:rgba(255,255,255,.82);font-size:clamp(12.5px,1.4vw,14px);line-height:1.45;color:var(--season-muted,#9bb8ad);}
-@media (max-width:640px){.games-chooser{padding-top:64px;}.gc-options{grid-template-columns:1fr;}.gc-card{min-height:0;padding:20px 18px;min-height:120px;}}
+.gc-title{color:#fff;font-size:clamp(24px,3.2vw,34px);font-weight:800;letter-spacing:-.6px;}
+.gc-desc{color:rgba(255,255,255,.82);font-size:clamp(13px,1.4vw,15px);line-height:1.45;color:var(--season-muted,#9bb8ad);}
+@media (max-width:640px){.games-chooser{padding-top:80px;}.gc-options{grid-template-columns:1fr;}.gc-card{padding:20px 18px;min-height:clamp(116px,23vh,210px);}}
 @media (prefers-reduced-motion:reduce){.gc-inner{animation:none;}.gc-card{transition:none;}}
+</style>
+<style id="theme-simple-css">
+#themeMenu .set-panel[data-panel="theme"] .theme-block{background:linear-gradient(135deg,var(--season-panel-2),var(--season-panel) 58%,var(--season-bg)) !important;border-color:var(--season-border-soft) !important;}
+#themeMenu .set-panel[data-panel="theme"] .theme-cat{color:var(--season-text) !important;}
+#themeMenu .set-panel[data-panel="theme"] .theme-chips{justify-content:space-between;gap:0;flex-wrap:nowrap;}
+#themeMenu .set-panel[data-panel="theme"] .theme-chip{padding:4px;flex:0 0 auto;}
+#themeMenu .set-panel[data-panel="theme"] .chip-orb{width:30px;height:30px;}
+.hue-row{display:flex;align-items:center;gap:12px;}
+.hue-orb{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:hsl(150,100%,62%);border:2px solid rgba(255,255,255,.22);transition:box-shadow .15s;}
+.hue-orb.active{box-shadow:0 0 0 2px var(--season-panel),0 0 0 4px var(--season-accent);}
+.hue-slider{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:12px;border-radius:999px;outline:none;cursor:pointer;border:1px solid rgba(255,255,255,.18);background:linear-gradient(90deg,hsl(0,100%,60%),hsl(60,100%,60%),hsl(120,100%,60%),hsl(180,100%,60%),hsl(240,100%,65%),hsl(300,100%,60%),hsl(360,100%,60%));}
+.hue-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid rgba(0,0,0,.45);box-shadow:0 2px 8px rgba(0,0,0,.5);}
+.hue-slider::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid rgba(0,0,0,.45);box-shadow:0 2px 8px rgba(0,0,0,.5);}
+.hue-slider:focus-visible{box-shadow:0 0 0 3px rgba(var(--season-accent-rgb),.35);}
 </style>
 </head>
 <body>
@@ -588,23 +602,20 @@ html[data-menu-size="large"] .nav-btn .chat-icon { width: 19px; height: 19px; }
       </div>
       <div class="set-panel active" data-panel="theme">
       <section class="theme-block cat-default">
-        <div class="theme-cat">Default</div>
+        <div class="theme-cat">Colors</div>
         <div class="theme-chips">
-          <button class="theme-chip" type="button" role="menuitemradio" data-theme="iconic" aria-label="Iconic Green" title="Iconic Green"><span class="chip-orb"></span><span class="chip-name">Green</span></button>
+          <button class="theme-chip" type="button" role="menuitemradio" data-theme="iconic" aria-label="Green" title="Green"><span class="chip-orb"></span></button>
+          <button class="theme-chip" type="button" role="menuitemradio" data-theme="october" aria-label="Orange" title="Orange"><span class="chip-orb"></span></button>
+          <button class="theme-chip" type="button" role="menuitemradio" data-theme="november-brown" aria-label="Brown" title="Brown"><span class="chip-orb"></span></button>
+          <button class="theme-chip" type="button" role="menuitemradio" data-theme="winter-blue" aria-label="Blue" title="Blue"><span class="chip-orb"></span></button>
+          <button class="theme-chip" type="button" role="menuitemradio" data-theme="february-pink" aria-label="Pink" title="Pink"><span class="chip-orb"></span></button>
         </div>
       </section>
-      <section class="theme-block cat-fall">
-        <div class="theme-cat">Fall</div>
-        <div class="theme-chips">
-          <button class="theme-chip" type="button" role="menuitemradio" data-theme="october" aria-label="October Orange" title="October Orange"><span class="chip-orb"></span><span class="chip-name">Orange</span></button>
-          <button class="theme-chip" type="button" role="menuitemradio" data-theme="november-brown" aria-label="November Brown" title="November Brown"><span class="chip-orb"></span><span class="chip-name">Brown</span></button>
-        </div>
-      </section>
-      <section class="theme-block cat-winter">
-        <div class="theme-cat">Winter</div>
-        <div class="theme-chips">
-          <button class="theme-chip" type="button" role="menuitemradio" data-theme="winter-blue" aria-label="Winter Blue" title="Winter Blue"><span class="chip-orb"></span><span class="chip-name">Blue</span></button>
-          <button class="theme-chip" type="button" role="menuitemradio" data-theme="february-pink" aria-label="February Pink" title="February Pink"><span class="chip-orb"></span><span class="chip-name">Pink</span></button>
+      <section class="theme-block cat-default">
+        <div class="theme-cat">Custom hue</div>
+        <div class="hue-row">
+          <span class="hue-orb" id="hueOrb" aria-hidden="true"></span>
+          <input class="hue-slider" id="hueSlider" type="range" min="0" max="360" step="1" value="150" aria-label="Custom hue">
         </div>
       </section>
       </div>
@@ -768,6 +779,7 @@ html[data-menu-size="large"] .nav-btn .chat-icon { width: 19px; height: 19px; }
   const KEY_THEME = 'siteTheme';
   const KEY_LAYOUT = 'siteLayout';
   const KEY_LAST_AUTO = 'siteThemeLastAuto';
+  const KEY_HUE = 'siteHue';
   const frame = document.getElementById('sectionFrame');
   const btn = document.getElementById('themeBtn');
   const menu = document.getElementById('themeMenu');
@@ -775,6 +787,7 @@ html[data-menu-size="large"] .nav-btn .chat-icon { width: 19px; height: 19px; }
   // Keep the settings panel outside the transformed menu/header so fixed viewport positioning works in every layout.
   document.body.appendChild(menu);
   let currentTheme = 'iconic';
+  let currentHue = 150;
   const currentMode = 'dark';   // dark only: pages in the frame are always told 'dark'
 
   // Which seasonal theme the calendar says is current
@@ -789,15 +802,47 @@ html[data-menu-size="large"] .nav-btn .chat-icon { width: 19px; height: 19px; }
   function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
   function write(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
 
+  // ----- custom hue palette -----
+  const CUSTOM_VARS = ['--season-bg','--season-bg-glow','--season-panel','--season-panel-2','--season-panel-hover','--season-card','--season-text','--season-muted','--season-accent','--season-accent-rgb','--season-border','--season-border-soft','--season-shadow','--season-overlay'];
+  function hslToRgb(h, s, l) {
+    const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+    const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+    return [Math.round(f(0) * 255), Math.round(f(8) * 255), Math.round(f(4) * 255)];
+  }
+  function customPalette(h) {
+    return {
+      '--season-bg': `hsl(${h}, 65%, 3.5%)`,
+      '--season-bg-glow': `hsla(${h}, 100%, 60%, .14)`,
+      '--season-panel': `hsl(${h}, 50%, 8%)`,
+      '--season-panel-2': `hsl(${h}, 45%, 11%)`,
+      '--season-panel-hover': `hsl(${h}, 42%, 16%)`,
+      '--season-card': `hsl(${h}, 48%, 7%)`,
+      '--season-text': `hsl(${h}, 100%, 96%)`,
+      '--season-muted': `hsl(${h}, 25%, 68%)`,
+      '--season-accent': `hsl(${h}, 100%, 62%)`,
+      '--season-accent-rgb': hslToRgb(h, 1, .62).join(','),
+      '--season-border': `hsla(${h}, 100%, 62%, .36)`,
+      '--season-border-soft': `hsla(${h}, 45%, 82%, .18)`,
+      '--season-shadow': `hsla(${h}, 100%, 58%, .18)`,
+      '--season-overlay': `hsla(${h}, 70%, 2%, .84)`
+    };
+  }
+
   function stamp(doc) {
     doc.body.dataset.season = currentTheme;
     doc.documentElement.dataset.season = currentTheme;
     doc.body.dataset.mode = currentMode;
     doc.documentElement.dataset.mode = currentMode;
+    const pal = currentTheme === 'custom' ? customPalette(currentHue) : null;
+    [doc.documentElement, doc.body].forEach(el => {
+      CUSTOM_VARS.forEach(k => {
+        if (pal) el.style.setProperty(k, pal[k]); else el.style.removeProperty(k);
+      });
+    });
   }
 
   function applyToFrame() {
-    try { frame.contentWindow.postMessage({ siteTheme: { theme: currentTheme, mode: currentMode } }, '*'); } catch (e) {}
+    try { frame.contentWindow.postMessage({ siteTheme: { theme: currentTheme, mode: currentMode, hue: currentHue } }, '*'); } catch (e) {}
     try {
       const doc = frame.contentDocument, win = frame.contentWindow;
       if (!doc || !doc.body) return;
@@ -814,6 +859,12 @@ html[data-menu-size="large"] .nav-btn .chat-icon { width: 19px; height: 19px; }
       chip.classList.toggle('active', on);
       chip.setAttribute('aria-checked', on ? 'true' : 'false');
     });
+    const slider = document.getElementById('hueSlider'), orb = document.getElementById('hueOrb');
+    if (slider) slider.value = String(currentHue);
+    if (orb) {
+      orb.style.background = `hsl(${currentHue}, 100%, 62%)`;
+      orb.classList.toggle('active', currentTheme === 'custom');
+    }
     applyToFrame();
   }
 
@@ -927,6 +978,15 @@ html[data-menu-size="large"] .nav-btn .chat-icon { width: 19px; height: 19px; }
   document.addEventListener('click', e => { if (!menu.contains(e.target) && e.target !== btn && !btn.contains(e.target)) setMenu(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
 
+  const hueSlider = document.getElementById('hueSlider');
+  if (hueSlider) hueSlider.addEventListener('input', () => {
+    currentHue = Math.max(0, Math.min(360, parseInt(hueSlider.value, 10) || 0));
+    currentTheme = 'custom';
+    write(KEY_THEME, 'custom');
+    write(KEY_HUE, String(currentHue));
+    render();
+  });
+
   // Re-apply whenever a different section loads in the iframe
   frame.addEventListener('load', () => { applyToFrame(); setTimeout(applyToFrame, 300); setTimeout(applyToFrame, 1500); });
 
@@ -934,12 +994,15 @@ html[data-menu-size="large"] .nav-btn .chat-icon { width: 19px; height: 19px; }
   // when a new seasonal period has started since the last automatic switch.
   const today = seasonForToday();
   let theme = read(KEY_THEME);
-  if (read(KEY_LAST_AUTO) !== today) {
+  const savedHue = parseInt(read(KEY_HUE), 10);
+  const hasCustom = theme === 'custom' && savedHue >= 0 && savedHue <= 360;
+  if (!hasCustom && read(KEY_LAST_AUTO) !== today) {
     theme = today;
     write(KEY_LAST_AUTO, today);
     write(KEY_THEME, today);
   }
-  currentTheme = THEMES.includes(theme) ? theme : today;
+  if (savedHue >= 0 && savedHue <= 360) currentHue = savedHue;
+  currentTheme = hasCustom ? 'custom' : (THEMES.includes(theme) ? theme : today);
   applyLayout();
   render();
 })();
