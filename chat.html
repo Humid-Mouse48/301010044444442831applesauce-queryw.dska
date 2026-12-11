@@ -797,20 +797,56 @@ function editorEl(m) {
   return ed;
 }
 async function saveEdit(m, raw) {
-  if (!view || m.user_id !== me.id) return;
-  const text = (raw || "").trim();
+  if (!view || !m || !sameId(m.user_id, me.id) || m.id == null) {
+    console.warn("Message edit stopped: missing view, message ID, or matching author", { view, message: m, userId: me?.id });
+    return;
+  }
+  const text = String(raw ?? "").trim();
   if (!text) return alert("A message can't be empty. Use the trash button to delete it instead.");
   if (text === m.text) return cancelEdit();
   if (timedOutUntil(me.id)) { applyInput(); return cancelEdit(); }
-  const tbl = view.type === "ch" ? "messages" : "dms", col = view.type === "ch" ? "user_id" : "sender_id";
-  const upd = { text, edited_at: new Date().toISOString() };
-  const run = () => sb.from(tbl).update(upd).eq("id", m.id).eq(col, me.id).select("id");
-  let { data, error } = await run();
-  if (error && /edited_at/.test(error.message || "")) { delete upd.edited_at; ({ data, error } = await run()); }
-  if (error) return alert("Could not edit: " + error.message + (/policy|permission|row-level/i.test(error.message) ? "\n\nRun edit-messages.sql in Supabase to turn editing on." : ""));
-  if (!data?.length) return alert("The database didn't allow that edit.\n\nRun edit-messages.sql in Supabase's SQL Editor to turn editing on.");
-  m.text = text; if (upd.edited_at) m.edited_at = upd.edited_at; m._editedAt = Date.now();
-  editingId = null; editDraft = ""; rerender();
+
+  // Capture the destination before awaiting so switching conversations cannot
+  // accidentally change which table/author column this save targets.
+  const type = view.type;
+  const table = type === "ch" ? "messages" : "dms";
+  const authorColumn = type === "ch" ? "user_id" : "sender_id";
+  const messageId = m.id;
+  const authorId = me.id;
+  const editedAt = new Date().toISOString();
+  const update = { text, edited_at: editedAt };
+  const run = () => sb.from(table).update(update)
+    .eq("id", messageId).eq(authorColumn, authorId).select("id");
+
+  let result;
+  try {
+    result = await run();
+    // Support databases where the edited_at migration has not been applied yet.
+    if (result.error && /edited_at/i.test(result.error.message || "")) {
+      delete update.edited_at;
+      result = await run();
+    }
+  } catch (err) {
+    console.error("Message edit request failed:", err);
+    return alert("Could not edit message. Check your connection and try again.");
+  }
+
+  if (result.error) {
+    console.error("Supabase rejected message edit:", result.error);
+    return alert("Could not edit: " + result.error.message);
+  }
+  if (!result.data?.length) {
+    console.warn("Message edit matched zero rows", { table, messageId, authorColumn, authorId });
+    return alert("Your edit wasn't saved. Supabase matched no message for this ID and author. Check that the UPDATE policy allows the message author to update their own row, and that the table's author column is correct.");
+  }
+
+  // Only update the visible message after Supabase confirms the row changed.
+  m.text = text;
+  if (update.edited_at) m.edited_at = editedAt;
+  m._editedAt = Date.now();
+  editingId = null;
+  editDraft = "";
+  rerender();
 }
 
 /* title badge when a moderator pings @everyone while the tab is in the background */
