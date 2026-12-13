@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Geeked Music</title>
 
+<!-- Ultraviolet + BareMux (same files as the other proxy pages) -->
 <script src="./uv/uv.bundle.js"></script>
 <script src="./uv/uv.config.js"></script>
 <script src="./bare-mux/dist/index.js"></script>
@@ -44,6 +45,7 @@
     transition: var(--transition);
   }
 
+  /* ---- Search bar: same look as math.html. It sits in the page (not pinned), so it scrolls with the content ---- */
   .top-header {
     display: flex;
     flex-direction: column;
@@ -92,7 +94,7 @@
 
   .search-extras { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
   .search-extras select, .search-extras button {
-    background-color: var(--card-bg, #21170f);
+    background-color: var(--card-bg, #21170f);   /* not the shorthand: the select's chevron is a background image */
     color: var(--text-muted);
     border: 1.5px solid var(--season-accent-border, #334155);
     padding: 6px 14px;
@@ -233,6 +235,7 @@
   a { color: var(--secondary-color); text-decoration: none; }
   a:hover { text-decoration: underline; }
 
+  /* ---------- player dock ---------- */
   #dock {
     position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 60;
     display: flex; align-items: center; gap: 16px;
@@ -270,6 +273,7 @@
   #dockbtns { display: flex; gap: 8px; }
   #dockbtns button { flex: 1; padding: 7px 8px; font-size: 12px; white-space: nowrap; }
   #pxstat { font-size: 11px; color: var(--text-muted); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 
   #queuepanel {
     position: fixed; right: 12px; bottom: 190px; z-index: 61; width: 360px; max-width: calc(100vw - 24px);
@@ -397,6 +401,7 @@ body[data-season="iconic"] {
 </style>
 
 <style id="full-seasonal-palette">
+/* Each season changes the complete interface palette, not just the highlight color. */
 :root {
   --season-bg:#010b0a; --season-bg-glow:rgba(0,255,153,.12); --season-panel:#071912; --season-panel-2:#0a211b; --season-panel-hover:#103126; --season-card:#0a1b17; --season-text:#f4fff9; --season-muted:#9bb8ad; --season-accent:#00ff99; --season-accent-rgb:0,255,153; --season-border:rgba(0,255,153,.24); --season-border-soft:rgba(190,220,230,.15); --season-shadow:rgba(0,255,153,.12); --season-overlay:rgba(0,8,7,.84);
 }
@@ -611,6 +616,7 @@ html[data-season="november-brown"] { --season-bg:#100b07; --season-bg-glow:rgba(
 html[data-season="winter-blue"] { --season-bg:#06101a; --season-bg-glow:rgba(113,195,255,.16); --season-panel:#0b2030; --season-panel-2:#102b40; --season-panel-hover:#183b54; --season-card:#0c1d2b; --season-text:#eff9ff; --season-muted:#a8c9df; --season-accent:#9bdcff; --season-accent-rgb:155,220,255; --season-border:rgba(155,220,255,.38); --season-border-soft:rgba(190,226,248,.22); --season-shadow:rgba(93,185,255,.18); --season-overlay:rgba(3,10,18,.88); }
 html[data-season="february-pink"] { --season-bg:#150a12; --season-bg-glow:rgba(255,142,190,.16); --season-panel:#2b1424; --season-panel-2:#3a1b30; --season-panel-hover:#512640; --season-card:#251321; --season-text:#fff2f8; --season-muted:#d8a9c0; --season-accent:#ffb6d5; --season-accent-rgb:255,182,213; --season-border:rgba(255,182,213,.40); --season-border-soft:rgba(255,211,231,.22); --season-shadow:rgba(255,120,178,.19); --season-overlay:rgba(18,6,14,.89); }
 html[data-season="iconic"] { --season-bg:#010b0a; --season-bg-glow:rgba(0,255,153,.12); --season-panel:#071912; --season-panel-2:#0a211b; --season-panel-hover:#103126; --season-card:#0a1b17; --season-text:#f4fff9; --season-muted:#9bb8ad; --season-accent:#00ff99; --season-accent-rgb:0,255,153; --season-border:rgba(0,255,153,.30); --season-border-soft:rgba(190,220,230,.15); --season-shadow:rgba(0,255,153,.14); --season-overlay:rgba(0,8,7,.84); }
+/* the page background lives on <html> so it fills the whole viewport (no tiled bands) */
 html[data-season] {
   min-height: 100%;
   background-color: var(--season-bg) !important;
@@ -636,6 +642,7 @@ html[data-mode="light"][data-season="february-pink"], body[data-mode="light"][da
 html[data-mode="light"] .game-card .card-title { color:#fff !important; text-shadow:0 1px 4px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.8) !important; }
 </style>
 <style id="math-look-cards-search">
+/* cards and search behave like math.html: flat, soft border, lift + glow on hover */
 .card{box-shadow:none !important;background:var(--season-card) !important;border:1px solid var(--season-border-soft) !important;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease !important}
 .card:hover{transform:translateY(-2px) !important;border-color:rgba(var(--season-accent-rgb),.75) !important;box-shadow:0 10px 28px -6px rgba(var(--season-accent-rgb),.45),0 0 22px rgba(var(--season-accent-rgb),.22),inset 0 0 0 1px rgba(var(--season-accent-rgb),.18) !important}
 .card:hover .card-title{color:var(--season-accent) !important}
@@ -674,6 +681,90 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
   window.addEventListener('load', fromStorage);
 })();
 </script>
+<script id="custom-hue-theme">
+/* Custom hue from the site menu (index.html) -> applies inside this page.
+   Works with the 5 presets too: picking a preset removes the custom colors. */
+(function () {
+  var KEYS = ['--season-bg','--season-bg-glow','--season-panel','--season-panel-2','--season-panel-hover','--season-card','--season-text','--season-muted','--season-accent','--season-accent-rgb','--season-border','--season-border-soft','--season-shadow','--season-overlay','--season-accent-border','--season-accent-soft','--secondary-color','--primary-color','--bg-dark','--text-main','--text-muted','--nav-bg','--panel-bg','--card-bg'];
+  var applied = false;
+  function hslToRgb(h, s, l) {
+    var k = function (n) { return (n + h / 30) % 12; }, a = s * Math.min(l, 1 - l);
+    var f = function (n) { return l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); };
+    return [Math.round(f(0) * 255), Math.round(f(8) * 255), Math.round(f(4) * 255)];
+  }
+  function palette(h) {
+    var bg = 'hsl(' + h + ', 65%, 3.5%)', p = 'hsl(' + h + ', 50%, 8%)', p2 = 'hsl(' + h + ', 45%, 11%)', acc = 'hsl(' + h + ', 100%, 62%)';
+    return {
+      '--season-bg': bg, '--season-bg-glow': 'hsla(' + h + ', 100%, 60%, .14)',
+      '--season-panel': p, '--season-panel-2': p2, '--season-panel-hover': 'hsl(' + h + ', 42%, 16%)',
+      '--season-card': 'hsl(' + h + ', 48%, 7%)', '--season-text': 'hsl(' + h + ', 100%, 96%)', '--season-muted': 'hsl(' + h + ', 25%, 68%)',
+      '--season-accent': acc, '--season-accent-rgb': hslToRgb(h, 1, .62).join(','),
+      '--season-border': 'hsla(' + h + ', 100%, 62%, .36)', '--season-border-soft': 'hsla(' + h + ', 45%, 82%, .18)',
+      '--season-shadow': 'hsla(' + h + ', 100%, 58%, .18)', '--season-overlay': 'hsla(' + h + ', 70%, 2%, .84)',
+      '--season-accent-border': 'hsla(' + h + ', 100%, 62%, .48)', '--season-accent-soft': 'hsla(' + h + ', 100%, 58%, .18)',
+      '--secondary-color': acc, '--primary-color': p2, '--bg-dark': bg,
+      '--text-main': 'hsl(' + h + ', 100%, 96%)', '--text-muted': 'hsl(' + h + ', 25%, 68%)',
+      '--nav-bg': 'linear-gradient(135deg, ' + p2 + ', ' + p + ')',
+      '--panel-bg': 'linear-gradient(135deg, ' + p2 + ', ' + p + ' 58%, ' + bg + ')',
+      '--card-bg': 'hsl(' + h + ', 48%, 7%)'
+    };
+  }
+  function targets() { return [document.documentElement, document.body].filter(Boolean); }
+  function wantedHue() {
+    try {
+      if (localStorage.getItem('siteTheme') !== 'custom') return null;
+      var h = parseInt(localStorage.getItem('siteHue'), 10);
+      return h >= 0 && h <= 360 ? h : null;
+    } catch (e) { return null; }
+  }
+  function setVars(h) {
+    var pal = h == null ? null : palette(h);
+    targets().forEach(function (el) {
+      KEYS.forEach(function (k) { if (pal) el.style.setProperty(k, pal[k]); else el.style.removeProperty(k); });
+      if (pal && el.dataset.season !== 'custom') el.dataset.season = 'custom';
+    });
+    applied = h != null;
+    if (pal) window.__accentRgb = pal['--season-accent-rgb'];
+  }
+  function sync(forceHue) {
+    var h = forceHue !== undefined ? forceHue : wantedHue();
+    if (h != null) setVars(h);
+    else if (applied) setVars(null);
+  }
+  window.addEventListener('message', function (e) {
+    var d = e.data && e.data.siteTheme; if (!d) return;
+    if (d.theme === 'custom' && d.hue >= 0 && d.hue <= 360) sync(d.hue);
+    else if (applied) sync(null);
+  });
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'siteTheme' || e.key === 'siteHue') sync();
+  });
+  new MutationObserver(function () {
+    var h = wantedHue();
+    if (h != null) { var el = document.documentElement; if (el.dataset.season !== 'custom' || (document.body && document.body.dataset.season !== 'custom')) sync(h); }
+    else if (applied) sync(null);
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-season'], subtree: true });
+  sync();
+  document.addEventListener('DOMContentLoaded', function () { sync(); });
+  window.addEventListener('load', function () { sync(); });
+})();
+</script>
+<script id="site-bg">
+/* Background image picked in the site menu (index.html) -> shown behind this page too. */
+(function () {
+  var st = document.createElement('style'); st.id = 'site-bg-style';
+  function apply() {
+    var u = null; try { u = localStorage.getItem('siteBg'); } catch (e) {}
+    st.textContent = (u && u.indexOf('data:image/') === 0)
+      ? 'html:root:root{background-image:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),url("' + u + '") !important;background-size:cover !important;background-position:center !important;background-repeat:no-repeat !important;background-attachment:fixed !important}html:root:root body{background:transparent !important}'
+      : '';
+  }
+  (document.head || document.documentElement).appendChild(st);
+  apply();
+  window.addEventListener('storage', function (e) { if (e.key === 'siteBg') apply(); });
+})();
+</script>
+
 <script id="theme-standalone-fallback">
 (function () {
   var T = ['iconic','october','november-brown','winter-blue','february-pink'];
@@ -733,9 +824,9 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
   <button id="key-save">Save key</button> <button id="key-clear">Remove key</button> <button id="key-close">Close</button>
 
   <h3 style="margin-top:20px">Player source (optional)</h3>
-  <p>The player first tries <strong>YouTube's own embed directly</strong>. If that doesn't load (your network blocks it, or the video can't be embedded), it falls back to the proxied sources: Piped, another Piped server, YouTube through the proxy, then several Invidious servers, and keeps using the one that worked for the rest of your visit. You can paste a different embed address here instead; a saved address is used in place of the direct YouTube embed. Put <code>{id}</code> where the video ID goes, and <code>{list}</code> where the playlist ID goes (it is left out for songs that aren't from a playlist). To go back to the default, leave the box empty and save.</p>
+  <p>The player currently uses <strong>YouTube's embed</strong> by default. You can paste a different embed address here — put <code>{id}</code> where the video ID goes, and <code>{list}</code> where the playlist ID goes (it is left out for songs that aren't from a playlist). If a source fails, the player automatically tries the others (another Piped server, YouTube, then several Invidious servers) and keeps using the one that worked for the rest of your visit. To go back to the default, leave the box empty and save.</p>
   <input type="text" id="embed-src" placeholder="https://.../embed/{id}" autocomplete="off" spellcheck="false">
-  <button id="embed-save">Save player source</button> <button id="embed-clear">Use default</button>
+  <button id="embed-save">Save player source</button> <button id="embed-clear">Use YouTube</button>
 </div>
 
 <div class="section-title" id="section-label">Starter Picks</div>
@@ -787,6 +878,7 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
   "use strict";
   const $ = (id) => document.getElementById(id);
 
+  /* ===== SVG icons (all drawn here, no emoji) ===== */
   const fillSvg = (d) => '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
   const lineSvg = (d) => '<svg class="ico s" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
   const REPEAT_PATHS = '<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>';
@@ -809,37 +901,48 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
   document.querySelectorAll("[data-icon]").forEach((el) => el.insertAdjacentHTML("afterbegin", ICON[el.dataset.icon]));
   const setPlayIcon = (playing) => { $("btn-play").innerHTML = ICON[playing ? "pause" : "play"]; };
 
-  const TRANSPORT = "epoxy";
+  /* ===== settings ===== */
+  const TRANSPORT = "epoxy";                              // "epoxy" or "libcurl"
   const TRANSPORT_PATHS = { epoxy: "/epoxy-transport/dist/index.mjs", libcurl: "/libcurl-transport/dist/index.mjs" };
-  const BARE_TRANSPORT_PATH = "/bare-as-module3/dist/index.mjs";
+  const BARE_TRANSPORT_PATH = "/bare-as-module3/dist/index.mjs";   // only used if no Wisp server works
   const BARE_SERVERS = ["https://tomp.app/"];
   const KEY_STORE = "geeked_music_yt_key", RECENT_STORE = "geeked_music_recent", EMBED_STORE = "geeked_music_embed", GOOD_STORE = "geeked_music_good_embed";
 
+  /* ===== public Wisp servers (same list as the other pages) ===== */
   const PUBLIC_WISP_LIST_URL = "https://cdn.jsdelivr.net/gh/virtuan4-max/ghostlinkhub@main/proxy/wisps.html";
-  const DEFAULT_PUBLIC_WISPS = [
-    "wss://wisp-server-python-1-nljh.onrender.com/",
-    "wss://glseries.net/wisp/",
-    "wss://wispserver.dev/wisp/",
-    "wss://seminar.drama.english.assignment.literature.homebrewer.org/wisp/",
-    "wss://admin.proxy.hydrovolter.com/scramjet/wisp/",
-    "wss://scram.owoellen.rocks/wisp/",
-    "wss://q13x.com/",
-    "wss://wisp.mercurywork.shop/",
-    "wss://anura.mercurywork.shop/",
-    "wss://incog.works/wisp/",
-    "wss://mages.io/",
-    "wss://lichology.com/",
-    "wss://definitelyscience.com/",
-    "wss://motor-cycle-part.org/",
-    "wss://wisp.terbiumon.top/",
-    "wss://anura.pro/",
-    "wss://invisiproxy.com/",
-    "wss://nebulaproxy.io/",
-    "wss://area.forwardersoft.com/",
-    "wss://truf.the-nest.at/",
-    "wss://thoughts.forwardersoft.com/",
-    "wss://english.algebra.teacher.vocabulary.homework.forwardersoft.com/"
-  ];
+const DEFAULT_PUBLIC_WISPS = [
+  // Your Render server — always kept in the pool.
+  "wss://wisp-server-python-1-nljh.onrender.com/",
+
+  // Public Wisp endpoints published by community proxy projects.
+  "wss://glseries.net/wisp/",
+  "wss://wispserver.dev/wisp/",
+  "wss://seminar.drama.english.assignment.literature.homebrewer.org/wisp/",
+  "wss://admin.proxy.hydrovolter.com/scramjet/wisp/",
+  "wss://scram.owoellen.rocks/wisp/",
+  "wss://q13x.com/",
+
+  // Official MercuryWorkshop public Wisp server.
+  "wss://wisp.mercurywork.shop/",
+
+  // Public servers used by the Talon proxy site.
+  "wss://anura.mercurywork.shop/",
+  "wss://incog.works/wisp/",
+
+  // Additional public endpoints supplied for the pool.
+  "wss://mages.io/",
+  "wss://lichology.com/",
+  "wss://definitelyscience.com/",
+  "wss://motor-cycle-part.org/",
+  "wss://wisp.terbiumon.top/",
+  "wss://anura.pro/",
+  "wss://invisiproxy.com/",
+  "wss://nebulaproxy.io/",
+  "wss://area.forwardersoft.com/",
+  "wss://truf.the-nest.at/",
+  "wss://thoughts.forwardersoft.com/",
+  "wss://english.algebra.teacher.vocabulary.homework.forwardersoft.com/"
+];
 
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -861,9 +964,13 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
     toastTimer = setTimeout(() => t.classList.remove("show"), 4200);
   }
 
+  /* =====================================================================
+     Proxy: Ultraviolet service worker + Wisp transport
+     ===================================================================== */
   async function registerSW() {
     if (!("serviceWorker" in navigator)) throw new Error("Service workers are not supported in this browser.");
     const reg = await navigator.serviceWorker.register("/uv-sw.js", { scope: __uv$config.prefix, updateViaCache: "none" });
+    // wait for THIS registration to activate (navigator.serviceWorker.ready would never resolve: scope is /service/)
     const worker = reg.installing || reg.waiting || reg.active;
     if (worker && worker.state !== "activated") {
       await new Promise((resolve, reject) => {
@@ -970,7 +1077,7 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
         candidates = await buildCandidates();
         if (!candidates.length) throw new Error("No proxy servers responded");
         for (let i = 0; i < Math.min(4, candidates.length); i++) {
-          try { await connectCandidate(i); return; } catch (e) {}
+          try { await connectCandidate(i); return; } catch (e) { /* try the next one */ }
         }
         throw new Error("Could not connect to a proxy server");
       })().catch((e) => { proxyP = null; setProxyStatus("Proxy: offline"); throw e; });
@@ -986,6 +1093,7 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
 
   const proxied = (url) => __uv$config.prefix + __uv$config.encodeUrl(url);
 
+  /* ===== network helper: direct first, through the proxy if that is blocked ===== */
   async function netFetch(url) {
     try {
       const r = await fetch(url);
@@ -996,8 +1104,13 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
     }
   }
 
-  let API_KEY = store.get(KEY_STORE) || "";
+  /* =====================================================================
+     YouTube data
+     ===================================================================== */
+  let API_KEY = store.get(KEY_STORE) || "";   // a key typed into the settings box wins over the built-in one
 
+  // Built-in key, stored encrypted (AES-GCM). This keeps it out of plain-text scans, but the page
+  // has to be able to decrypt it, so restrict the key in Google Cloud Console too.
   const EMBEDDED = {"s":"U7iO8pQUwLi524bhwXN3aw==","i":"pjVpNI6SVqD00e9J","c":"gRz8EZZMk6TWoV5q6kVrJUfs0VS2AkwFbphSh7UYaJdoVVYhIDZPxvQIwsVqkZdETXnEEkcTUQ==","p":[129,119,116,109,125,60,114,60,124,105,115,56,125,56,118,107,115,129,110,113,124,128,115,57,127,110]};
   async function embeddedKey() {
     try {
@@ -1070,7 +1183,7 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
     try {
       const tracks = [];
       let token = "";
-      for (let n = 0; n < 4; n++) {
+      for (let n = 0; n < 4; n++) {                       // up to 200 songs
         const params = { part: "snippet,status", playlistId: pid, maxResults: "50" };
         if (token) params.pageToken = token;
         const d = await ytApi("playlistItems", params);
@@ -1108,7 +1221,7 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
       const u = new URL(/^https?:\/\//i.test(s) ? s : "https://" + s);
       const h = u.hostname.replace(/^(www|m|music)\./, "");
       if (h === "youtu.be") { const id = u.pathname.slice(1, 12); return /^[\w-]{11}$/.test(id) ? id : null; }
-      if (h !== "youtu.be") {
+      if (h !== "youtu.be") {                       // youtube.com, piped.video, invidious hosts, any mirror
         const v = u.searchParams.get("v");
         if (v && /^[\w-]{11}/.test(v)) return v.slice(0, 11);
         const m = u.pathname.match(/\/(?:embed|shorts|live|v|w)\/([\w-]{11})/) || (/piped/.test(h) && u.pathname.match(/^\/([\w-]{11})\/?$/));
@@ -1118,13 +1231,17 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
     return null;
   }
 
+  /* =====================================================================
+     Player: proxied YouTube embed, controlled with the IFrame Player API
+     message protocol (listening handshake + command / infoDelivery events)
+     ===================================================================== */
   const frame = $("ytframe");
   const WIDGET_ID = 1;
   const yt = { ready: false, state: -1, time: 0, duration: 0, hs: null, loadedId: null };
   let basicMode = false, seeking = false, retries = 0;
-  let useDirect = !store.get(EMBED_STORE), directBlocked = false, frameDirect = false;
 
   function navFrame(url) { frame.src = url; }
+  // Default embed: Piped (privacy-friendly YouTube frontend). Falls back to YouTube if changed in settings.
   const DEFAULT_EMBED = "https://piped.video/embed/{id}?autoplay=1&listen=0&list={list}";
   let customEmbed = (store.get(EMBED_STORE) || DEFAULT_EMBED).trim();
   const FALLBACK_EMBEDS = [
@@ -1136,7 +1253,7 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
     "https://invidious.nerdvpn.de/embed/{id}?autoplay=1&list={list}",
     "https://invidious.f5.si/embed/{id}?autoplay=1&list={list}"
   ];
-  let embedAttempt = 0;
+  let embedAttempt = 0;                         // 0 = your chosen source, then the fallbacks above
   const embedList = () => [customEmbed].concat([DEFAULT_EMBED].concat(FALLBACK_EMBEDS).filter((x) => x !== customEmbed));
   function embedUrl(id) {
     const list = embedList();
@@ -1146,17 +1263,15 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
     else tpl = tpl.replace(/&list=\{list\}/g, "").replace(/\?list=\{list\}&?/, "?").replace(/\?$/, "");
     return tpl.split("{list}").join("").split("{id}").join(encodeURIComponent(id));
   }
-  function directUrl(id) {
-    let u = "https://www.youtube.com/embed/" + encodeURIComponent(id) + "?autoplay=1&playsinline=1&rel=0&enablejsapi=1";
-    if (/^https?:$/.test(location.protocol)) u += "&origin=" + encodeURIComponent(location.origin);
-    return u;
-  }
   function post(obj) {
     try { frame.contentWindow.postMessage(JSON.stringify(Object.assign({ id: WIDGET_ID, channel: "widget" }, obj)), "*"); } catch (e) {}
   }
   const cmd = (func, args) => post({ event: "command", func, args: args || [] });
 
+  /* The player page is served through the proxy, so it is same-origin and we can reach its <video>
+     element directly. This works for Piped (which has no IFrame API) as well as for YouTube. */
   let frameLoaded = false, warnedNoVideo = false, loadStarted = 0;
+  let trackStart = 0, directMode = false;     // directMode: after 10 s with nothing playing, use a plain YouTube iframe
   frame.addEventListener("load", () => { frameLoaded = true; });
   function getVideo() {
     if (!frameLoaded) return null;
@@ -1196,11 +1311,12 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
     if (!seeking) yt.time = v.currentTime || 0;
     if (!v.paused && v.currentTime > 0 && !startedPlaying) {
       startedPlaying = true;
-      if (embedAttempt > 0 && !store.get(EMBED_STORE)) {
+      if (embedAttempt > 0 && !store.get(EMBED_STORE)) {            // a fallback worked: use it for the rest of this visit
         const u = embedList()[embedAttempt];
         customEmbed = u; embedAttempt = 0;
       }
     }
+    // the embed's own autoplay can be blocked: ask the video to start once ourselves
     if (!kicked && v.paused && v.readyState >= 2) {
       kicked = true;
       const pr = v.play();
@@ -1210,8 +1326,9 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
     updateTime();
     return true;
   }
+  // nothing started? try the next player source
   setInterval(() => {
-    if (useDirect || !cur() || !loadStarted || startedPlaying || yt.state === 0) return;
+    if (directMode || !cur() || !loadStarted || startedPlaying || yt.state === 0) return;
     const waited = Date.now() - loadStarted;
     const v = getVideo();
     if (!v && waited > 9000) { loadStarted = Date.now(); failover("The player page didn't produce a video."); }
@@ -1236,34 +1353,8 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
       post({ event: "listening" });
       if (tries % 3 === 0) showPlayerProblem(readPlayerError());
       if (tries % 5 === 0 && frameLooksBroken()) { clearInterval(yt.hs); onProxyError(); return; }
-      if (tries > 45) { clearInterval(yt.hs); enterBasicMode(); }
+      if (tries > 45) { clearInterval(yt.hs); enterBasicMode(); }      // ~18 s without a reply
     }, 400);
-  }
-
-  function startDirectHandshake() {
-    clearInterval(yt.hs);
-    let tries = 0;
-    yt.hs = setInterval(() => {
-      if (yt.ready) { clearInterval(yt.hs); return; }
-      tries++;
-      post({ event: "listening" });
-      if (tries > 20) {
-        clearInterval(yt.hs);
-        directBlocked = true;
-        fallbackFromDirect("YouTube didn't respond.");
-      }
-    }, 400);
-  }
-
-  function fallbackFromDirect(reason) {
-    if (!useDirect || !cur()) return;
-    useDirect = false;
-    embedAttempt = 0;
-    clearInterval(yt.hs);
-    basicMode = !!customEmbed && !customEmbed.includes("youtube.com/embed");
-    $("dock").classList.toggle("basic", basicMode);
-    toast(reason + " Trying the proxied player…");
-    loadFresh(cur().id);
   }
 
   async function onProxyError() {
@@ -1273,6 +1364,7 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
     if (await nextServer()) loadFresh(cur().id); else toast("No other proxy servers worked.");
   }
 
+  /* ---- what is the player actually saying? (read from the proxied page, which is same-origin) ---- */
   let lastProblem = "";
   function readPlayerError() {
     try {
@@ -1308,6 +1400,7 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
     153: "YouTube rejected the embed (player configuration error, often a missing or unrecognised referrer)"
   };
 
+  // For custom player sources there is no API handshake, so just watch the page for problems
   function watchPlayer() {
     clearInterval(yt.hs);
     let n = 0;
@@ -1320,37 +1413,46 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
     }, 1000);
   }
 
-  function resetPlayerState(id) {
+  async function loadFresh(id) {
+    if (directMode) { navFrame(directUrl(id)); return; }
+    try { await proxyReady(); } catch (e) { toast("Proxy is not available: " + e.message); return; }
     yt.ready = false; yt.state = -1; yt.time = 0; yt.duration = 0; yt.loadedId = id;
     lastProblem = ""; frameLoaded = false; warnedNoVideo = false; startedPlaying = false; kicked = false; hintedPress = false; loadStarted = Date.now();
-  }
-
-  async function loadFresh(id) {
-    if (useDirect) {
-      resetPlayerState(id);
-      frameDirect = true;
-      navFrame(directUrl(id));
-      startDirectHandshake();
-      return;
-    }
-    try { await proxyReady(); } catch (e) { toast("Proxy is not available: " + e.message); return; }
-    resetPlayerState(id);
-    frameDirect = false;
     navFrame(proxied(embedUrl(id)));
     if (customEmbed) watchPlayer(); else startHandshake();
   }
 
   function loadTrackIntoPlayer(id) {
-    if (useDirect && frameDirect && yt.ready && yt.loadedId) {
-      yt.loadedId = id; yt.time = 0; yt.duration = 0; startedPlaying = false;
-      cmd("loadVideoById", [id]);
-    } else if (!useDirect && !frameDirect && yt.ready && !basicMode && yt.loadedId && customEmbed.includes("youtube.com/embed")) {
+    if (directMode) { trackStart = 0; navFrame(directUrl(id)); return; }
+    trackStart = Date.now();
+    // loadVideoById only works with YouTube's IFrame API; Piped always needs a fresh load
+    if (yt.ready && !basicMode && yt.loadedId && customEmbed.includes("youtube.com/embed")) {
       yt.loadedId = id; yt.time = 0; yt.duration = 0;
       cmd("loadVideoById", [id]);
     } else {
       loadFresh(id);
     }
   }
+
+  /* ---- last resort: if nothing has started 10 seconds after a song was chosen, use a plain YouTube iframe ---- */
+  function directUrl(id) {
+    const t = cur(), pl = t && t.id === id && t.list ? t.list : "";
+    return "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?autoplay=1&playsinline=1&rel=0" + (pl ? "&list=" + encodeURIComponent(pl) : "");
+  }
+  function goDirect(reason) {
+    if (directMode || !cur()) return;
+    directMode = true; trackStart = 0;
+    clearInterval(yt.hs);
+    basicMode = true;
+    $("dock").classList.add("basic");          // the video's own controls are shown
+    $("vidbox").classList.add("has");
+    toast(reason + " Using the plain YouTube player instead.");
+    navFrame(directUrl(cur().id));
+  }
+  setInterval(() => {
+    if (directMode || !cur() || !trackStart || startedPlaying || yt.state === 1 || yt.state === 0) return;
+    if (Date.now() - trackStart > 10000) goDirect("Nothing started after 10 seconds.");
+  }, 500);
 
   function enterBasicMode() {
     if (basicMode) return;
@@ -1374,7 +1476,7 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
         clearInterval(yt.hs);
         cmd("addEventListener", ["onStateChange"]);
         cmd("addEventListener", ["onError"]);
-      }
+          }
     }
     if (d.info && typeof d.info === "object") {
       const i = d.info;
@@ -1391,14 +1493,10 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
     if (d.event === "onError") {
       const code = typeof d.info === "number" ? d.info : 0;
       const why = PLAYER_ERRORS[code] || ("error code " + code);
-      if (useDirect && frameDirect && code !== 100 && code !== 2) {
-        fallbackFromDirect("YouTube won't play this in an embed (" + why + ").");
-        return;
-      }
-      if (code === 100 || code === 101 || code === 150) {
+      if (code === 100 || code === 101 || code === 150) {          // only this video is the problem: skip it
         toast("Skipping: " + why + ".");
         setTimeout(() => next(true), 800);
-      } else {
+      } else {                                                       // every video will fail: say why, don't skip through the list
         showPlayerProblem("YouTube error " + code + ": " + why);
       }
     }
@@ -1408,7 +1506,7 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
     if (s === yt.state) return;
     yt.state = s;
     setPlayIcon(s === 1 || s === 3);
-    if (s === 1) { $("vidbox").classList.add("has"); startedPlaying = true; }
+    if (s === 1) $("vidbox").classList.add("has");
     updateCards();
     if (s === 0) onEnded();
   }
@@ -1422,7 +1520,10 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
     next(false);
   }
 
-  let queue = [], qi = -1, shuffle = false, repeat = 0;
+  /* =====================================================================
+     Queue / playback logic
+     ===================================================================== */
+  let queue = [], qi = -1, shuffle = false, repeat = 0;     // repeat: 0 off, 1 all, 2 one
   const cur = () => (qi >= 0 ? queue[qi] : null);
 
   function playFrom(list, i) {
@@ -1434,8 +1535,6 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
     const t = cur();
     if (!t) return;
     retries = 0; embedAttempt = 0;
-    useDirect = !directBlocked && !store.get(EMBED_STORE);
-    if (useDirect) { basicMode = false; $("dock").classList.remove("basic"); }
     addRecent(t);
     renderNow();
     renderQueue();
@@ -1459,7 +1558,7 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
     } else if (repeat === 1 || !auto) {
       qi = 0;
     } else {
-      setPlayIcon(false);
+      setPlayIcon(false);   // reached the end of the queue
       return;
     }
     playCurrent();
@@ -1478,6 +1577,7 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
     toast("The player is still loading.");
   }
 
+  /* ===== recently played ===== */
   function getRecent() {
     try { const a = JSON.parse(store.get(RECENT_STORE) || "[]"); return Array.isArray(a) ? a.filter((t) => t && t.id) : []; }
     catch (e) { return []; }
@@ -1488,6 +1588,9 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
     store.set(RECENT_STORE, JSON.stringify(a.slice(0, 30)));
   }
 
+  /* =====================================================================
+     UI
+     ===================================================================== */
   let currentList = [];
 
   function setHero(t, nowPlaying) {
@@ -1511,7 +1614,7 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
 
     const img = new Image();
     img.loading = "lazy"; img.alt = ""; img.src = thumbOf(t);
-    img.onerror = () => {
+    img.onerror = () => {                       // thumbnails blocked? fetch them through the proxy
       img.onerror = null;
       proxyReady().then(() => { img.src = proxied(thumbOf(t)); }).catch(() => {});
     };
@@ -1598,11 +1701,12 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
     $("seek").value = yt.duration > 0 ? String(Math.round((yt.time / yt.duration) * 1000)) : "0";
   }
 
+  /* ===== hide-able extras ===== */
   function toggleKeyBox(show) {
     const k = $("keybox");
     const on = show === undefined ? k.style.display !== "block" : show;
     k.style.display = on ? "block" : "none";
-    if (on) { $("key").value = store.get(KEY_STORE) || ""; $("embed-src").value = store.get(EMBED_STORE) || ""; k.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+    if (on) { $("key").value = store.get(KEY_STORE) || ""; $("embed-src").value = customEmbed; k.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
   }
 
   function mediaSession() {
@@ -1619,6 +1723,9 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
     } catch (e) {}
   }
 
+  /* =====================================================================
+     Browsing / searching
+     ===================================================================== */
   async function loadCategory() {
     const cat = $("cat").value;
     try {
@@ -1636,7 +1743,7 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
         renderList(await apiTrending(), "Trending Music", "No trending songs were returned.");
       }
     } catch (e) {
-      if (cat === "trending") {
+      if (cat === "trending") {       // key blocked / quota used up / API unreachable: stay usable
         $("cat").value = "starter";
         renderList(STARTER, "Starter Picks");
         toast("Trending isn't available right now (" + e.message + "). Showing Starter Picks.");
@@ -1673,6 +1780,9 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
     }
   }
 
+  /* =====================================================================
+     Wiring
+     ===================================================================== */
   const toggleClear = () => { $("clear-search").style.display = $("q").value ? "flex" : "none"; };
   $("q").addEventListener("input", toggleClear);
   $("clear-search").onclick = () => { $("q").value = ""; toggleClear(); $("q").focus(); loadCategory(); };
@@ -1701,8 +1811,7 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
     if (v && (!/^https?:\/\//i.test(v) || !v.includes("{id}"))) { toast("The address must start with https:// and contain {id}."); return; }
     customEmbed = v || DEFAULT_EMBED;
     if (v) store.set(EMBED_STORE, v); else { store.del(EMBED_STORE); store.del(GOOD_STORE); }
-    useDirect = !v && !directBlocked;
-    basicMode = useDirect ? false : !customEmbed.includes("youtube.com/embed");
+    basicMode = !customEmbed.includes("youtube.com/embed");
     $("dock").classList.toggle("basic", basicMode);
     toggleKeyBox(false);
     toast(v ? "Player source saved." : "Using the default player source.");
@@ -1712,11 +1821,8 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
   $("embed-clear").onclick = () => {
     store.del(EMBED_STORE); store.del(GOOD_STORE); $("embed-src").value = "";
     customEmbed = DEFAULT_EMBED;
-    useDirect = !directBlocked;
-    basicMode = useDirect ? false : !customEmbed.includes("youtube.com/embed");
-    $("dock").classList.toggle("basic", basicMode);
     embedAttempt = 0;
-    toast("Using the default player source.");
+    toast("Using the default YouTube player source.");
     if (cur()) loadFresh(cur().id);
   };
   $("btn-play").onclick = togglePlay;
@@ -1780,16 +1886,19 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
     }
   });
 
+  // smooth time updates between the player's own infoDelivery messages
   setInterval(() => { if (yt.state === 1 && !seeking && !getVideo()) { yt.time += 0.25; updateTime(); } }, 250);
 
-  if (store.get(EMBED_STORE) && !customEmbed.includes("youtube.com/embed")) { basicMode = true; $("dock").classList.add("basic"); }
+  /* ===== start ===== */
+  // Piped and other frontends don't speak the IFrame API, so always use basic mode
+  if (customEmbed && !customEmbed.includes("youtube.com/embed")) { basicMode = true; $("dock").classList.add("basic"); }
   renderQueue();
   (async () => {
     if (!API_KEY) API_KEY = await embeddedKey();
     $("cat").value = API_KEY ? "trending" : "starter";
     loadCategory();
   })();
-  proxyReady().catch(() => {});
+  proxyReady().catch(() => {});      // connect to the proxy in the background so the first song starts fast
 })();
 </script>
 

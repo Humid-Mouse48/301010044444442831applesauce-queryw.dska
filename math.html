@@ -1734,6 +1734,22 @@ html[data-mode="light"] .game-card .card-title { color:#fff !important; text-sha
   window.addEventListener('load', function () { sync(); });
 })();
 </script>
+<script id="site-bg">
+/* Background image picked in the site menu (index.html) -> shown behind this page too. */
+(function () {
+  var st = document.createElement('style'); st.id = 'site-bg-style';
+  function apply() {
+    var u = null; try { u = localStorage.getItem('siteBg'); } catch (e) {}
+    st.textContent = (u && u.indexOf('data:image/') === 0)
+      ? 'html:root:root{background-image:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),url("' + u + '") !important;background-size:cover !important;background-position:center !important;background-repeat:no-repeat !important;background-attachment:fixed !important}html:root:root body{background:transparent !important}'
+      : '';
+  }
+  (document.head || document.documentElement).appendChild(st);
+  apply();
+  window.addEventListener('storage', function (e) { if (e.key === 'siteBg') apply(); });
+})();
+</script>
+
 
 
 <style id="compact-flat-game-cards">

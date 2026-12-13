@@ -578,6 +578,14 @@ html[data-menu-size="large"] .nav-btn .chat-icon { width: 19px; height: 19px; }
 .hue-slider::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid rgba(0,0,0,.45);box-shadow:0 2px 8px rgba(0,0,0,.5);}
 .hue-slider:focus-visible{box-shadow:0 0 0 3px rgba(var(--season-accent-rgb),.35);}
 </style>
+<style id="site-bg-ui-css">
+.bg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.bg-thumb{flex:0 0 auto;width:34px;height:34px;border-radius:10px;border:1px solid var(--season-border-soft);background:var(--season-panel-2) center/cover no-repeat;}
+.bg-btn{padding:7px 12px;border-radius:999px;border:1px solid var(--season-border-soft);background:var(--season-panel-2);color:var(--season-text);font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:border-color .15s,color .15s;}
+.bg-btn:hover{border-color:var(--season-accent);color:var(--season-accent);}
+.bg-err{min-height:0;margin-top:6px;font-size:11px;color:#ef4444;}
+.bg-err:empty{display:none;}
+</style>
 </head>
 <body>
 
@@ -617,6 +625,16 @@ html[data-menu-size="large"] .nav-btn .chat-icon { width: 19px; height: 19px; }
           <span class="hue-orb" id="hueOrb" aria-hidden="true"></span>
           <input class="hue-slider" id="hueSlider" type="range" min="0" max="360" step="1" value="150" aria-label="Custom hue">
         </div>
+      </section>
+      <section class="theme-block cat-default">
+        <div class="theme-cat">Background image</div>
+        <div class="bg-row">
+          <span class="bg-thumb" id="bgThumb" aria-hidden="true"></span>
+          <button class="bg-btn" id="bgPick" type="button">Pick image</button>
+          <button class="bg-btn" id="bgClear" type="button">Remove</button>
+        </div>
+        <input type="file" id="bgFile" accept="image/*" hidden>
+        <div class="bg-err" id="bgErr"></div>
       </section>
       </div>
       <div class="set-panel" data-panel="layout">
@@ -803,7 +821,7 @@ html[data-menu-size="large"] .nav-btn .chat-icon { width: 19px; height: 19px; }
   function write(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
 
   // ----- custom hue palette -----
-  const CUSTOM_VARS = ['--season-bg','--season-bg-glow','--season-panel','--season-panel-2','--season-panel-hover','--season-card','--season-text','--season-muted','--season-accent','--season-accent-rgb','--season-border','--season-border-soft','--season-shadow','--season-overlay'];
+  const CUSTOM_VARS = ['--season-bg','--season-bg-glow','--season-panel','--season-panel-2','--season-panel-hover','--season-card','--season-text','--season-muted','--season-accent','--season-accent-rgb','--season-border','--season-border-soft','--season-shadow','--season-overlay','--season-accent-border','--season-accent-soft','--secondary-color','--primary-color','--bg-dark','--text-main','--text-muted','--nav-bg','--panel-bg','--card-bg'];
   function hslToRgb(h, s, l) {
     const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
     const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
@@ -824,7 +842,17 @@ html[data-menu-size="large"] .nav-btn .chat-icon { width: 19px; height: 19px; }
       '--season-border': `hsla(${h}, 100%, 62%, .36)`,
       '--season-border-soft': `hsla(${h}, 45%, 82%, .18)`,
       '--season-shadow': `hsla(${h}, 100%, 58%, .18)`,
-      '--season-overlay': `hsla(${h}, 70%, 2%, .84)`
+      '--season-overlay': `hsla(${h}, 70%, 2%, .84)`,
+      '--season-accent-border': `hsla(${h}, 100%, 62%, .48)`,
+      '--season-accent-soft': `hsla(${h}, 100%, 58%, .18)`,
+      '--secondary-color': `hsl(${h}, 100%, 62%)`,
+      '--primary-color': `hsl(${h}, 45%, 11%)`,
+      '--bg-dark': `hsl(${h}, 65%, 3.5%)`,
+      '--text-main': `hsl(${h}, 100%, 96%)`,
+      '--text-muted': `hsl(${h}, 25%, 68%)`,
+      '--nav-bg': `linear-gradient(135deg, hsl(${h}, 45%, 11%), hsl(${h}, 50%, 8%))`,
+      '--panel-bg': `linear-gradient(135deg, hsl(${h}, 45%, 11%), hsl(${h}, 50%, 8%) 58%, hsl(${h}, 65%, 3.5%))`,
+      '--card-bg': `hsl(${h}, 48%, 7%)`
     };
   }
 
@@ -986,6 +1014,55 @@ html[data-menu-size="large"] .nav-btn .chat-icon { width: 19px; height: 19px; }
     write(KEY_HUE, String(currentHue));
     render();
   });
+
+  /* ----- background image (picked from this device, never a link) ----- */
+  const KEY_BG = 'siteBg';
+  const bgStyle = document.createElement('style'); bgStyle.id = 'siteBgStyle'; document.head.appendChild(bgStyle);
+  function applyBg() {
+    let u = null; try { u = localStorage.getItem(KEY_BG); } catch (e) {}
+    const on = !!u && u.indexOf('data:image/') === 0;
+    bgStyle.textContent = on
+      ? 'html:root:root{background-image:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),url("' + u + '") !important;background-size:cover !important;background-position:center !important;background-repeat:no-repeat !important;background-attachment:fixed !important}html:root:root body,html:root:root .page-wrap,html:root:root .page-frame{background:transparent !important}'
+      : '';
+    const th = document.getElementById('bgThumb'); if (th) th.style.backgroundImage = on ? 'url("' + u + '")' : 'none';
+    const clr = document.getElementById('bgClear'); if (clr) clr.style.display = on ? '' : 'none';
+  }
+  async function bgDataUrl(file) {
+    if (!file.type.startsWith('image/')) throw new Error('Pick an image file');
+    const bmp = await createImageBitmap(file);
+    let max = 1600, q = 0.82, out = '';
+    for (let i = 0; i < 5; i++) {
+      const sc = Math.min(1, max / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      out = c.toDataURL('image/webp', q);
+      if (out.indexOf('data:image/webp') !== 0) out = c.toDataURL('image/jpeg', q);
+      if (out.length < 1400000) return out;
+      max = Math.round(max * 0.8); q = Math.max(0.5, q - 0.08);
+    }
+    return out;
+  }
+  const bgFile = document.getElementById('bgFile'), bgErr = document.getElementById('bgErr');
+  document.getElementById('bgPick').addEventListener('click', () => bgFile.click());
+  bgFile.addEventListener('change', async () => {
+    const f = bgFile.files[0]; bgFile.value = ''; if (!f) return;
+    bgErr.textContent = '';
+    try {
+      const url = await bgDataUrl(f);
+      localStorage.setItem(KEY_BG, url);
+      applyBg();
+    } catch (e) {
+      bgErr.textContent = /quota|storage/i.test(String(e && e.message)) || (e && e.name === 'QuotaExceededError')
+        ? 'Not enough browser storage for that image. Try a smaller one.'
+        : 'Could not use that image: ' + (e && e.message ? e.message : e);
+    }
+  });
+  document.getElementById('bgClear').addEventListener('click', () => {
+    try { localStorage.removeItem(KEY_BG); } catch (e) {}
+    bgErr.textContent = ''; applyBg();
+  });
+  window.addEventListener('storage', e => { if (e.key === KEY_BG) applyBg(); });
+  applyBg();
 
   // Re-apply whenever a different section loads in the iframe
   frame.addEventListener('load', () => { applyToFrame(); setTimeout(applyToFrame, 300); setTimeout(applyToFrame, 1500); });
