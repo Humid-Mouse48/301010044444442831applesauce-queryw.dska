@@ -612,7 +612,8 @@
       max-width: 90vw;
       height: auto;
       margin-bottom: 35px;
-      filter: drop-shadow(0 4px 20px rgba(0, 0, 0, 0.5));
+      filter: var(--logo-filter, none) drop-shadow(0 4px 20px rgba(0, 0, 0, 0.5));
+      transition: filter .3s ease;
     }
 
     .start-search {
@@ -703,6 +704,11 @@ html[data-season="winter-blue"] { --season-bg:#06101a; --season-bg-glow:rgba(113
 html[data-season="february-pink"] { --season-bg:#150a12; --season-bg-glow:rgba(255,142,190,.16); --season-panel:#2b1424; --season-panel-2:#3a1b30; --season-panel-hover:#512640; --season-card:#251321; --season-text:#fff2f8; --season-muted:#d8a9c0; --season-accent:#ffb6d5; --season-accent-rgb:255,182,213; --season-border:rgba(255,182,213,.40); --season-border-soft:rgba(255,211,231,.22); --season-shadow:rgba(255,120,178,.19); --season-overlay:rgba(18,6,14,.89); }
 html[data-season="iconic"] { --season-bg:#010b0a; --season-bg-glow:rgba(0,255,153,.12); --season-panel:#071912; --season-panel-2:#0a211b; --season-panel-hover:#103126; --season-card:#0a1b17; --season-text:#f4fff9; --season-muted:#9bb8ad; --season-accent:#00ff99; --season-accent-rgb:0,255,153; --season-border:rgba(0,255,153,.30); --season-border-soft:rgba(190,220,230,.15); --season-shadow:rgba(0,255,153,.14); --season-overlay:rgba(0,8,7,.84); }
 
+html[data-season="iconic"] { --logo-filter: none; }
+html[data-season="october"] { --logo-filter: hue-rotate(-124deg) saturate(1.05); }
+html[data-season="november-brown"] { --logo-filter: hue-rotate(-125deg) saturate(.55) brightness(.88); }
+html[data-season="winter-blue"] { --logo-filter: hue-rotate(48deg) saturate(.8) brightness(1.05); }
+html[data-season="february-pink"] { --logo-filter: hue-rotate(182deg) saturate(.7) brightness(1.15); }
 html[data-season] {
   --bg-tabs: var(--season-bg);
   --bg-toolbar: var(--season-panel);
@@ -810,7 +816,7 @@ html[data-mode="light"][data-season="february-pink"], body[data-mode="light"][da
 /* Custom hue from the site menu (index.html) -> applies inside this page.
    Works with the 5 presets too: picking a preset removes the custom colors. */
 (function () {
-  var KEYS = ['--season-bg','--season-bg-glow','--season-panel','--season-panel-2','--season-panel-hover','--season-card','--season-text','--season-muted','--season-accent','--season-accent-rgb','--season-border','--season-border-soft','--season-shadow','--season-overlay','--season-accent-border','--season-accent-soft','--secondary-color','--primary-color','--bg-dark','--text-main','--text-muted','--nav-bg','--panel-bg','--card-bg'];
+  var KEYS = ['--season-bg','--season-bg-glow','--season-panel','--season-panel-2','--season-panel-hover','--season-card','--season-text','--season-muted','--season-accent','--season-accent-rgb','--season-border','--season-border-soft','--season-shadow','--season-overlay','--season-accent-border','--season-accent-soft','--secondary-color','--primary-color','--bg-dark','--text-main','--text-muted','--nav-bg','--panel-bg','--card-bg','--logo-filter'];
   var applied = false;
   function hslToRgb(h, s, l) {
     var k = function (n) { return (n + h / 30) % 12; }, a = s * Math.min(l, 1 - l);
@@ -831,7 +837,8 @@ html[data-mode="light"][data-season="february-pink"], body[data-mode="light"][da
       '--text-main': 'hsl(' + h + ', 100%, 96%)', '--text-muted': 'hsl(' + h + ', 25%, 68%)',
       '--nav-bg': 'linear-gradient(135deg, ' + p2 + ', ' + p + ')',
       '--panel-bg': 'linear-gradient(135deg, ' + p2 + ', ' + p + ' 58%, ' + bg + ')',
-      '--card-bg': 'hsl(' + h + ', 48%, 7%)'
+      '--card-bg': 'hsl(' + h + ', 48%, 7%)',
+      '--logo-filter': Math.abs(h - 153) <= 3 ? 'none' : 'hue-rotate(' + Math.round(h - 153) + 'deg)'
     };
   }
   function targets() { return [document.documentElement, document.body].filter(Boolean); }
@@ -881,7 +888,7 @@ html[data-mode="light"][data-season="february-pink"], body[data-mode="light"][da
   function apply() {
     var u = null; try { u = localStorage.getItem('siteBg'); } catch (e) {}
     st.textContent = (u && u.indexOf('data:image/') === 0)
-      ? 'html:root:root{background-image:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),url("' + u + '") !important;background-size:cover !important;background-position:center !important;background-repeat:no-repeat !important;background-attachment:fixed !important}html:root:root body{background:transparent !important}'
+      ? 'html:root:root{background-image:linear-gradient(color-mix(in srgb,var(--season-bg) 58%,transparent),color-mix(in srgb,var(--season-bg) 58%,transparent)),url("' + u + '") !important;background-size:cover !important;background-position:center !important;background-repeat:no-repeat !important;background-attachment:fixed !important}html:root:root body{background:transparent !important}'
       : '';
   }
   (document.head || document.documentElement).appendChild(st);

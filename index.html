@@ -184,16 +184,16 @@ body { background-image:radial-gradient(ellipse at 18% -5%,var(--season-bg-glow)
 * { scrollbar-color:var(--season-accent) var(--season-panel); }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none !important; animation:none !important; } }
 /* ---- Logo (glasses): tint to the theme, default green stays untouched; nudge to optical center ---- */
-:root { --logo-filter: none; --logo-shift: 6px; --logo-scale: 1.2; --logo-hover-scale: 1.3; }
+:root { --logo-filter: none; --logo-shift: 4px; --logo-scale: 1.2; --logo-hover-scale: 1.3; }
 html[data-season="iconic"], body[data-season="iconic"] { --logo-filter: none; }
 html[data-season="october"], body[data-season="october"] { --logo-filter: hue-rotate(-124deg) saturate(1.05); }
 html[data-season="november-brown"], body[data-season="november-brown"] { --logo-filter: hue-rotate(-125deg) saturate(.55) brightness(.88); }
 html[data-season="winter-blue"], body[data-season="winter-blue"] { --logo-filter: hue-rotate(48deg) saturate(.8) brightness(1.05); }
 html[data-season="february-pink"], body[data-season="february-pink"] { --logo-filter: hue-rotate(182deg) saturate(.7) brightness(1.15); }
 .topbar .brand img { filter: var(--logo-filter); transform: translateX(var(--logo-shift)) scale(var(--logo-scale)); transition: width .38s ease, height .38s ease, filter .3s ease, transform .3s ease; }
-html[data-menu-size="small"] { --logo-shift: 6px; }
-html[data-menu-size="large"] { --logo-shift: 7px; }
-@media (max-width: 680px) { :root, html[data-menu-size] { --logo-shift: 4px; } }
+html[data-menu-size="small"] { --logo-shift: 4px; }
+html[data-menu-size="large"] { --logo-shift: 5px; }
+@media (max-width: 680px) { :root, html[data-menu-size] { --logo-shift: 2px; } }
 .topbar.is-collapsed .brand img,
 html[data-menu-pos="left"] .brand img,
 html[data-menu-pos="right"] .brand img { transform: scale(var(--logo-scale)); }
