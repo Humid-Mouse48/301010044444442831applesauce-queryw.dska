@@ -166,11 +166,11 @@ body {
   --season-border-soft:rgba(190,220,230,.15);
   --season-shadow:rgba(0,255,153,.14);
 }
-body[data-season="october"] { --season-bg:#100904; --season-bg-glow:rgba(255,125,30,.16); --season-panel:#291508; --season-panel-2:#351b0b; --season-panel-hover:#48230d; --season-card:#241308; --season-text:#fff4e8; --season-muted:#d0a17b; --season-accent:#ff922e; --season-accent-rgb:255,146,46; --season-border:rgba(255,146,46,.38); --season-border-soft:rgba(255,194,137,.22); --season-shadow:rgba(255,112,24,.20); }
-body[data-season="november-brown"] { --season-bg:#100b07; --season-bg-glow:rgba(174,126,82,.16); --season-panel:#261a11; --season-panel-2:#342317; --season-panel-hover:#49301e; --season-card:#21170f; --season-text:#fff5e9; --season-muted:#c5a487; --season-accent:#c18a59; --season-accent-rgb:193,138,89; --season-border:rgba(193,138,89,.38); --season-border-soft:rgba(218,190,160,.20); --season-shadow:rgba(170,112,62,.18); }
-body[data-season="winter-blue"] { --season-bg:#06101a; --season-bg-glow:rgba(113,195,255,.16); --season-panel:#0b2030; --season-panel-2:#102b40; --season-panel-hover:#183b54; --season-card:#0c1d2b; --season-text:#eff9ff; --season-muted:#a8c9df; --season-accent:#9bdcff; --season-accent-rgb:155,220,255; --season-border:rgba(155,220,255,.38); --season-border-soft:rgba(190,226,248,.22); --season-shadow:rgba(93,185,255,.18); }
-body[data-season="february-pink"] { --season-bg:#150a12; --season-bg-glow:rgba(255,142,190,.16); --season-panel:#2b1424; --season-panel-2:#3a1b30; --season-panel-hover:#512640; --season-card:#251321; --season-text:#fff2f8; --season-muted:#d8a9c0; --season-accent:#ffb6d5; --season-accent-rgb:255,182,213; --season-border:rgba(255,182,213,.40); --season-border-soft:rgba(255,211,231,.22); --season-shadow:rgba(255,120,178,.19); }
-body[data-season="iconic"] { --season-bg:#010b0a; --season-bg-glow:rgba(0,255,153,.12); --season-panel:#071912; --season-panel-2:#0a211b; --season-panel-hover:#103126; --season-card:#0a1b17; --season-text:#f4fff9; --season-muted:#9bb8ad; --season-accent:#00ff99; --season-accent-rgb:0,255,153; --season-border:rgba(0,255,153,.30); --season-border-soft:rgba(190,220,230,.15); --season-shadow:rgba(0,255,153,.14); }
+html[data-season="october"], body[data-season="october"] { --season-bg:#100904; --season-bg-glow:rgba(255,125,30,.16); --season-panel:#291508; --season-panel-2:#351b0b; --season-panel-hover:#48230d; --season-card:#241308; --season-text:#fff4e8; --season-muted:#d0a17b; --season-accent:#ff922e; --season-accent-rgb:255,146,46; --season-border:rgba(255,146,46,.38); --season-border-soft:rgba(255,194,137,.22); --season-shadow:rgba(255,112,24,.20); }
+html[data-season="november-brown"], body[data-season="november-brown"] { --season-bg:#100b07; --season-bg-glow:rgba(174,126,82,.16); --season-panel:#261a11; --season-panel-2:#342317; --season-panel-hover:#49301e; --season-card:#21170f; --season-text:#fff5e9; --season-muted:#c5a487; --season-accent:#c18a59; --season-accent-rgb:193,138,89; --season-border:rgba(193,138,89,.38); --season-border-soft:rgba(218,190,160,.20); --season-shadow:rgba(170,112,62,.18); }
+html[data-season="winter-blue"], body[data-season="winter-blue"] { --season-bg:#06101a; --season-bg-glow:rgba(113,195,255,.16); --season-panel:#0b2030; --season-panel-2:#102b40; --season-panel-hover:#183b54; --season-card:#0c1d2b; --season-text:#eff9ff; --season-muted:#a8c9df; --season-accent:#9bdcff; --season-accent-rgb:155,220,255; --season-border:rgba(155,220,255,.38); --season-border-soft:rgba(190,226,248,.22); --season-shadow:rgba(93,185,255,.18); }
+html[data-season="february-pink"], body[data-season="february-pink"] { --season-bg:#150a12; --season-bg-glow:rgba(255,142,190,.16); --season-panel:#2b1424; --season-panel-2:#3a1b30; --season-panel-hover:#512640; --season-card:#251321; --season-text:#fff2f8; --season-muted:#d8a9c0; --season-accent:#ffb6d5; --season-accent-rgb:255,182,213; --season-border:rgba(255,182,213,.40); --season-border-soft:rgba(255,211,231,.22); --season-shadow:rgba(255,120,178,.19); }
+html[data-season="iconic"], body[data-season="iconic"] { --season-bg:#010b0a; --season-bg-glow:rgba(0,255,153,.12); --season-panel:#071912; --season-panel-2:#0a211b; --season-panel-hover:#103126; --season-card:#0a1b17; --season-text:#f4fff9; --season-muted:#9bb8ad; --season-accent:#00ff99; --season-accent-rgb:0,255,153; --season-border:rgba(0,255,153,.30); --season-border-soft:rgba(190,220,230,.15); --season-shadow:rgba(0,255,153,.14); }
 html, body, .page-wrap, .page-frame { background:var(--season-bg) !important; color:var(--season-text); }
 body { background-image:radial-gradient(ellipse at 18% -5%,var(--season-bg-glow),transparent 34%),radial-gradient(ellipse at 90% 0%,rgba(var(--season-accent-rgb),.07),transparent 30%) !important; }
 .topbar { background:linear-gradient(135deg,var(--season-panel-2),var(--season-panel) 58%,var(--season-bg)) !important; border-color:var(--season-border-soft) !important; box-shadow:0 12px 38px rgba(0,0,0,.42),0 0 24px var(--season-shadow),inset 0 1px 0 rgba(255,255,255,.08) !important; }
@@ -183,6 +183,24 @@ body { background-image:radial-gradient(ellipse at 18% -5%,var(--season-bg-glow)
 .icon-svg { color:inherit; }
 * { scrollbar-color:var(--season-accent) var(--season-panel); }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none !important; animation:none !important; } }
+/* ---- Logo (glasses): tint to the theme, default green stays untouched; nudge to optical center ---- */
+:root { --logo-filter: none; --logo-shift: 6px; --logo-scale: 1.2; --logo-hover-scale: 1.3; }
+html[data-season="iconic"], body[data-season="iconic"] { --logo-filter: none; }
+html[data-season="october"], body[data-season="october"] { --logo-filter: hue-rotate(-124deg) saturate(1.05); }
+html[data-season="november-brown"], body[data-season="november-brown"] { --logo-filter: hue-rotate(-125deg) saturate(.55) brightness(.88); }
+html[data-season="winter-blue"], body[data-season="winter-blue"] { --logo-filter: hue-rotate(48deg) saturate(.8) brightness(1.05); }
+html[data-season="february-pink"], body[data-season="february-pink"] { --logo-filter: hue-rotate(182deg) saturate(.7) brightness(1.15); }
+.topbar .brand img { filter: var(--logo-filter); transform: translateX(var(--logo-shift)) scale(var(--logo-scale)); transition: width .38s ease, height .38s ease, filter .3s ease, transform .3s ease; }
+html[data-menu-size="small"] { --logo-shift: 6px; }
+html[data-menu-size="large"] { --logo-shift: 7px; }
+@media (max-width: 680px) { :root, html[data-menu-size] { --logo-shift: 4px; } }
+.topbar.is-collapsed .brand img,
+html[data-menu-pos="left"] .brand img,
+html[data-menu-pos="right"] .brand img { transform: scale(var(--logo-scale)); }
+.topbar .brand:hover img, .topbar .brand:focus-visible img { transform: translateX(var(--logo-shift)) scale(var(--logo-hover-scale)); }
+.topbar.is-collapsed .brand:hover img,
+html[data-menu-pos="left"] .brand:hover img,
+html[data-menu-pos="right"] .brand:hover img { transform: scale(var(--logo-hover-scale)); }
 </style>
 
 <style id="theme-menu-styles">
@@ -821,7 +839,7 @@ html[data-menu-size="large"] .nav-btn .chat-icon { width: 19px; height: 19px; }
   function write(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
 
   // ----- custom hue palette -----
-  const CUSTOM_VARS = ['--season-bg','--season-bg-glow','--season-panel','--season-panel-2','--season-panel-hover','--season-card','--season-text','--season-muted','--season-accent','--season-accent-rgb','--season-border','--season-border-soft','--season-shadow','--season-overlay','--season-accent-border','--season-accent-soft','--secondary-color','--primary-color','--bg-dark','--text-main','--text-muted','--nav-bg','--panel-bg','--card-bg'];
+  const CUSTOM_VARS = ['--season-bg','--season-bg-glow','--season-panel','--season-panel-2','--season-panel-hover','--season-card','--season-text','--season-muted','--season-accent','--season-accent-rgb','--season-border','--season-border-soft','--season-shadow','--season-overlay','--season-accent-border','--season-accent-soft','--secondary-color','--primary-color','--bg-dark','--text-main','--text-muted','--nav-bg','--panel-bg','--card-bg','--logo-filter'];
   function hslToRgb(h, s, l) {
     const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
     const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
@@ -852,7 +870,8 @@ html[data-menu-size="large"] .nav-btn .chat-icon { width: 19px; height: 19px; }
       '--text-muted': `hsl(${h}, 25%, 68%)`,
       '--nav-bg': `linear-gradient(135deg, hsl(${h}, 45%, 11%), hsl(${h}, 50%, 8%))`,
       '--panel-bg': `linear-gradient(135deg, hsl(${h}, 45%, 11%), hsl(${h}, 50%, 8%) 58%, hsl(${h}, 65%, 3.5%))`,
-      '--card-bg': `hsl(${h}, 48%, 7%)`
+      '--card-bg': `hsl(${h}, 48%, 7%)`,
+      '--logo-filter': Math.abs(h - 153) <= 3 ? 'none' : `hue-rotate(${Math.round(h - 153)}deg)`
     };
   }
 
@@ -894,6 +913,7 @@ html[data-menu-size="large"] .nav-btn .chat-icon { width: 19px; height: 19px; }
       orb.classList.toggle('active', currentTheme === 'custom');
     }
     applyToFrame();
+    try { applyBg(); } catch (e) {}
   }
 
   // ----- settings: categories (tabs) and layout -----
@@ -1018,12 +1038,29 @@ html[data-menu-size="large"] .nav-btn .chat-icon { width: 19px; height: 19px; }
   /* ----- background image (picked from this device, never a link) ----- */
   const KEY_BG = 'siteBg';
   const bgStyle = document.createElement('style'); bgStyle.id = 'siteBgStyle'; document.head.appendChild(bgStyle);
+  function bgCss(u, tint, rootSel, bodySel) {
+    return rootSel + '{background-color:transparent !important;background-image:linear-gradient(' + tint + ',' + tint + '),url("' + u + '") !important;background-size:cover !important;background-position:center !important;background-repeat:no-repeat !important;background-attachment:fixed !important}' +
+      bodySel + '{background:transparent !important}';
+  }
   function applyBg() {
     let u = null; try { u = localStorage.getItem(KEY_BG); } catch (e) {}
     const on = !!u && u.indexOf('data:image/') === 0;
-    bgStyle.textContent = on
-      ? 'html:root:root{background-image:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),url("' + u + '") !important;background-size:cover !important;background-position:center !important;background-repeat:no-repeat !important;background-attachment:fixed !important}html:root:root body,html:root:root .page-wrap,html:root:root .page-frame{background:transparent !important}'
-      : '';
+    let tint = 'rgba(0,0,0,.5)';
+    try {
+      const v = getComputedStyle(document.body).getPropertyValue('--season-bg').trim();
+      if (v) tint = 'color-mix(in srgb,' + v + ' 58%,transparent)';
+    } catch (e) {}
+    const parentCss = on ? bgCss(u, tint, 'html:root:root', 'html:root:root body, html:root:root .page-wrap, html:root:root .page-frame') : '';
+    bgStyle.textContent = parentCss;
+    // the section loaded in the iframe paints its own background, so give it the same image
+    try {
+      const doc = frame.contentDocument;
+      if (doc && doc.head) {
+        let st = doc.getElementById('siteBgStyleFrame');
+        if (!st) { st = doc.createElement('style'); st.id = 'siteBgStyleFrame'; doc.head.appendChild(st); }
+        st.textContent = on ? bgCss(u, tint, 'html:root:root', 'html:root:root body') : '';
+      }
+    } catch (e) { /* cross-origin page */ }
     const th = document.getElementById('bgThumb'); if (th) th.style.backgroundImage = on ? 'url("' + u + '")' : 'none';
     const clr = document.getElementById('bgClear'); if (clr) clr.style.display = on ? '' : 'none';
   }
@@ -1065,7 +1102,7 @@ html[data-menu-size="large"] .nav-btn .chat-icon { width: 19px; height: 19px; }
   applyBg();
 
   // Re-apply whenever a different section loads in the iframe
-  frame.addEventListener('load', () => { applyToFrame(); setTimeout(applyToFrame, 300); setTimeout(applyToFrame, 1500); });
+  frame.addEventListener('load', () => { applyToFrame(); applyBg(); setTimeout(() => { applyToFrame(); applyBg(); }, 300); setTimeout(() => { applyToFrame(); applyBg(); }, 1500); });
 
   // On load: keep the user's choice, except switch the THEME automatically ONE time
   // when a new seasonal period has started since the last automatic switch.
