@@ -155,6 +155,7 @@ input:hover:not(:disabled),input:focus{border-color:rgba(var(--season-accent-rgb
 .mrow .rb{margin:0 0 0 -2px}
 </style>
 <style id="math-look">
+/* same look as math.html: floating glass panels on the seasonal background */
 html,body{background:radial-gradient(ellipse at 14% 0%,var(--season-bg-glow),transparent 38%),radial-gradient(ellipse at 92% 10%,rgba(var(--season-accent-rgb),.07),transparent 32%),var(--season-bg)!important}
 body{padding:14px;color:var(--season-text);scrollbar-color:var(--season-accent) var(--season-panel)}
 body *{scrollbar-color:var(--season-accent) transparent}
@@ -264,7 +265,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 const SB_URL = "https://qmxzlgftdtrmqlkmythc.supabase.co";
 const IMG_BASE = SB_URL + "/storage/v1/object/public/chat-images/";
-const KLIPY_KEY = "cFWtcdSZzPbpsxUPiq0kjrXYThxjV3afuRr47jpRqzI3SjNQgKP2zQBbgh1fzU1S";
+const KLIPY_KEY = "cFWtcdSZzPbpsxUPiq0kjrXYThxjV3afuRr47jpRqzI3SjNQgKP2zQBbgh1fzU1S"; // paste your KLIPY API key between the quotes to turn the GIF button on
 const sb = createClient(SB_URL, "sb_publishable_m3_Ry6pJqb8JJGu0zNxOrw_95DjdeOG");
 const $ = id => document.getElementById(id);
 const h = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
@@ -274,6 +275,7 @@ let me = null, booted = null, profiles = {}, channels = [], dmPartners = [], unr
 let seen = new Set(), pollTimer = null, msgList = [], isMod = false, isOwner = false, roles = {}, timeouts = {}, inputCan = false, inputPh = "";
 let view = null, last = null, roomSub = null, dmSub = null, timer = null;
 
+/* ---------- theme: follows the site menu (index.html) ---------- */
 const THEMES = ["iconic", "october", "november-brown", "winter-blue", "february-pink"];
 function autoSeason() {
   const n = new Date(), m = n.getMonth(), d = n.getDate();
@@ -292,6 +294,7 @@ window.addEventListener("message", e => { if (e.source === window.parent) setSea
 window.addEventListener("storage", e => { if (e.key === "siteTheme") applyTheme(); });
 applyTheme();
 
+/* ---------- helpers ---------- */
 const nameOf = id => profiles[id]?.username || "unknown";
 const hm = t => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 const fmt = t => (new Date(t).toDateString() === new Date().toDateString() ? "Today at " : new Date(t).toLocaleDateString() + " ") + hm(t);
@@ -322,11 +325,14 @@ function avatar(id, noDot) {
 const closeSide = () => $("side").classList.remove("open");
 $("burger").onclick = () => $("side").classList.toggle("open");
 
+/* ---------- auth ---------- */
 $("gbtn").onclick = async () => {
   const base = location.href.split("#")[0];
   if (window.top === window.self) return sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: base } });
+  // Inside the site's menu (iframe): Google refuses to load in a frame, so sign in from the full page, then come back.
   const { data } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: base, skipBrowserRedirect: true } });
   try {
+    // return to whatever domain/path the site menu is actually on, e.g. https://your-domain/#chat
     localStorage.setItem("gc_return", window.top.location.origin + window.top.location.pathname + "#chat");
     window.top.__authRedirect = true;
     window.top.location.href = data.url;
@@ -380,6 +386,7 @@ $("unsave").onclick = async () => {
 };
 $("un").addEventListener("keydown", e => { if (e.key === "Enter") $("unsave").click(); });
 
+/* ---------- settings ---------- */
 $("gear").onclick = () => {
   $("sn").value = nameOf(me.id); $("sbio").value = profiles[me.id]?.bio || ""; $("snerr").textContent = ""; $("averr").textContent = "";
   $("sav").replaceChildren(avatar(me.id)); $("semail").textContent = me.email;
@@ -466,6 +473,7 @@ $("rmban").onclick = async () => {
   try { await setBanner(null); $("banerr").textContent = ""; } catch (e) { $("banerr").textContent = "Could not remove banner: " + e.message; }
 };
 
+/* ---------- profile card ---------- */
 function showProfile(uid, fresh) {
   const p = profiles[uid]; if (!p) return;
   if (!fresh && isMod) loadTimeouts().then(() => { if ($("profile").style.display === "flex") showProfile(uid, true); });
@@ -493,6 +501,7 @@ function showProfile(uid, fresh) {
 $("pclose").onclick = () => $("profile").style.display = "none";
 $("profile").onclick = e => { if (e.target === $("profile")) $("profile").style.display = "none"; };
 
+/* ---------- rendering ---------- */
 function renderMe() {
   $("meav").replaceChildren(avatar(me.id)); $("meav").onclick = () => showProfile(me.id);
   $("men").textContent = nameOf(me.id); $("mee").textContent = me.email;
@@ -526,14 +535,9 @@ function renderDMs() {
     box.append(el);
   });
 }
-const defaultChannel = () => {
-  const isGeneral = c => /^general(\b|\s|[^a-z0-9_-]|$)/i.test((c.name || "").trim());
-  const generalMatches = channels.filter(isGeneral);
-  return generalMatches.find(c => !c.restricted)
-    || generalMatches[0]
-    || channels.find(c => !c.restricted)
-    || channels[0];
-};
+const defaultChannel = () => channels.find(c => /^general$/i.test((c.name || "").trim()))
+  || channels.find(c => !c.restricted)
+  || channels[0];
 $("home").onclick = () => { const f = defaultChannel(); if (f) openChannel(f); };
 const SHIELD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2 4 5.4v6c0 4.9 3.2 8.8 8 10.4 4.8-1.6 8-5.5 8-10.4v-6z" fill="#5865f2" stroke="#3b46c4" stroke-width="1.2" stroke-linejoin="round"/><path d="m8.2 12.2 2.8 2.8 5-5.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 8.2 7.6 12 12 4.6l4.4 7.4 4.8-3.8-1.9 10.6H4.7z" fill="#f7c948" stroke="#b8820a" stroke-width="1.3" stroke-linejoin="round"/><path d="M5 19.2h14" stroke="#b8820a" stroke-width="1.3" stroke-linecap="round"/><circle cx="12" cy="4.2" r="1.6" fill="#ff5a6e" stroke="#b8820a" stroke-width=".8"/><circle cx="2.8" cy="8" r="1.4" fill="#5ac8fa" stroke="#b8820a" stroke-width=".8"/><circle cx="21.2" cy="8" r="1.4" fill="#5ac8fa" stroke="#b8820a" stroke-width=".8"/><circle cx="12" cy="14.6" r="1.5" fill="#ff5a6e" stroke="#b8820a" stroke-width=".8"/></svg>';
@@ -641,11 +645,12 @@ function applyInput() {
   if (!can) { $("emo").classList.remove("open"); $("gifp").classList.remove("open"); }
 }
 
+/* ---------- presence ---------- */
 function syncPresence() {
   if (!presenceSub) return;
   const st = presenceSub.presenceState();
   online = new Set(Object.keys(st));
-  if (me) online.add(me.id);
+  if (me) online.add(me.id); // you're always online to yourself
   paintPresence();
 }
 let presTries = 0;
@@ -673,6 +678,7 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden && presenceSub && me) presenceSub.track({ at: Date.now() });
 });
 
+/* ---------- app ---------- */
 function start() {
   const back = localStorage.getItem("gc_return");
   if (back && window.top === window.self) { localStorage.removeItem("gc_return"); if (back.startsWith(location.origin + "/")) { location.replace(back); return; } }
@@ -705,6 +711,7 @@ async function loadChannels() {
   const first = defaultChannel();
   if (first) openChannel(first);
 }
+/* DM inbox: who you've talked to, and how many of their messages you haven't read */
 const dmKey = () => "dmRead:" + me.id;
 async function refreshDMs() {
   if (!me) return;
@@ -833,7 +840,7 @@ $("txt").addEventListener("paste", e => {
 $("chat").addEventListener("dragover", e => e.preventDefault());
 $("chat").addEventListener("drop", e => { e.preventDefault(); const f = [...e.dataTransfer.files].find(x => x.type.startsWith("image/")); if (f) uploadImage(f); });
 
-"😀 😁 😂 🤣 😊 😍 😘 😎 🤔 😅 😭 😡 🥺 😴 🤯 🥳 👍 👎 👏 🙌 🙏 💪 👀 🔥 ✨ 💯 🧡 💙 💚 💜 💔 🎉 🎮 🏆 💀 👻 🤡 🤖 🐸 🐶 🐱 🍕 🍔 🍟 🍿 ⚽ 🏀 🎧 🎵 📌 🔗 ✅ ❌ ❗ ❓ 💡 🚀 🌈 🌙 ⭐ 😤 😬 🙄 😜 🤝 🥀 🫩 🥹 🏳️‍🌈 🏳️‍⚧️ 🫃 👋".split(" ").forEach(em => {
+"😀 😁 😂 🤣 😊 😍 😘 😎 🤔 😅 😭 😡 🥺 😴 🤯 🥳 👍 👎 👏 🙌 🙏 💪 👀 🔥 ✨ 💯 🧡 💙 💚 💜 💔 🎉 🎮 🏆 💀 👻 🤡 🤖 🐸 🐶 🐱 🍕 🍔 🍟 🍿 ⚽ 🏀 🎧 🎵 📌 🔗 ✅ ❌ ❗ ❓ 💡 🚀 🌈 🌙 ⭐ 😤 😬 🙄 😜 🤝 👋".split(" ").forEach(em => {
   const b = h("button", "", em); b.type = "button";
   b.onclick = () => { const t = $("txt"), i = t.selectionStart ?? t.value.length; t.setRangeText(em, i, t.selectionEnd ?? i, "end"); t.focus(); syncSend(); };
   $("emo").append(b);
