@@ -476,7 +476,7 @@ function avatar(id, noDot) {
   return a;
 }
 const closeSide = () => $("side").classList.remove("open");
-function defaultChannel() { return channels.find(c => !c.restricted && /^general$/i.test(c.name)) || channels.find(c => !c.restricted) || channels[0]; }
+function defaultChannel() { return channels.find(c => !c.restricted && /\bgeneral\b/i.test(c.name)) || channels.find(c => !c.restricted) || channels[0]; }
 $("burger").onclick = () => $("side").classList.toggle("open");
 
 /* ---------- auth ---------- */
