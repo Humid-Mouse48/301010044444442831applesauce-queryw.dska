@@ -157,7 +157,6 @@ input:hover:not(:disabled),input:focus{border-color:rgba(var(--season-accent-rgb
 /* ---------- ban + username reset ---------- */
 #pbanrow,#prstrow{display:none;gap:8px;align-items:center;justify-content:center;margin:10px 0 4px;flex-wrap:wrap}
 #pbaninfo{display:none;color:#f04747;font-size:13px;font-weight:700;margin:8px 0 0}
-#pemail{display:none;color:var(--text-muted);font-size:12px;margin:2px 0 0;user-select:all}
 #pbanbtn:hover:not(:disabled){color:#f04747;border-color:#f04747}
 </style>
 <style id="math-look">
@@ -354,7 +353,6 @@ button:hover:not(:disabled){background:var(--season-panel-hover);color:var(--sea
 
 <div id="profile" class="ov"><div class="box" style="text-align:center">
   <div id="pbanner" class="bn"></div><div id="pav"></div><h2 id="pname"></h2><p id="pbio"></p>
-  <p id="pemail"></p>
   <p id="ptinfo"></p>
   <div id="ptmod"><select id="ptsel" aria-label="Timeout length"><option value="5">5 minutes</option><option value="60">1 hour</option><option value="1440">1 day</option><option value="4320">3 days</option><option value="10080">1 week</option></select><button id="ptbtn">Time out</button><button id="ptclear">Remove timeout</button></div>
   <p id="pbaninfo"></p>
@@ -422,7 +420,7 @@ const h = (t, c, x) => { const e = document.createElement(t); if (c) e.className
 
 let online = new Set(), presenceSub = null, dmTimer = null;
 let me = null, booted = null, profiles = {}, channels = [], dmPartners = [], unread = new Map(), dmRead = undefined, dmSig = "";
-let seen = new Set(), pollTimer = null, msgList = [], isMod = false, isOwner = false, roles = {}, timeouts = {}, banned = {}, emails = {}, realNames = {}, inputCan = false, inputPh = "";
+let seen = new Set(), pollTimer = null, msgList = [], isMod = false, isOwner = false, roles = {}, timeouts = {}, banned = {}, inputCan = false, inputPh = "";
 let view = null, last = null, roomSub = null, dmSub = null, timer = null;
 let editingId = null, editDraft = "";
 
@@ -499,7 +497,7 @@ async function boot(u) {
   if (roomSub) { sb.removeChannel(roomSub); roomSub = null; }
   if (dmSub) { sb.removeChannel(dmSub); dmSub = null; }
   if (presenceSub) { sb.removeChannel(presenceSub); presenceSub = null; }
-  online = new Set(); dmRead = undefined; dmSig = ""; dmPartners = []; unread = new Map(); isMod = false; isOwner = false; roles = {}; timeouts = {}; banned = {}; emails = {}; realNames = {}; msgList = []; editingId = null;
+  online = new Set(); dmRead = undefined; dmSig = ""; dmPartners = []; unread = new Map(); isMod = false; isOwner = false; roles = {}; timeouts = {}; banned = {}; msgList = []; editingId = null;
   clearInterval(timer); clearInterval(pollTimer); clearInterval(dmTimer); view = null;
   if (!u) { $("app").style.display = "none"; $("uname").style.display = "none"; $("login").style.display = "flex"; return; }
   $("login").style.display = "none";
@@ -636,7 +634,6 @@ function showProfile(uid, fresh) {
   $("pav").replaceChildren(avatar(uid));
   $("pname").textContent = p.username + (mine ? " (you)" : ""); { const bd = badge(uid); if (bd) $("pname").append(bd); }
   $("pbio").textContent = p.bio || "No bio yet.";
-  $("pemail").style.display = isOwner && emails[uid] ? "block" : "none"; $("pemail").textContent = emails[uid] ? "Email: " + emails[uid] : "";
   $("pmsg").style.display = mine ? "none" : ""; $("pedit").style.display = mine ? "" : "none";
   $("pmsg").onclick = () => { $("profile").style.display = "none"; openDM(uid); };
   $("pedit").onclick = () => { $("profile").style.display = "none"; $("gear").click(); };
@@ -669,13 +666,6 @@ $("profile").onclick = e => { if (e.target === $("profile")) $("profile").style.
 
 /* ---------- bans (owner only) ---------- */
 const isBanned = uid => !!banned[uid];
-async function loadEmails() {
-  if (!isOwner) { emails = {}; realNames = {}; return; }
-  const { data, error } = await sb.rpc("get_owner_emails");
-  if (error) { if (!window.__emailsWarned) { window.__emailsWarned = true; console.warn("Emails aren't available yet: run owner-emails.sql in Supabase.", error.message); } return; }
-  emails = {}; realNames = {};
-  (data || []).forEach(r => { emails[r.user_id] = r.email; if (r.display_name) realNames[r.user_id] = r.display_name; });
-}
 async function loadBans() {
   const { data, error } = await sb.from("bans").select("user_id");
   if (error) { if (!window.__bansWarned) { window.__bansWarned = true; console.warn("Bans aren't set up yet: run ban-and-reset.sql in Supabase.", error.message); } return; }
@@ -753,7 +743,7 @@ function renderMembers() {
   const list = Object.values(profiles).sort((a, b) => a.username.localeCompare(b.username));
   $("mc").textContent = list.length; $("ml").innerHTML = "";
   list.forEach(p => {
-    const r = h("div", "mrow"); if (isOwner) { const t = [realNames[p.id], emails[p.id]].filter(Boolean).join(" — "); if (t) r.title = t; } r.append(avatar(p.id), h("span", "", p.username + (p.id === me.id ? " (you)" : "") + (timedOutUntil(p.id) ? " ⏳" : "") + (isBanned(p.id) ? " 🚫" : "")));
+    const r = h("div", "mrow"); r.append(avatar(p.id), h("span", "", p.username + (p.id === me.id ? " (you)" : "") + (timedOutUntil(p.id) ? " ⏳" : "") + (isBanned(p.id) ? " 🚫" : "")));
     { const bd = badge(p.id); if (bd) r.append(bd); }
     r.onclick = () => showProfile(p.id);
     $("ml").append(r);
@@ -1128,7 +1118,7 @@ function start() {
   try { startPresence(); } catch (e) { console.error("realtime presence unavailable:", e); }
   Promise.all([sb.from("messages").select("reply_to").limit(1), sb.from("dms").select("reply_to").limit(1)]).then(r => { replyOK = r.every(x => !x.error); if (!replyOK) console.warn("Replies are off: run chat-features.sql in Supabase."); });
   let tick = 0; loadTimeouts(); loadBans();
-  timer = setInterval(() => { loadTimeouts(); loadBans(); if (++tick % 6 === 0) { loadProfiles(); loadRoles().then(loadEmails); } }, 10000);
+  timer = setInterval(() => { loadTimeouts(); loadBans(); if (++tick % 6 === 0) { loadProfiles(); loadRoles(); } }, 10000);
   pollTimer = setInterval(() => { if (!document.hidden) poll(); }, 1000);
   refreshDMs(); dmTimer = setInterval(refreshDMs, 4000); loadChannels();
 }
@@ -1138,7 +1128,6 @@ async function loadChannels() {
   if (error) { $("chs").replaceChildren(h("div", "item", "Couldn't load channels: " + error.message)); return; }
   channels = data || [];
   if (!channels.length) { $("chs").replaceChildren(h("div", "item", "No channels found yet")); return; }
-  await loadEmails();
   if (!(await loadRoles())) {
     const ac = channels.find(c => /announce/i.test(c.name));
     if (ac) { const { data: ok } = await sb.rpc("can_post", { cid: ac.id }); isMod = !!ok; }

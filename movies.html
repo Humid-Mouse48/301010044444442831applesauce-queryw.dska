@@ -96,6 +96,9 @@
     font-weight: 600;
   }
   .search-extras select { padding-right: 32px; }
+  .media-type-switch { display:flex; gap:4px; padding:3px; border:1px solid var(--season-accent-border, rgba(218,190,160,.2)); border-radius:999px; background:var(--card-bg,#21170f); }
+  .media-type-btn { border:1px solid transparent !important; background:transparent !important; color:var(--text-muted) !important; padding:6px 12px !important; font-size:.82rem !important; }
+  .media-type-btn.active { color:var(--text-main) !important; background:var(--nav-bg,linear-gradient(135deg,#342317,#261a11)) !important; border-color:var(--season-accent-border,rgba(193,138,89,.48)) !important; }
   .search-extras select:hover, .search-extras button:hover { border-color: var(--secondary-color); color: var(--text-main); }
 
   select {
@@ -842,6 +845,10 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
       </div>
     </div>
     <div class="search-extras">
+      <div class="media-type-switch" role="group" aria-label="Media type">
+        <button type="button" id="movieModeBtn" class="media-type-btn active" onclick="setMediaType('movie')">Movies</button>
+        <button type="button" id="tvModeBtn" class="media-type-btn" onclick="setMediaType('tv')">Shows &amp; Anime</button>
+      </div>
       <select id="cat" onchange="load()">
         <option value="trending/movie/week">Trending Now</option>
         <option value="movie/popular">Popular</option>
@@ -873,106 +880,79 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
 const IMG = 'https://image.tmdb.org/t/p/';
 const TMDB_KEY = '6d42f7c1836a0ab76f6b0af9057e1cef';
 let KEY = TMDB_KEY || localStorage.getItem('tmdb') || '';
+let mediaType = 'movie', activeShowId = null, activeSeason = 1, activeEpisode = 1;
 const $ = id => document.getElementById(id);
-
-if(TMDB_KEY) document.addEventListener('DOMContentLoaded', () => {
-  const g = document.querySelector('header button[title]');
-  if(g) g.remove();
-});
-
-function saveKey() {
-  const k = $('key').value.trim();
-  if(k) { localStorage.setItem('tmdb', k); location.reload(); }
-}
-
-async function api(path, params = '') {
-  const bearer = KEY.startsWith('eyJ');
-  const r = await fetch(`https://api.themoviedb.org/3/${path}?${bearer ? '' : 'api_key=' + KEY + '&'}language=en-US${params}`,
-    bearer ? { headers: { Authorization: 'Bearer ' + KEY, accept: 'application/json' } } : {});
-  if(!r.ok) {
-    let m = '';
-    try { m = (await r.json()).status_message || ''; } catch(_) {}
-    throw new Error('TMDB returned ' + r.status + (m ? ': ' + m : ''));
-  }
+if(TMDB_KEY) document.addEventListener('DOMContentLoaded', () => { const g=document.querySelector('header button[title]'); if(g) g.remove(); });
+function saveKey(){const k=$('key').value.trim();if(k){localStorage.setItem('tmdb',k);location.reload();}}
+async function api(path,params=''){
+  const bearer=KEY.startsWith('eyJ');
+  const r=await fetch(`https://api.themoviedb.org/3/${path}?${bearer?'':'api_key='+KEY+'&'}language=en-US${params}`,bearer?{headers:{Authorization:'Bearer '+KEY,accept:'application/json'}}:{});
+  if(!r.ok){let m='';try{m=(await r.json()).status_message||'';}catch(_){}throw new Error('TMDB returned '+r.status+(m?': '+m:''));}
   return r.json();
 }
-
-function setHero(movie) {
-  if(!movie) return;
-  const bgPath = movie.backdrop_path ? IMG + 'original' + movie.backdrop_path : (movie.poster_path ? IMG + 'original' + movie.poster_path : '');
-  if(bgPath) $('hero').style.backgroundImage = `url('${bgPath}')`; if(bgPath) $('hero').style.setProperty('--hero-img', `url('${bgPath}')`);
-  
-  $('hero-title').innerText = movie.title;
-  $('hero-meta').innerText = `${(movie.release_date||'').slice(0,4)} • ⭐ ${movie.vote_average ? movie.vote_average.toFixed(1) : '–'}`;
-  $('hero-desc').innerText = movie.overview || 'No description available.';
-  $('hero-play-btn').onclick = () => detail(movie.id);
-}
-
-function render(list) {
-  if(list.length > 0) setHero(list[0]);
-  
-  $('grid').innerHTML = list.map(m => `
-    <div class="card" onclick="detail(${m.id})">
-      <img loading="lazy" src="${m.poster_path ? IMG + 'w500' + m.poster_path : ''}" alt="${m.title}">
-      <div class="card-info">
-        <div class="card-title">${m.title}</div>
-        <div class="card-meta">${(m.release_date||'').slice(0,4)} • ⭐ ${m.vote_average ? m.vote_average.toFixed(1) : '–'}</div>
-      </div>
-    </div>
-  `).join('') || '<p style="padding:20px; color:var(--text-muted);">No results found.</p>';
-}
-
-async function load() {
-  try {
-    const catSelect = $('cat');
-    $('section-label').innerText = catSelect.options[catSelect.selectedIndex].text;
-    const res = await api(catSelect.value);
-    render(res.results);
-  } catch(e) {
-    $('grid').innerHTML = '<p style="padding:20px;">Could not load items: ' + e.message + '</p>';
-  }
-}
-
-function toggleClear() { $('clear-search').style.display = $('q').value ? 'flex' : 'none'; }
-function clearSearch() { $('q').value = ''; toggleClear(); $('q').focus(); load(); }
-
-async function search() {
-  const q = $('q').value.trim();
-  if(!q) return load();
-  $('section-label').innerText = `Search Results for "${q}"`;
-  const res = await api('search/movie', '&query=' + encodeURIComponent(q));
-  render(res.results);
-}
-
-async function detail(id) {
-  const m = await api('movie/' + id);
-  
-  $('box').innerHTML = `
-    <button class="close-btn" onclick="closeM()">✕</button>
-    <h2 style="margin:0 0 6px 0; color:var(--text-main); font-size: 1.8rem;">${m.title}</h2>
-    <div style="color:var(--secondary-color); font-weight: 600; margin-bottom: 12px; font-size:0.9rem;">
-      ${(m.release_date||'').slice(0,4)} &bull; ${m.genres.map(g => g.name).join(', ')} &bull; ${m.runtime||'?'} min &bull; ⭐ ${m.vote_average.toFixed(1)}
-    </div>
-    <p style="color:var(--text-muted); line-height:1.5; font-size:0.95rem; margin-bottom: 20px;">${m.overview || ''}</p>
-    
-    <div class="player-wrapper">
-      <iframe src="https://cinesrc.st/embed/movie/${m.id}" allowfullscreen></iframe>
-    </div>
-  `;
-  $('modal').style.display = 'flex';
-}
-
-function closeM() {
-  $('modal').style.display = 'none';
-  $('box').innerHTML = '';
-}
-
-if(KEY) {
-  $('app').style.display = 'block';
+function setMediaType(type){
+  mediaType=type==='tv'?'tv':'movie';
+  $('movieModeBtn').classList.toggle('active',mediaType==='movie');
+  $('tvModeBtn').classList.toggle('active',mediaType==='tv');
+  const choices=mediaType==='tv'?[['trending/tv/week','Trending Now'],['tv/popular','Popular'],['tv/top_rated','Top Rated'],['tv/on_the_air','On The Air']]:[['trending/movie/week','Trending Now'],['movie/popular','Popular'],['movie/top_rated','Top Rated'],['movie/upcoming','Upcoming']];
+  $('cat').innerHTML=choices.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+  $('q').placeholder=mediaType==='tv'?'Search shows and anime...':'Search movies...';
   load();
-} else {
-  $('setup').style.display = 'block';
 }
+function setHero(item){
+  if(!item)return;
+  const bg=item.backdrop_path?IMG+'original'+item.backdrop_path:(item.poster_path?IMG+'original'+item.poster_path:'');
+  if(bg){$('hero').style.backgroundImage=`url('${bg}')`;$('hero').style.setProperty('--hero-img',`url('${bg}')`);}
+  const name=mediaType==='tv'?item.name:item.title, date=mediaType==='tv'?item.first_air_date:item.release_date;
+  $('hero-title').innerText=name||'Untitled';
+  $('hero-meta').innerText=`${(date||'').slice(0,4)} • ⭐ ${item.vote_average?item.vote_average.toFixed(1):'–'}`;
+  $('hero-desc').innerText=item.overview||'No description available.';
+  $('hero-play-btn').onclick=()=>detail(item.id);
+}
+function render(list){
+  if(list.length)setHero(list[0]);
+  $('grid').innerHTML=list.map(item=>{
+    const name=mediaType==='tv'?item.name:item.title, date=mediaType==='tv'?item.first_air_date:item.release_date;
+    return `<div class="card" onclick="detail(${item.id})"><img loading="lazy" src="${item.poster_path?IMG+'w500'+item.poster_path:''}" alt="${name||''}"><div class="card-info"><div class="card-title">${name||'Untitled'}</div><div class="card-meta">${(date||'').slice(0,4)} • ⭐ ${item.vote_average?item.vote_average.toFixed(1):'–'}</div></div></div>`;
+  }).join('')||'<p style="padding:20px;color:var(--text-muted);">No results found.</p>';
+}
+async function load(){
+  try{const c=$('cat');$('section-label').innerText=c.options[c.selectedIndex].text;const r=await api(c.value);render(r.results||[]);}
+  catch(e){$('grid').innerHTML='<p style="padding:20px;">Could not load items: '+e.message+'</p>';}
+}
+function toggleClear(){$('clear-search').style.display=$('q').value?'flex':'none';}
+function clearSearch(){$('q').value='';toggleClear();$('q').focus();load();}
+async function search(){
+  const q=$('q').value.trim();if(!q)return load();
+  $('section-label').innerText=`Search Results for "${q}"`;
+  const r=await api(`search/${mediaType}`,'&query='+encodeURIComponent(q));render(r.results||[]);
+}
+async function detail(id){
+  if(mediaType==='tv'){
+    const show=await api('tv/'+id);activeShowId=id;
+    activeSeason=(show.seasons||[]).find(s=>s.season_number>0)?.season_number??1;
+    const sd=await api(`tv/${id}/season/${activeSeason}`), eps=sd.episodes||[];
+    activeEpisode=eps[0]?.episode_number??1;
+    const seasons=(show.seasons||[]).filter(s=>s.season_number>=0).map(s=>`<option value="${s.season_number}" ${s.season_number===activeSeason?'selected':''}>${s.name||'Season '+s.season_number}</option>`).join('');
+    const episodes=eps.map(e=>`<option value="${e.episode_number}" ${e.episode_number===activeEpisode?'selected':''}>Episode ${e.episode_number}${e.name?' — '+e.name:''}</option>`).join('');
+    $('box').innerHTML=`<button class="close-btn" onclick="closeM()">✕</button><h2 style="margin:0 0 6px;color:var(--text-main);font-size:1.8rem;">${show.name}</h2><div style="color:var(--secondary-color);font-weight:600;margin-bottom:12px;font-size:.9rem;">${(show.first_air_date||'').slice(0,4)} &bull; ${(show.genres||[]).map(g=>g.name).join(', ')} &bull; ${show.number_of_seasons||'?'} seasons &bull; ⭐ ${(show.vote_average||0).toFixed(1)}</div><p style="color:var(--text-muted);line-height:1.5;font-size:.95rem;margin-bottom:14px;">${show.overview||''}</p><div class="search-extras" style="justify-content:flex-start;"><label for="seasonSelect">Season</label><select id="seasonSelect" onchange="changeSeason(this.value)">${seasons}</select><label for="episodeSelect">Episode</label><select id="episodeSelect" onchange="changeEpisode(this.value)">${episodes}</select></div><div class="player-wrapper"><iframe id="showPlayer" src="https://cinesrc.st/embed/tv/${show.id}?s=${activeSeason}&e=${activeEpisode}" allowfullscreen></iframe></div>`;
+  }else{
+    const m=await api('movie/'+id);
+    $('box').innerHTML=`<button class="close-btn" onclick="closeM()">✕</button><h2 style="margin:0 0 6px;color:var(--text-main);font-size:1.8rem;">${m.title}</h2><div style="color:var(--secondary-color);font-weight:600;margin-bottom:12px;font-size:.9rem;">${(m.release_date||'').slice(0,4)} &bull; ${(m.genres||[]).map(g=>g.name).join(', ')} &bull; ${m.runtime||'?'} min &bull; ⭐ ${(m.vote_average||0).toFixed(1)}</div><p style="color:var(--text-muted);line-height:1.5;font-size:.95rem;margin-bottom:20px;">${m.overview||''}</p><div class="player-wrapper"><iframe src="https://cinesrc.st/embed/movie/${m.id}" allowfullscreen></iframe></div>`;
+  }
+  $('modal').style.display='flex';
+}
+async function changeSeason(value){
+  if(!activeShowId)return;activeSeason=Number(value);
+  const data=await api(`tv/${activeShowId}/season/${activeSeason}`),eps=data.episodes||[];
+  activeEpisode=eps[0]?.episode_number??1;
+  $('episodeSelect').innerHTML=eps.map(e=>`<option value="${e.episode_number}">Episode ${e.episode_number}${e.name?' — '+e.name:''}</option>`).join('');
+  updateShowPlayer();
+}
+function changeEpisode(value){activeEpisode=Number(value);updateShowPlayer();}
+function updateShowPlayer(){const f=$('showPlayer');if(f)f.src=`https://cinesrc.st/embed/tv/${activeShowId}?s=${activeSeason}&e=${activeEpisode}`;}
+function closeM(){$('modal').style.display='none';$('box').innerHTML='';activeShowId=null;}
+if(KEY){$('app').style.display='block';load();}else{$('setup').style.display='block';}
 </script>
 <script>
 (() => {
