@@ -132,6 +132,22 @@ body {
   vertical-align: -5px;
   margin-right: 7px;
 }
+.media-tv-icon {
+  stroke-width: 1.3;
+  width: 19.5px;
+  height: 19.5px;
+  vertical-align: -5px;
+  margin-right: 7px;
+}
+.media-tv-icon .tv-static { stroke-width: 1; opacity: .85; }
+.nav-btn:hover .media-tv-icon .tv-static,
+.nav-btn.active .media-tv-icon .tv-static { animation: tvStatic .45s steps(2, end) infinite; }
+@keyframes tvStatic {
+  0%   { transform: translate(0, 0); opacity: .9; }
+  50%  { transform: translate(.5px, -.4px); opacity: .55; }
+  100% { transform: translate(-.4px, .4px); opacity: .9; }
+}
+@media (max-width: 680px) { .media-tv-icon { width: 21px; height: 21px; margin-right: 4px; } }
 @media (max-width: 680px) {
   .games-icon { width: 16px; height: 16px; margin-right: 4px; }
   .ai-robot-icon { width: 21px; height: 21px; margin-right: 4px; }
@@ -571,6 +587,8 @@ html[data-menu-size="large"] .nav-btn .chat-icon { width: 19px; height: 19px; }
 .gc-card{position:relative;isolation:isolate;appearance:none;text-align:left;font:inherit;cursor:pointer;color:var(--season-text,#f4fff9);padding:clamp(22px,4vh,40px) clamp(20px,3vw,36px);min-height:clamp(179px,40vh,357px);border-radius:20px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;border:1px solid var(--season-border-soft,rgba(190,220,230,.15));background-color:var(--season-card,#0a1b17);background-size:cover;background-position:center;overflow:hidden;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;}
 .gc-card[data-games="og"]{background-image:url("https://i.postimg.cc/GBhNb2F0/Screenshot-2026-12-10-232524.png");}
 .gc-card[data-games="new"]{background-image:url("https://i.postimg.cc/SXTPRhrP/Screenshot-2026-12-10-232449.png");}
+.gc-card[data-media="books"]{background-image:url("https://i.postimg.cc/MnstcxpD/Screenshot-2026-12-15-214839.png");}
+.gc-card[data-media="shows"]{background-image:url("https://i.postimg.cc/ZWfj9Z5n/Screenshot-2026-12-15-220425.png");}
 .gc-card::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,.15) 65%);transition:background .2s ease;}
 .gc-card:hover::before,.gc-card:focus-visible::before{background:linear-gradient(to top,rgba(0,0,0,.7),rgba(0,0,0,.05) 65%);}
 .gc-card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--season-accent,#00ff99),transparent);opacity:0;transition:opacity .2s;}
@@ -612,7 +630,7 @@ html[data-menu-size="large"] .nav-btn .chat-icon { width: 19px; height: 19px; }
   <nav class="nav" aria-label="Main sections">
     <button class="nav-btn" type="button" data-section="games"><svg class="icon-svg games-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="11" x2="10" y2="11"/><line x1="8" y1="9" x2="8" y2="13"/><line x1="15" y1="12" x2="15.01" y2="12"/><line x1="18" y1="10" x2="18.01" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258A4 4 0 0 0 17.32 5z"/></svg>Games</button>
     <button class="nav-btn active" type="button" data-section="proxy" aria-current="page"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3c2.3 2.4 3.4 5.4 3.4 9s-1.1 6.6-3.4 9M12 3C9.7 5.4 8.6 8.4 8.6 12s1.1 6.6 3.4 9"/></svg>Proxy</button>
-    <button class="nav-btn" type="button" data-section="media"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h6M7 16h10"/></svg>Media</button>
+    <button class="nav-btn" type="button" data-section="media"><svg class="icon-svg media-tv-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 2.8 12 6.5l3.5-3.7"/><rect x="2.5" y="6.5" width="19" height="13" rx="2.6"/><rect x="4.7" y="8.7" width="10.8" height="8.6" rx="1.6"/><g class="tv-static"><path d="M6.3 10.9l1.2-.9 1.3 1.8 1.3-1.8 1.3 1.8 1.3-1.8 1 .9"/><path d="M6.3 13.2l1.4 1 1.3-1.8 1.3 1.8 1.3-1.8 1.3 1.8 1-.9"/><path d="M6.3 16l1.2-.9 1.3 1.6 1.3-1.6 1.3 1.6 1.3-1.6 1 .8"/></g><circle cx="18.6" cy="11.2" r=".9"/><circle cx="18.6" cy="14.6" r=".9"/><path d="M6 19.5v1.8M18 19.5v1.8"/></svg>Media</button>
     <button class="nav-btn" type="button" data-section="music"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Music</button>
     <button class="nav-btn" type="button" data-section="online-games"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 18.5a4.5 4.5 0 0 1 .3-9A6 6 0 0 1 18 8a4.2 4.2 0 1 1 .5 10.5Z"/></svg>Online Games</button>
     <button class="nav-btn" type="button" data-section="ai"><svg class="icon-svg ai-robot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5V3.2" stroke-width="1.2"/><circle cx="12" cy="2" r="1.25"/><rect x="5" y="6.5" width="14" height="13" rx="4"/><circle cx="9" cy="12" r=".8" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r=".8" fill="currentColor" stroke="none"/><path d="M9 16h6"/></svg>AI</button>
