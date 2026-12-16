@@ -153,6 +153,32 @@ input:hover:not(:disabled),input:focus{border-color:rgba(var(--season-accent-rgb
 .rb svg{width:16px;height:16px;display:block}
 #pname .rb{margin:0 0 0 6px}
 .mrow .rb{margin:0 0 0 -2px}
+
+/* ---------- message actions: react / reply / edit / delete ---------- */
+.ma{display:none;position:absolute;right:18px;top:-10px;gap:2px;padding:2px;border-radius:9px;background:var(--panel-bg);border:1px solid var(--season-accent-border);z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.msg:hover .ma,.msg:focus-within .ma{display:flex}
+.mab{width:28px;height:28px;padding:0;display:grid;place-items:center;border:0;background:none;border-radius:6px;color:var(--text-muted);font-size:15px;line-height:1}
+.mab:hover:not(:disabled){background:var(--season-panel-hover);color:var(--secondary-color);border-color:transparent;box-shadow:none}
+.mab svg{width:15px;height:15px;display:block}
+.ma .mdel{position:static;display:grid;width:28px;height:28px;padding:0;border:0;background:none;box-shadow:none}
+.ma .mdel:hover:not(:disabled){color:#f04747;border-color:transparent;background:rgba(255,255,255,.1)}
+.reacts{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.rb2{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:9999px;border:1px solid var(--season-border-soft);background:rgba(255,255,255,.05);font-size:12px;color:var(--text-muted);line-height:1.5}
+.rb2:hover{border-color:var(--season-border);color:var(--text-main)}
+.rb2.mine{border-color:var(--season-border);background:rgba(var(--season-accent-rgb),.14);color:var(--secondary-color)}
+.rpick{display:none;position:fixed;z-index:9;gap:2px;padding:6px;border-radius:10px;background:var(--panel-bg);border:1px solid var(--season-border);box-shadow:0 12px 36px rgba(0,0,0,.5)}
+.rpick.on{display:flex}
+.rpick button{border:0;background:none;padding:4px 6px;font-size:18px;border-radius:6px;line-height:1}
+.rpick button:hover{background:var(--season-panel-hover)}
+.replybar{display:none;align-items:center;gap:8px;padding:8px 18px 0;font-size:12px;color:var(--text-muted)}
+.replybar.on{display:flex}
+.replybar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.replybar button{padding:2px 8px}
+.quote{border-left:2px solid var(--season-border);padding:2px 8px;margin:2px 0 4px;color:var(--text-muted);font-size:12px;cursor:pointer;max-width:520px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quote:hover{color:var(--text-main)}
+.mh .ed{font-size:10px;color:var(--text-muted);margin-left:6px}
+.editwrap{display:flex;gap:6px;margin-top:4px;align-items:center}
+.editwrap input{flex:1;min-width:0}
 </style>
 <style id="math-look">
 /* same look as math.html: floating glass panels on the seasonal background */
@@ -246,6 +272,7 @@ button:hover:not(:disabled){background:var(--season-panel-hover);color:var(--sea
   <main id="chat">
     <header><button id="burger">☰</button><span id="title">Pick a channel</span></header>
     <div id="msgs"></div>
+    <div id="replybar" class="replybar"><span id="rtxt"></span><button id="rcancel" title="Cancel reply">✕</button></div>
     <div id="bar">
       <div id="emo"></div>
       <div id="gifp"><div class="gh"><input id="gifq" placeholder="Search GIFs" autocomplete="off"></div><div id="gifg"></div><div class="gf">Powered by KLIPY</div></div>
@@ -259,6 +286,7 @@ button:hover:not(:disabled){background:var(--season-panel-hover);color:var(--sea
   </main>
   <aside id="mem"><div class="lbl">MEMBERS — <span id="mc">0</span></div><div id="ml"></div></aside>
 </div>
+<div id="rpick" class="rpick"></div>
 
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
@@ -274,6 +302,7 @@ let online = new Set(), presenceSub = null, dmTimer = null;
 let me = null, booted = null, profiles = {}, channels = [], dmPartners = [], unread = new Map(), dmRead = undefined, dmSig = "";
 let seen = new Set(), pollTimer = null, msgList = [], isMod = false, isOwner = false, roles = {}, timeouts = {}, inputCan = false, inputPh = "";
 let view = null, last = null, roomSub = null, dmSub = null, timer = null;
+let reactions = {}, replyTo = null, rxSub = null;
 
 /* ---------- theme: follows the site menu (index.html) ---------- */
 const THEMES = ["iconic", "october", "november-brown", "winter-blue", "february-pink"];
@@ -346,7 +375,9 @@ async function boot(u) {
   if (roomSub) { sb.removeChannel(roomSub); roomSub = null; }
   if (dmSub) { sb.removeChannel(dmSub); dmSub = null; }
   if (presenceSub) { sb.removeChannel(presenceSub); presenceSub = null; }
-  online = new Set(); dmRead = undefined; dmSig = ""; dmPartners = []; unread = new Map(); isMod = false; isOwner = false; roles = {}; timeouts = {}; msgList = [];
+  if (rxSub) { sb.removeChannel(rxSub); rxSub = null; }
+  online = new Set(); dmRead = undefined; dmSig = ""; dmPartners = []; unread = new Map(); isMod = false; isOwner = false; roles = {}; timeouts = {}; msgList = []; reactions = {}; replyTo = null;
+  $("rpick").classList.remove("on"); clearReply();
   clearInterval(timer); clearInterval(pollTimer); clearInterval(dmTimer); view = null;
   if (!u) { $("app").style.display = "none"; $("uname").style.display = "none"; $("login").style.display = "flex"; return; }
   $("login").style.display = "none";
@@ -585,6 +616,105 @@ function renderMembers() {
     });
   });
 }
+/* ---------- reactions / reply / edit ---------- */
+const REACT_EMOJIS = ["👍", "❤️", "😂", "🎉", "😮", "😢", "🔥", "👀"];
+let reactTarget = null;
+REACT_EMOJIS.forEach(em => {
+  const b = h("button", "", em); b.type = "button";
+  b.onclick = e => { e.stopPropagation(); $("rpick").classList.remove("on"); toggleReaction(reactTarget, em); };
+  $("rpick").append(b);
+});
+function openReact(btn, mid) {
+  const r = btn.getBoundingClientRect(), p = $("rpick");
+  reactTarget = mid;
+  p.style.left = Math.max(8, Math.min(r.left, innerWidth - 210)) + "px";
+  p.style.top = Math.max(8, r.top - 46) + "px";
+  p.classList.add("on");
+}
+document.addEventListener("click", e => { if (!$("rpick").contains(e.target)) $("rpick").classList.remove("on"); });
+
+const rkey = id => String(id);
+async function loadReactions(ids) {
+  const v = view;
+  ids = [...new Set(ids.filter(id => id != null))];
+  if (!ids.length) { reactions = {}; renderReactions(); return; }
+  const { data, error } = await sb.from("reactions").select("id,msg_id,user_id,emoji").in("msg_id", ids);
+  if (error) { console.error("reactions load failed:", error.message); return; }
+  if (view !== v) return;
+  const next = {};
+  (data || []).forEach(r => { (next[rkey(r.msg_id)] || (next[rkey(r.msg_id)] = [])).push(r); });
+  reactions = next; renderReactions();
+}
+function renderReactions(scope) {
+  const nodes = scope ? [scope] : [...document.querySelectorAll("#msgs .msg[data-mid]")];
+  nodes.forEach(el => {
+    const mb = el.querySelector(".mb"); if (!mb) return;
+    let box = mb.querySelector(".reacts");
+    if (!box) { box = h("div", "reacts"); mb.append(box); }
+    box.replaceChildren();
+    const counts = {};
+    (reactions[rkey(el.dataset.mid)] || []).forEach(r => {
+      const c = counts[r.emoji] || (counts[r.emoji] = { n: 0, mine: false });
+      c.n++; if (me && r.user_id === me.id) c.mine = true;
+    });
+    Object.keys(counts).forEach(em => {
+      const v = counts[em], b = h("button", "rb2" + (v.mine ? " mine" : ""), em + " " + v.n);
+      b.title = v.mine ? "Remove reaction" : "React with " + em;
+      b.onclick = async e => { e.stopPropagation(); await toggleReaction(el.dataset.mid, em); };
+      box.append(b);
+    });
+  });
+}
+async function toggleReaction(mid, em) {
+  if (!me || mid == null) return;
+  const row = (reactions[rkey(mid)] || []).find(r => r.user_id === me.id && r.emoji === em);
+  if (row) {
+    const { error } = await sb.from("reactions").delete().eq("id", row.id);
+    if (error) return alert("Could not remove reaction: " + error.message);
+  } else {
+    const kinds = view?.type === "ch" ? ["ch", "message", "channel"] : ["dm", "dms", "direct"];
+    let done = false;
+    for (const kind of kinds) {
+      const { error } = await sb.from("reactions").insert({ msg_id: Number(mid), user_id: me.id, emoji: em, kind });
+      if (!error) { done = true; break; }
+    }
+    if (!done) return alert("Could not add reaction. Check the reactions table policies.");
+  }
+  await loadReactions(msgList.map(m => m.id));
+}
+function setReply(m) {
+  const who = m.user_id || m.sender_id;
+  replyTo = { id: m.id, who, text: m.text };
+  $("rtxt").textContent = `@ ${nameOf(who)}: ${m.text}`.slice(0, 160);
+  $("replybar").classList.add("on"); $("txt").focus();
+}
+function clearReply() { replyTo = null; $("replybar").classList.remove("on"); $("rtxt").textContent = ""; }
+$("rcancel").onclick = clearReply;
+async function editMsg(m, el) {
+  const mb = el.querySelector(".mb"), old = mb.querySelector(".mt");
+  if (!old || mb.querySelector(".editwrap")) return;
+  const wrap = h("div", "editwrap"), inp = h("input"), save = h("button", "", "Save"), cancel = h("button", "", "Cancel");
+  inp.value = m.text || ""; inp.maxLength = 500; wrap.append(inp, save, cancel); old.replaceWith(wrap);
+  inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
+  cancel.onclick = () => wrap.replaceWith(old);
+  const doSave = async () => {
+    const text = inp.value.trim(); if (!text) return;
+    save.disabled = true;
+    const { error } = await sb.from(view.type === "ch" ? "messages" : "dms")
+      .update({ text, edited_at: new Date().toISOString() }).eq("id", m.id);
+    if (error) { alert("Could not edit: " + error.message); save.disabled = false; return; }
+    m.text = text; m.edited_at = new Date().toISOString(); rerender();
+  };
+  save.onclick = doSave;
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") doSave(); else if (e.key === "Escape") cancel.onclick(); });
+}
+function applyRemoteUpdate(nm) {
+  if (!nm || nm.id == null) return;
+  const i = msgList.findIndex(m => m.id === nm.id); if (i < 0) return;
+  msgList[i] = view?.type === "ch" ? nm : { ...msgList[i], text: nm.text, edited_at: nm.edited_at, reply_to: nm.reply_to };
+  rerender();
+}
+
 function body(text) {
   const d = h("div", "mt");
   if ((text.startsWith(IMG_BASE) || isKlipy(text)) && !/\s/.test(text)) {
@@ -616,20 +746,43 @@ function addMsg(m) {
   const g = last && last.user_id === m.user_id && new Date(m.created_at) - new Date(last.created_at) < 3e5;
   last = m;
   const d = h("div", "msg" + (g ? " g" : "")), b = h("div", "mb");
+  if (m.id != null) d.dataset.mid = m.id;
   if (g) d.append(h("div", "gs", hm(m.created_at)));
   else {
     const av = avatar(m.user_id, true); av.onclick = () => showProfile(m.user_id); d.append(av);
     const nm = h("b", "", nameOf(m.user_id)); nm.onclick = () => showProfile(m.user_id);
-    const t = h("div", "mh"); { const bd = badge(m.user_id); t.append(nm); if (bd) t.append(bd); t.append(h("small", "", fmt(m.created_at))); } b.append(t);
+    const t = h("div", "mh"); { const bd = badge(m.user_id); t.append(nm); if (bd) t.append(bd); t.append(h("small", "", fmt(m.created_at))); if (m.edited_at) t.append(h("span", "ed", "(edited)")); } b.append(t);
   }
-  b.append(body(m.text)); d.append(b);
+  if (m.reply_to != null) {
+    const q = msgList.find(x => x.id === m.reply_to);
+    const qb = h("div", "quote", q ? `@${nameOf(q.user_id || q.sender_id)}: ${q.text}`.slice(0, 180) : `Replying to message #${m.reply_to}`);
+    qb.onclick = () => {
+      const qel = document.querySelector(`#msgs .msg[data-mid="${m.reply_to}"]`);
+      if (qel) { qel.scrollIntoView({ block: "center" }); qel.style.background = "rgba(var(--season-accent-rgb),.12)"; setTimeout(() => qel.style.background = "", 1200); }
+    };
+    b.append(qb);
+  }
+  b.append(body(m.text)); b.append(h("div", "reacts")); d.append(b);
   const own = m.user_id === me.id;
-  if (m.id != null && (own || view?.type === "ch")) {
-    const x = h("button", "mdel" + (own ? "" : " modonly")); x.type = "button"; x.title = "Delete message"; x.setAttribute("aria-label", "Delete message");
+  const act = h("div", "ma");
+  if (m.id != null) {
+    const rb = h("button", "mab", "☺"); rb.type = "button"; rb.title = "Add reaction";
+    rb.onclick = e => { e.stopPropagation(); openReact(rb, m.id); }; act.append(rb);
+    const rp = h("button", "mab", "↩"); rp.type = "button"; rp.title = "Reply";
+    rp.onclick = e => { e.stopPropagation(); setReply(m); }; act.append(rp);
+    if (own) {
+      const ed = h("button", "mab", "✎"); ed.type = "button"; ed.title = "Edit message";
+      ed.onclick = e => { e.stopPropagation(); editMsg(m, d); }; act.append(ed);
+    }
+  }
+  if (m.id != null && (own || (view?.type === "ch" && isMod))) {
+    const x = h("button", "mab mdel"); x.type = "button"; x.title = "Delete message"; x.setAttribute("aria-label", "Delete message");
     x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/><path d="M10 11v5M14 11v5"/></svg>';
     x.onclick = e => { e.stopPropagation(); deleteMsg(m); };
-    d.append(x);
+    act.append(x);
   }
+  if (act.children.length) d.append(act);
+  renderReactions(d);
   const box = $("msgs"), near = box.scrollHeight - box.scrollTop - box.clientHeight < 140;
   box.append(d); if (near) { box.scrollTop = 1e9; d.querySelectorAll("img").forEach(i => i.addEventListener("load", () => box.scrollTop = 1e9)); }
 }
@@ -694,8 +847,12 @@ function start() {
     refreshDMs();
   }).subscribe();
   try { startPresence(); } catch (e) { console.error("realtime presence unavailable:", e); }
+  rxSub = sb.channel("reactions-live").on("postgres_changes",
+    { event: "*", schema: "public", table: "reactions" },
+    () => { if (msgList.length) loadReactions(msgList.map(m => m.id)); }
+  ).subscribe();
   let tick = 0; loadTimeouts();
-  timer = setInterval(() => { loadTimeouts(); if (++tick % 6 === 0) { loadProfiles(); loadRoles(); } }, 10000);
+  timer = setInterval(() => { loadTimeouts(); if (++tick % 6 === 0) { loadProfiles(); loadRoles(); loadReactions(msgList.map(m => m.id)); } }, 10000);
   pollTimer = setInterval(() => { if (!document.hidden) poll(); }, 1000);
   refreshDMs(); dmTimer = setInterval(refreshDMs, 4000); loadChannels();
 }
@@ -761,10 +918,15 @@ async function openChannel(c) {
   if (view !== v) return;
   setInput(!!ok, ok ? "Message #" + c.name : "You can't type in this channel");
   (old || []).reverse().forEach(addMsg); $("msgs").scrollTop = 1e9;
-  roomSub = sb.channel("room-" + c.id).on("postgres_changes",
-    { event: "INSERT", schema: "public", table: "messages", filter: `channel_id=eq.${c.id}` },
-    async p => { if (view !== v) return; if (!profiles[p.new.user_id]) await loadProfiles(); addMsg(p.new); }
-  ).subscribe();
+  clearReply(); loadReactions(msgList.map(m => m.id));
+  roomSub = sb.channel("room-" + c.id)
+    .on("postgres_changes",
+      { event: "INSERT", schema: "public", table: "messages", filter: `channel_id=eq.${c.id}` },
+      async p => { if (view !== v) return; if (!profiles[p.new.user_id]) await loadProfiles(); addMsg(p.new); })
+    .on("postgres_changes",
+      { event: "UPDATE", schema: "public", table: "messages", filter: `channel_id=eq.${c.id}` },
+      p => { if (view !== v) return; applyRemoteUpdate(p.new); })
+    .subscribe();
 }
 
 async function openDM(uid) {
@@ -778,8 +940,13 @@ async function openDM(uid) {
     .order("created_at", { ascending: false }).limit(100);
   if (view !== v) return;
   setInput(true, "Message @" + nameOf(uid));
-  (data || []).reverse().forEach(r => addMsg({ id: r.id, user_id: r.sender_id, text: r.text, created_at: r.created_at }));
+  (data || []).reverse().forEach(r => addMsg({ id: r.id, user_id: r.sender_id, text: r.text, created_at: r.created_at, edited_at: r.edited_at, reply_to: r.reply_to }));
   $("msgs").scrollTop = 1e9;
+  clearReply(); loadReactions(msgList.map(m => m.id));
+  roomSub = sb.channel("dm-" + uid).on("postgres_changes",
+    { event: "UPDATE", schema: "public", table: "dms" },
+    p => { if (view !== v) return; applyRemoteUpdate(p.new); }
+  ).subscribe();
 }
 
 async function poll() {
@@ -789,29 +956,40 @@ async function poll() {
     : sb.from("dms").select("*").or(`and(sender_id.eq.${me.id},recipient_id.eq.${v.uid}),and(sender_id.eq.${v.uid},recipient_id.eq.${me.id})`);
   const { data } = await q.order("id", { ascending: false }).limit(30);
   if (view !== v || !data) return;
-  const ids = new Set(data.map(x => x.id)), nums = data.map(x => x.id).filter(n => typeof n === "number");
+  const rows = data.map(x => v.type === "ch" ? x : { id: x.id, user_id: x.sender_id, text: x.text, created_at: x.created_at, edited_at: x.edited_at, reply_to: x.reply_to });
+  const ids = new Set(rows.map(x => x.id)), nums = rows.map(x => x.id).filter(n => typeof n === "number");
   const minId = nums.length ? Math.min(...nums) : -Infinity;
-  const gone = msgList.filter(m => typeof m.id === "number" && !ids.has(m.id) && Date.now() - new Date(m.created_at) > 5000 && (data.length < 30 || m.id > minId));
+  const gone = msgList.filter(m => typeof m.id === "number" && !ids.has(m.id) && Date.now() - new Date(m.created_at) > 5000 && (rows.length < 30 || m.id > minId));
   if (gone.length) { msgList = msgList.filter(m => !gone.includes(m)); rerender(); }
-  const fresh = data.filter(x => !seen.has(x.id)).reverse();
+  let changed = false;
+  rows.forEach(x => {
+    const i = msgList.findIndex(m => m.id === x.id);
+    if (i >= 0 && (msgList[i].text !== x.text || (msgList[i].edited_at || null) !== (x.edited_at || null) || (msgList[i].reply_to || null) !== (x.reply_to || null))) {
+      msgList[i] = x; changed = true;
+    }
+  });
+  if (changed) rerender();
+  const fresh = rows.filter(x => !seen.has(x.id)).reverse();
   if (!fresh.length) return;
-  if (fresh.some(x => !profiles[x.user_id || x.sender_id])) await loadProfiles();
+  if (fresh.some(x => !profiles[x.user_id])) await loadProfiles();
   if (view !== v) return;
-  fresh.forEach(x => addMsg(v.type === "ch" ? x : { id: x.id, user_id: x.sender_id, text: x.text, created_at: x.created_at }));
+  fresh.forEach(addMsg);
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { poll(); refreshDMs(); } });
 async function sendText(text) {
   if (!text || !view) return false;
   if (timedOutUntil(me.id)) { applyInput(); return false; }
+  const payload = replyTo ? { reply_to: replyTo.id } : {};
   const { error } = view.type === "ch"
-    ? await sb.from("messages").insert({ channel_id: view.id, text, user_id: me.id })
-    : await sb.from("dms").insert({ recipient_id: view.uid, text, sender_id: me.id });
+    ? await sb.from("messages").insert({ channel_id: view.id, text, user_id: me.id, ...payload })
+    : await sb.from("dms").insert({ recipient_id: view.uid, text, sender_id: me.id, ...payload });
   if (error) {
     if (error.code === "42501") { await loadTimeouts(); if (timedOutUntil(me.id)) return false; }
     if (error.code === "42501" && view.type === "ch") setInput(false, "You can't type in this channel");
     else alert("Could not send: " + error.message);
     return false;
   }
+  clearReply();
   if (view.type === "dm") refreshDMs();
   poll();
   return true;
