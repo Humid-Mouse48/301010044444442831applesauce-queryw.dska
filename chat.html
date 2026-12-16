@@ -535,7 +535,10 @@ function renderDMs() {
     box.append(el);
   });
 }
-const defaultChannel = () => channels.find(c => /^general$/i.test((c.name || "").trim()))
+const defaultChannel = () =>
+  channels.find(c => /^general$/i.test((c.name || "").trim()))
+  || channels.find(c => /general/i.test(c.name || ""))
+  || channels.find(c => !/bugs?/i.test(c.name || "") && !c.restricted)
   || channels.find(c => !c.restricted)
   || channels[0];
 $("home").onclick = () => { const f = defaultChannel(); if (f) openChannel(f); };
@@ -840,7 +843,7 @@ $("txt").addEventListener("paste", e => {
 $("chat").addEventListener("dragover", e => e.preventDefault());
 $("chat").addEventListener("drop", e => { e.preventDefault(); const f = [...e.dataTransfer.files].find(x => x.type.startsWith("image/")); if (f) uploadImage(f); });
 
-"😀 😁 😂 🤣 😊 😍 😘 😎 🤔 😅 😭 😡 🥺 😴 🤯 🥳 👍 👎 👏 🙌 🙏 💪 👀 🔥 ✨ 💯 🧡 💙 💚 💜 💔 🎉 🎮 🏆 💀 👻 🤡 🤖 🐸 🐶 🐱 🍕 🍔 🍟 🍿 ⚽ 🏀 🎧 🎵 📌 🔗 ✅ ❌ ❗ ❓ 💡 🚀 🌈 🌙 ⭐ 😤 😬 🙄 😜 🤝 👋".split(" ").forEach(em => {
+"😀 😁 😂 🤣 😊 😍 😘 😎 🤔 😅 😭 😡 🥺 😴 🤯 🥳 👍 👎 👏 🙌 🙏 💪 👀 🔥 ✨ 💯 🧡 💙 💚 💜 💔 🎉 🎮 🏆 💀 👻 🤡 🤖 🐸 🐶 🐱 🍕 🍔 🍟 🍿 ⚽ 🏀 🎧 🎵 📌 🔗 ✅ ❌ ❗ ❓ 💡 🚀 🌈 🌙 ⭐ 😤 😬 🙄 😜 🤝 🥀 🫩 🥹 🏳️‍🌈 🏳️‍⚧️ 🫃 👋".split(" ").forEach(em => {
   const b = h("button", "", em); b.type = "button";
   b.onclick = () => { const t = $("txt"), i = t.selectionStart ?? t.value.length; t.setRangeText(em, i, t.selectionEnd ?? i, "end"); t.focus(); syncSend(); };
   $("emo").append(b);
