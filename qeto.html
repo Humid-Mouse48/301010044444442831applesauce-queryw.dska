@@ -1,0 +1,2283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Qeto Code — Live Viewer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='3' y1='3' x2='21' y2='21' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='11.5' cy='11.5' r='7.5' stroke='url(%23g)' stroke-width='3'/%3E%3Cpath d='M14.5 14.5L20.5 20.5' stroke='url(%23g)' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-titlebar: #181818;
+      --bg-activitybar: #181818;
+      --bg-sidebar: #181818;
+      --bg-editor: #1f1f1f;
+      --bg-tabs: #181818;
+      --bg-tab-inactive: #181818;
+      --bg-tab-active: #1f1f1f;
+      --bg-panel: #181818;
+      --bg-statusbar: #181818;
+      --bg-input: #2a2d2e;
+      --bg-hover: #2a2d2e;
+      --bg-selection: #3b2466;
+      --border: #2b2b2b;
+      --accent: #8b5cf6;
+      --accent-hover: #a78bfa;
+      --text-primary: #cccccc;
+      --text-bright: #ffffff;
+      --text-muted: #858585;
+      --gutter-text: #6e7681;
+      --stage-bg: #141414;
+      --stage-grid: rgba(255, 255, 255, 0.04);
+
+      /* Syntax tokens (Dark+) */
+      --tok-block: #c586c0;
+      --tok-tag: #569cd6;
+      --tok-event: #4ec9b0;
+      --tok-action: #dcdcaa;
+      --tok-attr: #9cdcfe;
+      --tok-string: #ce9178;
+      --tok-number: #b5cea8;
+      --tok-punct: #808080;
+    }
+
+    body.light-theme {
+      --bg-titlebar: #dddddd;
+      --bg-activitybar: #2c2c2c;
+      --bg-sidebar: #f3f3f3;
+      --bg-editor: #ffffff;
+      --bg-tabs: #f3f3f3;
+      --bg-tab-inactive: #ececec;
+      --bg-tab-active: #ffffff;
+      --bg-panel: #f3f3f3;
+      --bg-statusbar: #7c3aed;
+      --bg-input: #ffffff;
+      --bg-hover: #e8e8e8;
+      --bg-selection: #ddd0fb;
+      --border: #e5e5e5;
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --text-primary: #333333;
+      --text-bright: #000000;
+      --text-muted: #717171;
+      --gutter-text: #6e7681;
+      --stage-bg: #fafafa;
+      --stage-grid: rgba(0, 0, 0, 0.06);
+
+      /* Syntax tokens (Light+) */
+      --tok-block: #af00db;
+      --tok-tag: #0000ff;
+      --tok-event: #267f99;
+      --tok-action: #795e26;
+      --tok-attr: #001080;
+      --tok-string: #a31515;
+      --tok-number: #098658;
+      --tok-punct: #666666;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-editor);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Title Bar */
+    .titlebar {
+      height: 36px;
+      background: var(--bg-titlebar);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      font-size: 12px;
+      gap: 8px;
+    }
+
+    .titlebar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .app-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--text-bright);
+      margin-right: 4px;
+    }
+
+    .app-badge .logo {
+      width: 18px;
+      height: 18px;
+      display: inline-block;
+      flex: none;
+    }
+
+    .titlebar-center {
+      color: var(--text-muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .titlebar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 3px;
+      font-size: 11.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-bright);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      font-weight: 500;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Workbench Main Area */
+    .workbench {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
+    /* Activity Bar */
+    .activitybar {
+      width: 46px;
+      background: var(--bg-activitybar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 6px;
+      gap: 4px;
+    }
+
+    .activity-btn {
+      width: 46px;
+      height: 44px;
+      background: transparent;
+      border: none;
+      color: #858585;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .activity-btn:hover,
+    .activity-btn.active {
+      color: #ffffff;
+    }
+
+    .activity-btn.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      background: var(--accent);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      font-size: 12px;
+    }
+
+    .sidebar.hidden {
+      display: none;
+    }
+
+    .sidebar-view {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .sidebar-header {
+      height: 34px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .sidebar-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 3px;
+      font-size: 12px;
+      line-height: 1.2;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-bright);
+    }
+
+    .explorer-section-title {
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(128, 128, 128, 0.06);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .file-list {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 4px 0;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 8px 5px 12px;
+      cursor: pointer;
+      color: var(--text-primary);
+      gap: 4px;
+    }
+
+    .file-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .file-item.active {
+      background: var(--bg-selection);
+      color: #ffffff;
+    }
+
+    body.light-theme .file-item.active {
+      color: #000000;
+    }
+
+    .file-item-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .qeto-icon {
+      color: #4ec9b0;
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .file-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dirty-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .file-item-actions {
+      display: flex;
+      gap: 2px;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+
+    .file-item:hover .file-item-actions,
+    .file-item.active .file-item-actions {
+      opacity: 1;
+    }
+
+    .settings-pane {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* Main Editor + Stage Column */
+    .main-column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Tab Bar */
+    .tabbar {
+      height: 35px;
+      background: var(--bg-tabs);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: stretch;
+      overflow-x: auto;
+    }
+
+    .tabbar::-webkit-scrollbar {
+      height: 3px;
+    }
+
+    .tab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      background: var(--bg-tab-inactive);
+      border-right: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      position: relative;
+    }
+
+    .tab:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .tab.active {
+      background: var(--bg-tab-active);
+      color: var(--text-bright);
+    }
+
+    .tab.active::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--accent);
+    }
+
+    .tab-close {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font-size: 14px;
+      line-height: 1;
+      padding: 1px 4px;
+      border-radius: 3px;
+      cursor: pointer;
+      opacity: 0.7;
+    }
+
+    .tab-close:hover {
+      background: rgba(128, 128, 128, 0.25);
+      opacity: 1;
+    }
+
+    /* Breadcrumb Bar */
+    .breadcrumb {
+      height: 26px;
+      background: var(--bg-editor);
+      border-bottom: 1px solid var(--border);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Split Editor + Runtime Stage */
+    .split-area {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
+    .editor-pane {
+      flex: 1;
+      display: flex;
+      min-width: 0;
+      position: relative;
+      background: var(--bg-editor);
+      border-right: 1px solid var(--border);
+    }
+
+    .gutter {
+      width: 48px;
+      padding: 12px 10px 12px 0;
+      text-align: right;
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--gutter-text);
+      background: var(--bg-editor);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .code-container {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    #highlight-layer,
+    #code-editor {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 12px;
+      margin: 0;
+      border: none;
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+      tab-size: 2;
+      white-space: pre;
+      overflow: auto;
+    }
+
+    #highlight-layer {
+      pointer-events: none;
+      color: var(--text-primary);
+      z-index: 1;
+    }
+
+    #code-editor {
+      background: transparent;
+      color: transparent;
+      caret-color: var(--text-bright);
+      resize: none;
+      outline: none;
+      z-index: 2;
+      user-select: text;
+    }
+
+    #code-editor::selection {
+      background: rgba(38, 79, 120, 0.55);
+    }
+
+    /* Syntax Highlight Classes */
+    .tok-block { color: var(--tok-block); font-weight: 600; }
+    .tok-tag { color: var(--tok-tag); }
+    .tok-event { color: var(--tok-event); }
+    .tok-action { color: var(--tok-action); }
+    .tok-attr { color: var(--tok-attr); }
+    .tok-string { color: var(--tok-string); }
+    .tok-number { color: var(--tok-number); }
+    .tok-punct { color: var(--tok-punct); }
+
+    /* Stage controls: hide / fullscreen */
+    .stage-header { justify-content: space-between; }
+    .stage-header-actions { display: flex; gap: 2px; }
+    .stage-header .icon-btn { letter-spacing: 0; text-transform: none; font-size: 13px; padding: 3px 7px; }
+    .split-area.stage-hidden .stage-pane { display: none; }
+    .split-area.stage-hidden .editor-pane { border-right: none; }
+    .btn.toggled { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .stage-pane:fullscreen,
+    .stage-pane.pseudo-fullscreen {
+      width: 100%;
+      min-width: 0;
+      background: var(--bg-editor);
+    }
+    .stage-pane.pseudo-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+    }
+    .stage-pane:fullscreen::backdrop { background: var(--stage-bg); }
+
+    /* Visual block mode */
+    .breadcrumb { display: flex; align-items: center; }
+    .mode-toggle { margin-left: auto; display: flex; gap: 2px; padding-right: 8px; }
+    .mode-toggle .btn { padding: 2px 10px; }
+    .editor-pane.blocks-on .gutter, .editor-pane.blocks-on .code-container { display: none; }
+    #blocks-pane { display: none; flex: 1; min-width: 0; }
+    .editor-pane.blocks-on #blocks-pane { display: flex; }
+    .palette { width: 172px; flex: none; overflow-y: auto; border-right: 1px solid var(--border); padding: 6px; font-size: 12px; }
+    .pal-cat { margin: 8px 2px 4px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+    .pal-item { display: block; width: 100%; text-align: left; margin-bottom: 3px; padding: 5px 8px; border: none; border-left: 4px solid var(--c); border-radius: 4px; background: var(--bg-input); color: var(--text-primary); cursor: pointer; font-size: 12px; }
+    .pal-item:hover { background: var(--bg-hover); color: var(--text-bright); }
+    .blocks-list { flex: 1; overflow: auto; padding: 10px 12px; user-select: text; }
+    .blk { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; padding: 4px 6px; border-radius: 5px; border-left: 5px solid var(--c); background: var(--bg-input); font-size: 12px; }
+    .blk.sel { outline: 1px solid var(--accent); }
+    .blk .chip { background: var(--c); color: #111; font-weight: 600; border-radius: 3px; padding: 2px 7px; white-space: nowrap; }
+    .blk input { background: var(--bg-editor); color: var(--text-bright); border: 1px solid var(--border); border-radius: 3px; padding: 3px 6px; font: 12px Consolas, Menlo, monospace; min-width: 40px; }
+    .blk .spacer { flex: 1; }
+    .blk .ib { opacity: .5; }
+    .blk:hover .ib { opacity: 1; }
+    .blk-fixed { background: transparent; }
+
+    /* Runtime Stage Pane */
+    .stage-pane {
+      width: 46%;
+      min-width: 300px;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-editor);
+    }
+
+    .stage-header {
+      height: 30px;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    #stage {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      outline: none;
+      background-color: var(--stage-bg);
+    }
+
+    #stage:focus {
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+
+    .qeto-sprite {
+      position: absolute;
+      user-select: none;
+      pointer-events: none;
+      image-rendering: pixelated;
+      transform-origin: center center;
+      z-index: 2;
+    }
+
+    /* Bottom Output Console */
+    .bottom-panel {
+      height: 125px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      height: 28px;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--text-bright);
+    }
+
+    #console-output {
+      flex: 1;
+      padding: 8px 12px;
+      overflow-y: auto;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-primary);
+      user-select: text;
+    }
+
+    .log-err { color: #f48771; }
+    .log-ok { color: #89d185; }
+    .log-info { color: var(--text-muted); }
+
+    /* Status Bar */
+    .statusbar {
+      height: 22px;
+      background: var(--bg-statusbar);
+      border-top: 1px solid var(--border);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-primary);
+    }
+
+    body.light-theme .statusbar {
+      color: #ffffff;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* Custom Modal Dialog for Renaming */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 340px;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-bright);
+    }
+
+    .modal-input {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text-bright);
+      border: 1px solid var(--accent);
+      border-radius: 3px;
+      padding: 6px 8px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+  
+    /* ---- Hand-made look: warmer palette, softer shapes, chunky blocks ---- */
+    :root {
+      --bg-titlebar: #16121c; --bg-activitybar: #16121c; --bg-sidebar: #1a1621;
+      --bg-editor: #1e1a26; --bg-tabs: #1a1621; --bg-tab-inactive: #1a1621; --bg-tab-active: #1e1a26;
+      --bg-panel: #1a1621; --bg-statusbar: #16121c; --bg-input: #2a2434; --bg-hover: #332b40;
+      --border: #2d2639; --stage-bg: #17131e; --text-primary: #d6d0e0; --text-muted: #8f87a0;
+    }
+    body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+    .btn { border-radius: 7px; padding: 5px 11px; transition: background .12s, transform .08s; }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: linear-gradient(135deg, #8b5cf6, #d946ef 70%, #ec4899); border-color: transparent; box-shadow: 0 1px 0 rgba(0,0,0,.3); }
+    .btn-primary:hover { background: linear-gradient(135deg, #9b70ff, #e05cf5 70%, #f25ba5); }
+    .app-badge { font-size: 13px; letter-spacing: .01em; }
+    .mode-toggle { background: var(--bg-input); border-radius: 999px; padding: 2px; margin: 3px 8px 3px auto; gap: 0; }
+    .mode-toggle .btn { border: none; background: transparent; border-radius: 999px; padding: 2px 12px; }
+    .mode-toggle .btn.toggled { background: var(--accent); color: #fff; }
+    body.burger-blocks .palette { padding: 10px 8px; }
+    body.burger-blocks .pal-cat { font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--text-primary); margin: 12px 2px 5px; }
+    body.burger-blocks .pal-item {
+      background: var(--c); color: #1d1530; font-weight: 600; border: none; border-radius: 8px;
+      padding: 6px 10px; box-shadow: 0 2px 0 rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25);
+      transition: transform .08s, filter .12s;
+    }
+    body.burger-blocks .pal-item:hover { background: var(--c); color: #1d1530; filter: brightness(1.08); transform: translateY(-1px); }
+    .pal-item:active { transform: translateY(1px); box-shadow: 0 0 0 rgba(0,0,0,.35); }
+    body.burger-blocks .blocks-list { padding: 14px 16px; font-family: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif; }
+    body.burger-blocks .blk {
+      background: var(--c); color: #1d1530; border-left: none; border-radius: 10px; padding: 6px 10px; margin-bottom: 7px;
+      box-shadow: 0 2px 0 rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.28);
+    }
+    body.burger-blocks .blk.sel { outline: 2px solid #fff; outline-offset: 1px; }
+    body.burger-blocks .blk-fixed { background: var(--c); border-radius: 18px 18px 6px 6px; padding: 7px 14px; }
+    body.burger-blocks .blk .chip { background: transparent; padding: 0 2px; color: inherit; font-weight: 700; font-size: 12.5px; }
+    body.burger-blocks .blk input {
+      background: rgba(255,255,255,.93); color: #1d1530; border: none; border-radius: 999px;
+      padding: 3px 11px; box-shadow: inset 0 1px 3px rgba(0,0,0,.3);
+    }
+    body.burger-blocks .blk input:focus { outline: 2px solid rgba(29,21,48,.55); }
+    body.burger-blocks .blk .ib { color: #1d1530; opacity: .45; }
+    body.burger-blocks .blk .ib:hover { background: rgba(255,255,255,.3); color: #1d1530; }
+  
+    /* ---- Standard chunky blocks: same visual weight, no food-shaped styling ---- */
+    body:not(.burger-blocks) .palette { padding: 10px 8px; }
+    body:not(.burger-blocks) .pal-cat { font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--text-primary); margin: 12px 2px 5px; }
+    body:not(.burger-blocks) .pal-item {
+      background: var(--c); color: #1d1530; font-weight: 600; border: none; border-radius: 8px;
+      padding: 6px 10px; box-shadow: 0 2px 0 rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25);
+      transition: transform .08s, filter .12s;
+    }
+    body:not(.burger-blocks) .pal-item:hover { background: var(--c); color: #1d1530; filter: brightness(1.08); transform: translateY(-1px); }
+    body:not(.burger-blocks) .blocks-list { padding: 14px 16px; font-family: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif; }
+    body:not(.burger-blocks) .blk {
+      background: var(--c); color: #1d1530; border-left: none; border-radius: 10px; padding: 6px 10px; margin-bottom: 7px;
+      box-shadow: 0 2px 0 rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.28);
+    }
+    body:not(.burger-blocks) .blk.sel { outline: 2px solid #fff; outline-offset: 1px; }
+    body:not(.burger-blocks) .blk-fixed { border-radius: 10px; padding: 7px 12px; }
+    body:not(.burger-blocks) .blk .chip { background: transparent; padding: 0 2px; color: inherit; font-weight: 700; font-size: 12.5px; }
+    body:not(.burger-blocks) .blk input {
+      background: rgba(255,255,255,.93); color: #1d1530; border: none; border-radius: 7px;
+      padding: 3px 11px; box-shadow: inset 0 1px 3px rgba(0,0,0,.3);
+    }
+    body:not(.burger-blocks) .blk input:focus { outline: 2px solid rgba(29,21,48,.55); }
+    body:not(.burger-blocks) .blk .ib { color: #1d1530; opacity: .45; }
+    body:not(.burger-blocks) .blk .ib:hover { background: rgba(255,255,255,.3); color: #1d1530; }
+
+    /* ---- Burger blocks: start = top bun, end = bottom bun, the rest are fillings ---- */
+    body.burger-blocks .blocks-list { max-width: 640px; }
+    body.burger-blocks .blk { margin-bottom: 2px; }
+    /* cheese = events */
+    body.burger-blocks .blk.ce5b13a, body.burger-blocks .pal-item.ce5b13a { background: #f7c92e; border-radius: 4px 4px 12px 12px / 4px 4px 16px 16px; }
+    /* lettuce = create */
+    body.burger-blocks .blk.c4c97ff, body.burger-blocks .pal-item.c4c97ff { background: #79d04b; border-radius: 14px 8px 16px 9px / 9px 14px 9px 16px; }
+    /* patty = actions */
+    body.burger-blocks .blk.c9966ff, body.burger-blocks .pal-item.c9966ff {
+      background: radial-gradient(circle at 12% 30%, #5c3018 1.5px, transparent 2px) 0 0 / 22px 14px, #7b4324;
+      color: #fff1e0; border-radius: 14px;
+    }
+    /* tomato = variables */
+    body.burger-blocks .blk.cff8c1a, body.burger-blocks .pal-item.cff8c1a { background: #e5432d; color: #fff1e0; border-radius: 999px; padding-left: 16px; }
+    /* pickle = 3D */
+    body.burger-blocks .blk.c59c059, body.burger-blocks .pal-item.c59c059 {
+      background: radial-gradient(circle at 20% 40%, #b5cc5c 2px, transparent 2.5px) 0 0 / 18px 12px, #86a63a;
+      border-radius: 999px; color: #1f2a0c;
+    }
+    /* onion = notes and model lines */
+    body.burger-blocks .blk.c8a8a8a, body.burger-blocks .pal-item.c8a8a8a { background: #ecdcf2; border-radius: 999px; color: #3b2a45; }
+    /* ketchup = lines Qeto can't read */
+    body.burger-blocks .blk.ce5484d { background: #cf2f26; color: #fff1e0; border-radius: 8px; }
+    body.burger-blocks .blk.c9966ff .ib, body.burger-blocks .blk.cff8c1a .ib, body.burger-blocks .blk.ce5484d .ib { color: #fff1e0; }
+    /* buns */
+    body.burger-blocks .blk.bun-top {
+      background:
+        radial-gradient(ellipse 4px 2.5px at 18% 38%, #fff0cc 95%, transparent) ,
+        radial-gradient(ellipse 4px 2.5px at 36% 24%, #fff0cc 95%, transparent),
+        radial-gradient(ellipse 4px 2.5px at 55% 42%, #fff0cc 95%, transparent),
+        radial-gradient(ellipse 4px 2.5px at 74% 26%, #fff0cc 95%, transparent),
+        radial-gradient(ellipse 4px 2.5px at 88% 44%, #fff0cc 95%, transparent),
+        linear-gradient(#f2b765, #d98b36);
+      color: #4a2a0f; border-radius: 80px 80px 10px 10px / 46px 46px 10px 10px;
+      padding: 16px 26px 7px; margin-top: 4px;
+    }
+    body.burger-blocks .blk.bun-bot {
+      background: linear-gradient(#e49d4a, #c27a2c); color: #4a2a0f;
+      border-radius: 10px 10px 34px 34px / 10px 10px 26px 26px; padding: 7px 26px 14px; margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Title Bar -->
+  <header class="titlebar">
+    <div class="titlebar-left">
+      <span class="app-badge"><svg class="logo" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="qeto-grad" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#8b5cf6"/>
+              <stop offset="1" stop-color="#ec4899"/>
+            </linearGradient>
+          </defs>
+          <circle cx="11.5" cy="11.5" r="7.5" stroke="url(#qeto-grad)" stroke-width="3"/>
+          <path d="M14.5 14.5 L20.5 20.5" stroke="url(#qeto-grad)" stroke-width="3" stroke-linecap="round"/>
+        </svg> Qeto Code</span>
+      <button type="button" class="btn" id="btn-export" title="Export active .qeto file">Export .qeto</button>
+      <button type="button" class="btn" id="btn-package" title="Download a ready-to-build desktop (.exe/.app) and Android (.apk) project">Package App</button>
+      <button type="button" class="btn" id="btn-export-html" title="Download active script as standalone playable HTML">Download HTML</button>
+      <input type="file" id="file-input" accept=".qeto,.txt" multiple hidden />
+    </div>
+    <div class="titlebar-center" id="window-title">player-demo.qeto — Qeto Code</div>
+    <div class="titlebar-actions">
+      <button type="button" class="btn toggled" id="btn-toggle-stage" title="Show / hide Runtime Stage (Ctrl/Cmd + J)">▣ Stage</button>
+      <button type="button" class="btn btn-primary" id="btn-run" title="Run or Reset Stage (Ctrl/Cmd + Enter)">▶ Run</button>
+    </div>
+  </header>
+
+  <!-- Main Workbench -->
+  <div class="workbench">
+    <!-- Activity Bar -->
+    <aside class="activitybar">
+      <button type="button" class="activity-btn active" id="act-explorer" title="Explorer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+        </svg>
+      </button>
+      <button type="button" class="activity-btn" id="act-settings" title="Settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </aside>
+
+    <!-- Primary Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div id="view-explorer" class="sidebar-view">
+        <div class="sidebar-header">
+          <span>Explorer</span>
+          <div class="sidebar-actions">
+            <button type="button" class="icon-btn" id="sidebar-new-btn" title="New .qeto Script">+</button>
+            <button type="button" class="icon-btn" id="sidebar-import-btn" title="Import .qeto">↑</button>
+          </div>
+        </div>
+        <div class="explorer-section-title">
+          <span>▾ QETO WORKSPACE</span>
+        </div>
+        <ul class="file-list" id="file-list"></ul>
+      </div>
+
+      <div id="view-settings" class="sidebar-view" style="display:none;">
+        <div class="sidebar-header">
+          <span>Settings</span>
+        </div>
+        <div class="settings-pane">
+          <label class="setting-row">
+            <span>Auto-Run on Edit</span>
+            <input type="checkbox" id="chk-autorun" checked />
+          </label>
+          <label class="setting-row">
+            <span>Light+ Theme</span>
+            <input type="checkbox" id="chk-light" />
+          </label>
+          <label class="setting-row">
+            <span>Burger-style Blocks</span>
+            <input type="checkbox" id="chk-burger-blocks" />
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Editor + Stage + Console -->
+    <div class="main-column">
+      <div class="tabbar" id="tabbar"></div>
+      <div class="breadcrumb">
+        <span id="breadcrumb-path">workspace › player-demo.qeto</span>
+        <span class="mode-toggle"><button type="button" class="btn toggled" id="mode-code">Code</button><button type="button" class="btn" id="mode-blocks">Blocks</button></span>
+      </div>
+
+      <div class="split-area" id="split-area">
+        <!-- Code Editor -->
+        <div class="editor-pane">
+          <div class="gutter" id="gutter">1</div>
+          <div class="code-container">
+            <pre id="highlight-layer" aria-hidden="true"></pre>
+            <textarea id="code-editor" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+          </div>
+          <div id="blocks-pane"><div class="palette" id="palette"></div><div class="blocks-list" id="blocks-list"></div></div>
+        </div>
+
+        <!-- Live Runtime Stage -->
+        <div class="stage-pane" id="stage-pane">
+          <div class="stage-header">
+            <span>Runtime Stage (Click to focus)</span>
+            <div class="stage-header-actions">
+              <button type="button" class="icon-btn" id="btn-stage-fullscreen" title="Fullscreen stage (F11 / Esc to exit)">⛶</button>
+              <button type="button" class="icon-btn" id="btn-stage-hide" title="Hide stage (code only)">✕</button>
+            </div>
+          </div>
+          <div id="stage" tabindex="0">
+          </div>
+        </div>
+      </div>
+
+      <!-- Output Panel -->
+      <div class="bottom-panel">
+        <div class="panel-header">
+          <span>OUTPUT</span>
+          <button type="button" class="icon-btn" id="btn-clear-console" title="Clear Output">⌫</button>
+        </div>
+        <div id="console-output"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Bar -->
+  <footer class="statusbar">
+    <div class="status-group">
+      <span id="status-state">● Ready</span>
+      <span id="status-script">Active: player-demo.qeto</span>
+    </div>
+    <div class="status-group">
+      <span id="status-cursor">Ln 1, Col 1</span>
+      <span>UTF-8</span>
+      <span>Qeto</span>
+    </div>
+  </footer>
+
+  <!-- Rename Modal -->
+  <div class="modal-backdrop" id="rename-modal">
+    <div class="modal-box">
+      <div class="modal-title">Rename Script</div>
+      <input type="text" class="modal-input" id="rename-modal-input" placeholder="script-name.qeto" />
+      <div class="modal-actions">
+        <button type="button" class="btn" id="rename-modal-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="rename-modal-save">Save Name</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_CODE = `{start}
+  {[create-image] name="player"}:player.png
+  {[center-image] name="player"}
+
+  {[right-arrow-key-held]}:(move "player" x:4, y:0)
+  {[left-arrow-key-held]}:(move "player" x:-4, y:0)
+  {[up-arrow-key-held]}:(move "player" x:0, y:-4)
+  {[down-arrow-key-held]}:(move "player" x:0, y:4)
+{end}`;
+
+    const COMMANDS_DEMO_CODE = `{start}
+  {[create-image] name="player"}:player.png
+  {[center-image] name="player"}
+  (resize "player" width:64, height:64)
+
+  {[right-arrow-key-held]}:(move "player" x:4, y:0)
+  {[left-arrow-key-held]}:(move "player" x:-4, y:0)
+  {[up-arrow-key-held]}:(move "player" x:0, y:-4)
+  {[down-arrow-key-held]}:(move "player" x:0, y:4)
+  {[space-key-pressed]}:(rotate "player" angle:45)
+  {[space-key-released]}:(set-position "player" x:100, y:100)
+{end}`;
+
+    const DEFAULT_SCRIPTS = [
+      {
+        id: "script-1",
+        name: "player-demo.qeto",
+        dirty: false,
+        code: DEFAULT_CODE
+      },
+      {
+        id: "script-2",
+        name: "commands-demo.qeto",
+        dirty: false,
+        code: COMMANDS_DEMO_CODE
+      }
+    ];
+
+    let scripts = JSON.parse(localStorage.getItem("qeto_workspace_v13")) || DEFAULT_SCRIPTS;
+    if (!scripts.length) scripts = [...DEFAULT_SCRIPTS];
+
+    let activeId = localStorage.getItem("qeto_active_v13") || scripts[0].id;
+    if (!scripts.some(s => s.id === activeId)) activeId = scripts[0].id;
+
+    let openTabIds = scripts.map(s => s.id);
+    let modalTargetId = null;
+    let keyBindings = [];
+    let heldKeys = new Set();
+    let sprites = {};
+    let autoRunTimer = null;
+
+    // DOM refs
+    const fileListEl = document.getElementById("file-list");
+    const tabbarEl = document.getElementById("tabbar");
+    const editorEl = document.getElementById("code-editor");
+    const highlightEl = document.getElementById("highlight-layer");
+    const gutterEl = document.getElementById("gutter");
+    const stageEl = document.getElementById("stage");
+    const consoleEl = document.getElementById("console-output");
+    const breadcrumbPathEl = document.getElementById("breadcrumb-path");
+    const windowTitleEl = document.getElementById("window-title");
+    const statusStateEl = document.getElementById("status-state");
+    const statusScriptEl = document.getElementById("status-script");
+    const statusCursorEl = document.getElementById("status-cursor");
+
+    const renameModal = document.getElementById("rename-modal");
+    const renameModalInput = document.getElementById("rename-modal-input");
+
+    function getActiveScript() {
+      return scripts.find(s => s.id === activeId) || scripts[0];
+    }
+
+    function saveWorkspace() {
+      try {
+        localStorage.setItem("qeto_workspace_v13", JSON.stringify(scripts));
+        localStorage.setItem("qeto_active_v13", activeId);
+      } catch (err) {}
+    }
+
+    function logConsole(msg, type = "info") {
+      const line = document.createElement("div");
+      line.className = `log-${type}`;
+      const ts = new Date().toLocaleTimeString([], { hour12: false });
+      line.textContent = `[${ts}] ${msg}`;
+      consoleEl.appendChild(line);
+      consoleEl.scrollTop = consoleEl.scrollHeight;
+    }
+
+    /* Single-Pass Tokenizer */
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function highlightQeto(code) {
+      const tokenPattern = /(\{start\}|\{end\})|(\{\[(?:create-(?:image|text|button|input|box|grid|scene|3d|camera)|center-image|model|end-model)\])|(\{\[(?:[a-z0-9]+(?:-arrow)?-key-(?:pressed|held|released)|tick|(?:every|after) [\d.]+(?:ms|s)?|(?:when|equals) [^\]]+|offscreen "[^"]*"|(?:click|change) "[^"]*"|mouse-(?:clicked|held|released)|touch "[^"]*" "[^"]*")\]\})|\((move|rotate|resize|set-position|hide|show|remove|spawn|move3d|place3d|rotate3d|scale3d|color3d|look-at|camera|fov|show3d|hide3d|remove3d|set-text|set-value|read|style|set|add|random|set-image|clamp|open|alert|beep|log)\b|\b(name|x|y|angle|deg|width|height|color|background|size|radius|padding|opacity)(?==|:)|("[^"]*")|(:)(-?\d+(?:\.\d+)?)/g;
+      let result = "";
+      let lastIndex = 0;
+      let match;
+
+      while ((match = tokenPattern.exec(code)) !== null) {
+        result += escapeHtml(code.slice(lastIndex, match.index));
+
+        if (match[1]) {
+          result += `<span class="tok-block">${escapeHtml(match[1])}</span>`;
+        } else if (match[2]) {
+          result += `<span class="tok-tag">${escapeHtml(match[2])}</span>`;
+        } else if (match[3]) {
+          result += `<span class="tok-event">${escapeHtml(match[3])}</span>`;
+        } else if (match[4]) {
+          result += `(<span class="tok-action">${escapeHtml(match[4])}</span>`;
+        } else if (match[5]) {
+          result += `<span class="tok-attr">${escapeHtml(match[5])}</span>`;
+        } else if (match[6]) {
+          result += `<span class="tok-string">${escapeHtml(match[6])}</span>`;
+        } else if (match[7]) {
+          result += `${escapeHtml(match[7])}<span class="tok-number">${escapeHtml(match[8])}</span>`;
+        }
+
+        lastIndex = tokenPattern.lastIndex;
+      }
+
+      result += escapeHtml(code.slice(lastIndex));
+      return result + "\n";
+    }
+
+    function syncEditorVisuals() {
+      const val = editorEl.value;
+      highlightEl.innerHTML = highlightQeto(val);
+      const lineCount = val.split("\n").length;
+      gutterEl.innerHTML = Array.from({ length: lineCount }, (_, i) => i + 1).join("<br>");
+      updateCursorStatus();
+    }
+
+    function updateCursorStatus() {
+      const pos = editorEl.selectionStart || 0;
+      const before = editorEl.value.slice(0, pos);
+      const lines = before.split("\n");
+      const ln = lines.length;
+      const col = lines[lines.length - 1].length + 1;
+      statusCursorEl.textContent = `Ln ${ln}, Col ${col}`;
+    }
+
+    /* Reliable File Download Helper */
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 250);
+    }
+
+    /* Shared Qeto Engine Source (embedded in both Live Stage and Standalone Exported HTML) */
+    function createQetoRuntime(container, getBounds, onLog) {
+      const svgFallback = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 32 32" fill="none"><defs><linearGradient id="g" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#ec4899"/></linearGradient><linearGradient id="b" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs><rect x="1" y="1" width="30" height="30" rx="2" stroke="url(#b)" stroke-width="1.5"/><g transform="translate(6 3) scale(0.8)"><circle cx="11.5" cy="11.5" r="7.5" stroke="url(#g)" stroke-width="3"/><path d="M14.5 14.5L20.5 20.5" stroke="url(#g)" stroke-width="3" stroke-linecap="round"/></g><text x="16" y="27" text-anchor="middle" font-family="Consolas, Menlo, monospace" font-size="5.5" font-weight="700" fill="#a78bfa">404</text></svg>');
+      const sprites = {}, vars = {}, binds = [], held = new Set();
+      let mouseHeld = false;
+      const objs3 = {}, models = {}, defCam = { kind: "camera", pos: [0, 0, -5], yaw: 0, pitch: 0, fov: 60 };
+      let scene = null, cam = null;
+      let raf = 0, dirty = false, last = 0, audio = null, uid = 0, ctx = null;
+      const KNOWN = ["move","set-position","rotate","resize","hide","show","remove","set-text","set-value","read","style","set","add","random","set-image","clamp","open","alert","beep","log","spawn","move3d","place3d","rotate3d","scale3d","color3d","look-at","camera","fov","show3d","hide3d","remove3d"];
+      const KEYS = { "right-arrow": "arrowright", "left-arrow": "arrowleft", "up-arrow": "arrowup", "down-arrow": "arrowdown", "space": " " };
+      const log = (m, t) => { if (onLog) onLog(m, t || "info"); };
+      const interp = t => String(t).replace(/\$([A-Za-z_]\w*)/g, (_, n) => (n in vars ? vars[n] : 0));
+      const rv = x => {
+        if (x && typeof x === "object") return interp(x.v);
+        if (x in vars) return vars[x];
+        const rm = typeof x === "string" && x.match(/^random\[\s*([^,\]]+?)\s*,\s*([^\]]+?)\s*\]$/);
+        if (rm) { const lo = num(rm[1]), hi = num(rm[2]); return lo + Math.floor(Math.random() * (hi - lo + 1)); }
+        return (x !== "" && !isNaN(Number(x))) ? Number(x) : x;
+      };
+      const num = x => { const n = Number(rv(x)); return isNaN(n) ? 0 : n; };
+      const nm = x => (x && typeof x === "object") ? x.v : x;
+      const size = sp => ({ w: sp.width || sp.el.offsetWidth, h: sp.height || sp.el.offsetHeight });
+      const fg = () => {
+        const c = (getComputedStyle(container).backgroundColor.match(/\d+/g) || [20, 20, 20]).map(Number);
+        return (c[0] + c[1] + c[2]) / 3 < 128 ? "#f0f0f0" : "#1a1a1a";
+      };
+
+      function sync(sp) {
+        const st = sp.el.style;
+        st.left = sp.x + "px"; st.top = sp.y + "px";
+        if (sp.kind !== "grid") {
+          st.width = sp.width > 0 ? sp.width + "px" : "";
+          st.height = sp.height > 0 ? sp.height + "px" : "";
+        }
+        st.transform = "rotate(" + sp.angle + "deg)";
+        st.display = sp.visible ? "block" : "none";
+      }
+      function refreshText() {
+        Object.keys(sprites).forEach(k => {
+          const sp = sprites[k];
+          if (sp.tpl != null) sp.el.textContent = interp(sp.tpl);
+        });
+      }
+      function applyStyle(el, k, v) {
+        const map = { size: "font-size", radius: "border-radius", bg: "background", z: "z-index" };
+        const prop = map[k] || k;
+        const unitless = ["opacity", "z-index", "font-weight", "line-height"];
+        el.style.setProperty(prop, (typeof v === "number" && unitless.indexOf(prop) < 0) ? v + "px" : String(v));
+      }
+
+      function create(kind, name, content) {
+        if (kind === "scene" || kind === "3d" || kind === "camera") { create3(kind, name, content); return; }
+        if (sprites[name]) sprites[name].el.remove();
+        let el;
+        if (kind === "image") {
+          el = document.createElement("img");
+          el.alt = name; el.src = content;
+          el.onerror = () => { el.onerror = null; el.src = svgFallback; };
+        } else if (kind === "button") el = document.createElement("button");
+        else if (kind === "input") { el = document.createElement("input"); el.placeholder = content; }
+        else el = document.createElement("div");
+        el.className = "qeto-sprite sprite";
+        el.style.position = "absolute";
+        const color = fg();
+        const sp = { el, kind, key: name, x: 20, y: 20, width: 0, height: 0, angle: 0, visible: true, tpl: null };
+        if (kind === "image") { sp.width = 48; sp.height = 48; }
+        else {
+          el.style.pointerEvents = "auto";
+          el.style.font = "16px -apple-system, Segoe UI, Roboto, sans-serif";
+          el.style.color = color;
+          if (kind === "text") { el.style.whiteSpace = "nowrap"; el.style.userSelect = "none"; }
+          if (kind === "box") { sp.width = 80; sp.height = 80; el.style.background = "#8b5cf6"; el.style.borderRadius = "6px"; }
+          if (kind === "button") {
+            Object.assign(el.style, { padding: "6px 14px", cursor: "pointer", background: "#8b5cf6", color: "#fff", border: "none", borderRadius: "6px" });
+          }
+          if (kind === "input") {
+            Object.assign(el.style, { padding: "6px 10px", border: "1px solid #888", borderRadius: "6px", background: "transparent", userSelect: "text", webkitUserSelect: "text" });
+          }
+          if (kind === "text" || kind === "button") sp.tpl = content;
+        }
+        if (kind === "grid") {
+          const g = parseInt(content, 10) || 24;
+          const line = fg() === "#f0f0f0" ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)";
+          sp.x = 0; sp.y = 0;
+          Object.assign(el.style, {
+            width: "100%", height: "100%", pointerEvents: "none", zIndex: "10",
+            backgroundImage: "linear-gradient(to right," + line + " 1px,transparent 1px),linear-gradient(to bottom," + line + " 1px,transparent 1px)",
+            backgroundSize: g + "px " + g + "px"
+          });
+        }
+        el.addEventListener("click", () => fire("click", name));
+        el.addEventListener("input", () => fire("change", name));
+        container.appendChild(el);
+        sprites[name] = sp;
+        sync(sp);
+        refreshText();
+      }
+
+      function fire(mode, target) {
+        binds.filter(b => b.mode === mode && b.target === target).forEach(exec);
+      }
+
+      function tok(str) {
+        const pos = [], kw = {};
+        const re = /"([^"]*)"|([\w-]+):("[^"]*"|random\[[^\]]*\]|[^\s,]+)|(random\[[^\]]*\]|[^\s,]+)/g;
+        let m;
+        while ((m = re.exec(str))) {
+          if (m[1] !== undefined) pos.push({ q: 1, v: m[1] });
+          else if (m[2]) kw[m[2]] = m[3][0] === '"' ? { q: 1, v: m[3].slice(1, -1) } : m[3];
+          else pos.push(m[4]);
+        }
+        return { pos, kw };
+      }
+      function parseAction(s) {
+        const hm = s.slice(1, -1).trim().match(/^([\w-]+)\s*([\s\S]*)$/);
+        if (!hm || KNOWN.indexOf(hm[1]) < 0) return null;
+        const t = tok(hm[2]);
+        return { cmd: hm[1], pos: t.pos, kw: t.kw };
+      }
+      function parseCond(c) {
+        const m = c.match(/^\s*([^\s<>=!]+)\s*(==|!=|>=|<=|>|<)\s*(.+?)\s*$/);
+        if (!m) return null;
+        const q = t => (t[0] === '"' ? { q: 1, v: t.slice(1, -1) } : t);
+        return { l: q(m[1]), op: m[2], r: q(m[3]) };
+      }
+      function test(c) {
+        const l = rv(c.l), r = rv(c.r);
+        const a = (typeof l === "number" && typeof r === "number") ? l : String(l);
+        const b = (typeof l === "number" && typeof r === "number") ? r : String(r);
+        return { "==": a === b, "!=": a !== b, ">=": a >= b, "<=": a <= b, ">": a > b, "<": a < b }[c.op];
+      }
+      function parseActs(str) {
+        let cond = null;
+        const im = str.match(/^([\s\S]*\))\s+if\s+(.+)$/);
+        if (im) { str = im[1]; cond = parseCond(im[2]); if (!cond) return null; }
+        const parts = str.match(/\([^)]*\)/g);
+        if (!parts || str.replace(/\([^)]*\)/g, "").replace(/[;\s]/g, "") !== "") return null;
+        const acts = parts.map(parseAction);
+        return acts.some(a => !a) ? null : { acts, cond };
+      }
+      function exec(b) {
+        if (b.cond && !test(b.cond)) return;
+        b.acts.forEach(run);
+      }
+
+      const prims = (() => {
+        const P = {}, q = a => a.map(i => ({ i, c: null }));
+        P.cube = { v: [[-.5,-.5,-.5],[.5,-.5,-.5],[.5,.5,-.5],[-.5,.5,-.5],[-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]], f: q([[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[0,3,7,4]]) };
+        P.pyramid = { v: [[-.5,-.5,-.5],[.5,-.5,-.5],[.5,-.5,.5],[-.5,-.5,.5],[0,.5,0]], f: q([[0,1,2,3],[0,1,4],[1,2,4],[2,3,4],[3,0,4]]) };
+        P.plane = { v: [[-.5,0,-.5],[.5,0,-.5],[.5,0,.5],[-.5,0,.5]], f: q([[0,1,2,3]]) };
+        const sv = [], sf = [];
+        for (let a = 0; a <= 8; a++) for (let b = 0; b < 12; b++) { const t = a / 8 * Math.PI, u = b / 12 * Math.PI * 2; sv.push([.5 * Math.sin(t) * Math.cos(u), .5 * Math.cos(t), .5 * Math.sin(t) * Math.sin(u)]); }
+        for (let a = 0; a < 8; a++) for (let b = 0; b < 12; b++) sf.push({ i: [a * 12 + b, a * 12 + (b + 1) % 12, (a + 1) * 12 + (b + 1) % 12, (a + 1) * 12 + b], c: null });
+        P.sphere = { v: sv, f: sf };
+        return P;
+      })();
+      const rgbCache = {};
+      function rgb(str) {
+        if (!rgbCache[str]) {
+          const g = scene.g; g.fillStyle = "#000"; g.fillStyle = str;
+          const h = g.fillStyle;
+          rgbCache[str] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+        }
+        return rgbCache[str];
+      }
+      function ensureScene(bg) {
+        if (!scene) {
+          const el = document.createElement("canvas");
+          el.className = "qeto-sprite sprite";
+          Object.assign(el.style, { position: "absolute", left: "0", top: "0", width: "100%", height: "100%", pointerEvents: "none", zIndex: "0" });
+          container.insertBefore(el, container.firstChild);
+          scene = { el, g: el.getContext("2d"), bg: null };
+        }
+        if (bg) scene.bg = bg;
+      }
+      function create3(kind, name, content) {
+        ensureScene(kind === "scene" ? content : null);
+        if (kind === "scene") {
+        } else if (kind === "camera") {
+          objs3[name] = { kind: "camera", pos: [0, 0, -5], yaw: 0, pitch: 0, fov: Number(content) || 60 };
+          if (!cam) cam = objs3[name];
+        } else {
+          objs3[name] = { kind: "mesh", mname: content, pos: [0, 0, 0], rot: [0, 0, 0], scale: 1, color: null, visible: true };
+        }
+      }
+      function run3(a) {
+        const P = a.pos, K = a.kw, c = a.cmd, n = nm(P[0]), o = objs3[n];
+        if (!o) { log('Unknown 3D object "' + n + '" in (' + c + ").", "err"); return; }
+        const g = k => (K[k] === undefined ? 0 : num(K[k]));
+        if (c === "camera") { if (o.kind === "camera") cam = o; else log('"' + n + '" is not a camera.', "err"); }
+        else if (c === "fov") o.fov = num(P[1]);
+        else if (c === "move3d") {
+          o.pos[0] += g("x"); o.pos[1] += g("y"); o.pos[2] += g("z");
+          const yw = (o.kind === "camera" ? o.yaw : o.rot[1]) * Math.PI / 180, f = g("forward"), r = g("strafe");
+          o.pos[0] += f * Math.sin(yw) + r * Math.cos(yw);
+          o.pos[2] += f * Math.cos(yw) - r * Math.sin(yw);
+        }
+        else if (c === "place3d") ["x", "y", "z"].forEach((k, i) => { if (K[k] !== undefined) o.pos[i] = num(K[k]); });
+        else if (c === "rotate3d") {
+          if (o.kind === "camera") { o.pitch += g("x"); o.yaw += g("y"); }
+          else { o.rot[0] += g("x"); o.rot[1] += g("y"); o.rot[2] += g("z"); }
+        }
+        else if (c === "scale3d") o.scale = num(K.s !== undefined ? K.s : P[1]);
+        else if (c === "color3d") o.color = String(rv(P[1]));
+        else if (c === "show3d") o.visible = true;
+        else if (c === "hide3d") o.visible = false;
+        else if (c === "remove3d") { delete objs3[n]; if (cam === o) cam = null; }
+        else if (c === "look-at") {
+          const t = (P[1] !== undefined && objs3[nm(P[1])]) ? objs3[nm(P[1])].pos : [g("x"), g("y"), g("z")];
+          const dx = t[0] - o.pos[0], dy = t[1] - o.pos[1], dz = t[2] - o.pos[2];
+          o.yaw = Math.atan2(dx, dz) * 180 / Math.PI;
+          o.pitch = Math.atan2(dy, Math.hypot(dx, dz)) * 180 / Math.PI;
+        }
+      }
+      function draw() {
+        if (!scene) return;
+        const bd = getBounds(), W = Math.round(bd.width), H = Math.round(bd.height), g = scene.g;
+        if (scene.el.width !== W || scene.el.height !== H) { scene.el.width = W; scene.el.height = H; }
+        g.clearRect(0, 0, W, H);
+        if (scene.bg) { g.fillStyle = scene.bg; g.fillRect(0, 0, W, H); }
+        const c = cam || defCam, D = Math.PI / 180;
+        const sy = Math.sin(c.yaw * D), cy = Math.cos(c.yaw * D), sp = Math.sin(c.pitch * D), cp = Math.cos(c.pitch * D);
+        const sc = (H / 2) / Math.tan(c.fov * D / 2);
+        const faces = [];
+        Object.keys(objs3).forEach(k => {
+          const o = objs3[k];
+          if (o.kind !== "mesh" || !o.visible) return;
+          const model = models[o.mname] || prims[o.mname];
+          if (!model) return;
+          const ax = Math.sin(o.rot[0] * D), bx = Math.cos(o.rot[0] * D), ay = Math.sin(o.rot[1] * D), by = Math.cos(o.rot[1] * D), az = Math.sin(o.rot[2] * D), bz = Math.cos(o.rot[2] * D);
+          const wv = model.v.map(v => {
+            let x = v[0] * o.scale, y = v[1] * o.scale, z = v[2] * o.scale, t;
+            t = y * bx - z * ax; z = y * ax + z * bx; y = t;
+            t = x * by + z * ay; z = -x * ay + z * by; x = t;
+            t = x * bz - y * az; y = x * az + y * bz; x = t;
+            return [x + o.pos[0], y + o.pos[1], x * 0 + z + o.pos[2]];
+          });
+          const cv = wv.map(w => {
+            const x = w[0] - c.pos[0], y = w[1] - c.pos[1], z = w[2] - c.pos[2];
+            const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+            return [x1, y * cp - z1 * sp, y * sp + z1 * cp];
+          });
+          model.f.forEach(f => {
+            const pts = f.i.map(i => cv[i]);
+            if (pts.some(p => !p || p[2] < 0.1)) return;
+            const A = wv[f.i[0]], B = wv[f.i[1]], C = wv[f.i[2]];
+            const u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], w = [C[0] - A[0], C[1] - A[1], C[2] - A[2]];
+            const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+            const len = Math.hypot(n[0], n[1], n[2]);
+            const sh = len ? 0.35 + 0.65 * Math.abs((n[0] * 0.4 + n[1] * 0.8 - n[2] * 0.5) / (len * 1.0247)) : 0.6;
+            const base = rgb(o.color || f.c || "#a78bfa");
+            faces.push({ pts, z: pts.reduce((s2, p) => s2 + p[2], 0) / pts.length, col: "rgb(" + base.map(v => Math.round(v * sh)).join(",") + ")" });
+          });
+        });
+        faces.sort((a, b) => b.z - a.z);
+        faces.forEach(f => {
+          g.beginPath();
+          f.pts.forEach((p, i) => { const x = W / 2 + p[0] / p[2] * sc, y = H / 2 - p[1] / p[2] * sc; if (i) g.lineTo(x, y); else g.moveTo(x, y); });
+          g.closePath(); g.fillStyle = f.col; g.strokeStyle = f.col; g.lineWidth = 1; g.fill(); g.stroke();
+        });
+      }
+      function updateStage() { const bd = getBounds(); vars.stage_w = Math.round(bd.width); vars.stage_h = Math.round(bd.height); }
+      function targets(n) {
+        if (ctx && n in ctx) return [ctx[n]];
+        return Object.keys(sprites).map(k => sprites[k]).filter(s => s.key === n || s.group === n);
+      }
+      function spawn(tn, K, kn) {
+        const t = sprites[tn];
+        if (!t) { log('Unknown element "' + tn + '" in (spawn).', "err"); return; }
+        const key = tn + "#" + (++uid);
+        const el = t.el.cloneNode(true);
+        el.addEventListener("click", () => fire("click", tn));
+        container.appendChild(el);
+        const sp = Object.assign({}, t, { el, key, group: tn, visible: true });
+        if (K.x !== undefined) sp.x = kn("x");
+        if (K.y !== undefined) sp.y = kn("y");
+        sprites[key] = sp; sync(sp); dirty = true;
+      }
+      function run(a) {
+        const P = a.pos, K = a.kw;
+        const kn = k => (K[k] === undefined ? 0 : num(K[k]));
+        const c = a.cmd;
+        if (c === "set") { vars[P[0]] = rv(P[1]); dirty = true; return; }
+        if (c === "add") { vars[P[0]] = num(P[0]) + num(P[1]); dirty = true; return; }
+        if (c === "random") {
+          const lo = num(P[1]), hi = num(P[2]);
+          vars[P[0]] = lo + Math.floor(Math.random() * (hi - lo + 1)); dirty = true; return;
+        }
+        if (c === "open") { window.open(String(rv(P[0])), "_blank"); return; }
+        if (c === "alert") { alert(String(rv(P[0]))); return; }
+        if (c === "log") { log(String(rv(P[0]))); return; }
+        if (c === "beep") {
+          try {
+            audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+            const o = audio.createOscillator(), g = audio.createGain();
+            o.frequency.value = P[0] !== undefined ? num(P[0]) : 440; g.gain.value = 0.1;
+            o.connect(g); g.connect(audio.destination); o.start();
+            o.stop(audio.currentTime + (P[1] !== undefined ? num(P[1]) : 150) / 1000);
+          } catch (e) {}
+          return;
+        }
+        if (/3d$|^(look-at|camera|fov)$/.test(c)) { run3(a); return; }
+        if (c === "spawn") { spawn(nm(P[0]), K, kn); return; }
+        const n = nm(P[0]), list = targets(n);
+        if (!list.length) { log('Unknown element "' + n + '" in (' + c + ").", "err"); return; }
+        list.forEach(sp => runOn(a, sp));
+      }
+      function runOn(a, sp) {
+        const P = a.pos, K = a.kw, c = a.cmd;
+        const kn = k => (K[k] === undefined ? 0 : num(K[k]));
+        if (c === "move") { sp.x += kn("x"); sp.y += kn("y"); }
+        else if (c === "set-position") { if (K.x !== undefined) sp.x = kn("x"); if (K.y !== undefined) sp.y = kn("y"); }
+        else if (c === "rotate") sp.angle = (sp.angle + (K.angle !== undefined ? kn("angle") : kn("deg"))) % 360;
+        else if (c === "resize") {
+          if (K.width !== undefined) sp.width = Math.max(1, kn("width"));
+          if (K.height !== undefined) sp.height = Math.max(1, kn("height"));
+        }
+        else if (c === "hide") sp.visible = false;
+        else if (c === "show") sp.visible = true;
+        else if (c === "remove") { sp.el.remove(); delete sprites[sp.key]; return; }
+        else if (c === "set-text") { sp.tpl = String(nm(P[1])); dirty = true; }
+        else if (c === "set-value") sp.el.value = String(rv(P[1]));
+        else if (c === "read") { const v = sp.el.value; vars[P[1]] = (v !== "" && !isNaN(Number(v))) ? Number(v) : v; dirty = true; }
+        else if (c === "style") Object.keys(K).forEach(k => applyStyle(sp.el, k, rv(K[k])));
+        else if (c === "set-image") sp.el.src = String(rv(P[1]));
+        else if (c === "clamp") {
+          const bd = getBounds(), z = size(sp);
+          sp.x = Math.min(Math.max(0, sp.x), Math.max(0, bd.width - z.w));
+          sp.y = Math.min(Math.max(0, sp.y), Math.max(0, bd.height - z.h));
+        }
+        sync(sp);
+      }
+
+      function hit(a, b) {
+        const p = size(a), q = size(b);
+        return a.x < b.x + q.w && a.x + p.w > b.x && a.y < b.y + q.h && a.y + p.h > b.y;
+      }
+      function step(now) {
+        raf = requestAnimationFrame(step);
+        updateStage();
+        const dt = last ? now - last : 0; last = now;
+        held.forEach(k => binds.forEach(b => { if (b.mode === "held" && b.key === k) exec(b); }));
+        if (mouseHeld) binds.filter(b => b.mode === "mouse-held").forEach(exec);
+        binds.forEach(b => {
+          if (b.mode === "tick") exec(b);
+          else if (b.mode === "every") { b.acc += dt; while (b.acc >= b.ms) { b.acc -= b.ms; exec(b); } }
+          else if (b.mode === "after") { b.acc += dt; if (!b.done && b.acc >= b.ms) { b.done = true; exec(b); } }
+          else if (b.mode === "when") { const now = test(b.when); if (now && !b.was) exec(b); b.was = now; }
+          else if (b.mode === "touch") {
+            targets(b.target).forEach(x => targets(b.t2).forEach(y => {
+              if (x !== y && sprites[x.key] === x && sprites[y.key] === y && x.visible && y.visible && hit(x, y)) {
+                ctx = { "@a": x, "@b": y }; exec(b); ctx = null;
+              }
+            }));
+          }
+          else if (b.mode === "offscreen") {
+            const bd = getBounds();
+            targets(b.target).forEach(x => {
+              const z = size(x);
+              if (x.visible && sprites[x.key] === x && (x.x + z.w < 0 || x.y + z.h < 0 || x.x > bd.width || x.y > bd.height)) {
+                ctx = { "@a": x }; exec(b); ctx = null;
+              }
+            });
+          }
+        });
+        if (dirty) { dirty = false; refreshText(); }
+        draw();
+      }
+
+      function load(rawCode, scriptName) {
+        cancelAnimationFrame(raf); last = 0; dirty = false;
+        container.querySelectorAll(".qeto-sprite, .sprite").forEach(el => el.remove());
+        Object.keys(sprites).forEach(k => delete sprites[k]);
+        Object.keys(vars).forEach(k => delete vars[k]);
+        binds.length = 0; held.clear(); uid = 0; ctx = null; updateStage();
+        scene = null; cam = null;
+        Object.keys(objs3).forEach(k => delete objs3[k]);
+        Object.keys(models).forEach(k => delete models[k]);
+
+        const startIdx = rawCode.indexOf("{start}"), endIdx = rawCode.lastIndexOf("{end}");
+        if (startIdx === -1 || endIdx === -1 || endIdx < startIdx) {
+          log(scriptName + ": Missing {start} ... {end} block.", "err");
+          return false;
+        }
+        const lines = rawCode.slice(startIdx + 7, endIdx).split(/\r?\n/);
+        let mdl = null;
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line || line.startsWith("//")) continue;
+          if (mdl) {
+            if (/^\{\[end-model\]\}$/.test(line)) { models[mdl.name] = mdl; mdl = null; continue; }
+            const t = line.split(/\s+/);
+            if (t[0] === "v") mdl.v.push([Number(t[1]), Number(t[2]), Number(t[3])]);
+            else if (t[0] === "c") mdl.col = t[1];
+            else if (t[0] === "f") {
+              const ix = t.slice(1).map(x => { const n = parseInt(x.split("/")[0], 10); return n < 0 ? mdl.v.length + n : n - 1; });
+              if (ix.length >= 3) mdl.f.push({ i: ix, c: mdl.col });
+            }
+            continue;
+          }
+          const mm = line.match(/^\{\[model\]\s*name="([^"]+)"\}$/);
+          if (mm) { mdl = { name: mm[1], v: [], f: [], col: null }; continue; }
+          let m;
+          if ((m = line.match(/^\{\[create-(image|text|button|input|box|grid|scene|3d|camera)\]\s*name="([^"]+)"\}\s*:?\s*(.*)$/))) {
+            create(m[1], m[2], m[3].trim());
+            continue;
+          }
+          if ((m = line.match(/^\{\[center-image\]\s*name="([^"]+)"\}$/))) {
+            const sp = sprites[m[1]];
+            if (!sp) { log(scriptName + ': Unknown element "' + m[1] + '" in center-image.', "err"); continue; }
+            const bd = getBounds(), z = size(sp);
+            sp.x = Math.max(0, Math.round((bd.width - z.w) / 2));
+            sp.y = Math.max(0, Math.round((bd.height - z.h) / 2));
+            sync(sp);
+            continue;
+          }
+          if ((m = line.match(/^\{\[([^\]]+)\]\}\s*:\s*(.+)$/))) {
+            const ev = m[1].trim(), pa = parseActs(m[2]);
+            if (!pa) { log(scriptName + ": Invalid action syntax -> " + m[2], "err"); continue; }
+            const bind = { acts: pa.acts, cond: pa.cond };
+            let k;
+            if ((k = ev.match(/^([a-z0-9-]+)-key-(pressed|held|released)$/))) { bind.mode = k[2]; bind.key = KEYS[k[1]] || k[1]; }
+            else if (ev === "tick") bind.mode = "tick";
+            else if ((k = ev.match(/^(every|after)\s+(\d+(?:\.\d+)?)\s*(ms|s)?$/))) { bind.mode = k[1]; bind.ms = Math.max(16, Number(k[2]) * (k[3] === "s" ? 1000 : 1)); bind.acc = 0; }
+            else if ((k = ev.match(/^equals\s+(\S+)\s+(\S+)$/))) { bind.mode = "when"; bind.when = parseCond(k[1] + "==" + k[2]); bind.was = false; }
+            else if ((k = ev.match(/^when\s+(.+)$/))) { bind.mode = "when"; bind.when = parseCond(k[1]); bind.was = false; if (!bind.when) { log(scriptName + ": Bad condition -> " + k[1], "err"); continue; } }
+            else if ((k = ev.match(/^offscreen\s+"([^"]+)"$/))) { bind.mode = "offscreen"; bind.target = k[1]; }
+            else if ((k = ev.match(/^(click|change)\s+"([^"]+)"$/))) { bind.mode = k[1]; bind.target = k[2]; }
+            else if ((k = ev.match(/^touch\s+"([^"]+)"\s+"([^"]+)"$/))) { bind.mode = "touch"; bind.target = k[1]; bind.t2 = k[2]; }
+            else { log(scriptName + ": Unknown event -> " + ev, "err"); continue; }
+            binds.push(bind);
+            continue;
+          }
+          if (line.startsWith("(")) {
+            const pa = parseActs(line);
+            if (!pa) { log(scriptName + ": Invalid command -> " + line, "err"); continue; }
+            exec(pa);
+            continue;
+          }
+          log(scriptName + ": Unrecognized statement -> " + line, "err");
+        }
+        Object.keys(objs3).forEach(k => {
+          const o = objs3[k];
+          if (o.kind === "mesh" && !models[o.mname] && !prims[o.mname]) log('Unknown model "' + o.mname + '" (use cube, pyramid, plane, sphere or a {[model]} name).', "err");
+        });
+        refreshText();
+        raf = requestAnimationFrame(step);
+        log("Executed " + scriptName + " (" + Object.keys(sprites).length + " element(s), " + binds.length + " binding(s)).", "ok");
+        return true;
+      }
+
+      function handleKeyDown(e) {
+        if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+        const k = e.key.toLowerCase();
+        const matched = binds.filter(b => b.key === k);
+        if (!matched.length) return;
+        e.preventDefault();
+        if (!e.repeat) matched.filter(b => b.mode === "pressed").forEach(exec);
+        held.add(k);
+      }
+      function handleKeyUp(e) {
+        const k = e.key.toLowerCase();
+        held.delete(k);
+        binds.filter(b => b.key === k && b.mode === "released").forEach(exec);
+      }
+      function handleMouseDown(e) { if (e.button !== 0) return; mouseHeld = true; }
+      function handleMouseUp(e) { if (e.button !== 0) return; mouseHeld = false; binds.filter(b => b.mode === "mouse-released").forEach(exec); }
+      function handleMouseClick() { binds.filter(b => b.mode === "mouse-clicked").forEach(exec); }
+      container.addEventListener("mousedown", handleMouseDown);
+      window.addEventListener("mouseup", handleMouseUp);
+      container.addEventListener("click", handleMouseClick);
+      function clearHeld() { held.clear(); mouseHeld = false; }
+      function stepHeld() {}
+
+      return { load, handleKeyDown, handleKeyUp, clearHeld, stepHeld };
+    }
+    const QETO_RUNTIME_ENGINE = createQetoRuntime.toString();
+
+    // Initialize embedded runtime
+    const runtimeFactory = new Function(QETO_RUNTIME_ENGINE + "; return createQetoRuntime;")();
+    const stageRuntime = runtimeFactory(
+      stageEl,
+      () => stageEl.getBoundingClientRect(),
+      (msg, type) => logConsole(msg, type)
+    );
+
+    /* Standalone HTML Download Generator */
+    function downloadScriptAsHtml(script, asString) {
+      if (!script) return;
+      const isLight = document.body.classList.contains("light-theme");
+      const baseName = script.name.replace(/\.qeto$/i, "") || "qeto-game";
+      const standalone = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${escapeHtml(baseName)}</title>
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    background: ${isLight ? "#fafafa" : "#141414"};
+  }
+  .sprite {
+    position: absolute;
+    user-select: none;
+    pointer-events: none;
+    image-rendering: pixelated;
+    transform-origin: center center;
+  }
+</style>
+</head>
+<body>
+<script>
+  ${QETO_RUNTIME_ENGINE}
+  const rt = createQetoRuntime(
+    document.body,
+    () => ({ width: window.innerWidth, height: window.innerHeight }),
+    null
+  );
+  rt.load(${JSON.stringify(script.code)}, ${JSON.stringify(script.name)});
+  window.addEventListener("keydown", rt.handleKeyDown);
+  window.addEventListener("keyup", rt.handleKeyUp);
+  window.addEventListener("blur", rt.clearHeld);
+  function loop() {
+    rt.stepHeld();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+<\/script>
+</body>
+</html>`;
+      if (asString) return standalone;
+      triggerDownload(`${baseName}.html`, standalone, "text/html;charset=utf-8");
+      logConsole(`Downloaded ${baseName}.html`, "ok");
+    }
+
+
+    /* Package: zip with Electron (exe/dmg/AppImage) + Capacitor (apk) project */
+    function makeZip(files) {
+      const enc = new TextEncoder();
+      const T = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; T[n] = c >>> 0; }
+      const crc = d => { let c = 0xFFFFFFFF; for (let i = 0; i < d.length; i++) c = T[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+      const parts = [], central = [];
+      let off = 0;
+      files.forEach(f => {
+        const nm = enc.encode(f.name), d = enc.encode(f.data), cr = crc(d);
+        const lh = new DataView(new ArrayBuffer(30));
+        lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint32(14, cr, true);
+        lh.setUint32(18, d.length, true); lh.setUint32(22, d.length, true); lh.setUint16(26, nm.length, true);
+        const ch = new DataView(new ArrayBuffer(46));
+        ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint32(16, cr, true);
+        ch.setUint32(20, d.length, true); ch.setUint32(24, d.length, true); ch.setUint16(28, nm.length, true); ch.setUint32(42, off, true);
+        parts.push(lh.buffer, nm, d);
+        central.push(ch.buffer, nm);
+        off += 30 + nm.length + d.length;
+      });
+      const csize = central.reduce((a, b) => a + (b.byteLength !== undefined ? b.byteLength : b.length), 0);
+      const end = new DataView(new ArrayBuffer(22));
+      end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+      end.setUint32(12, csize, true); end.setUint32(16, off, true);
+      return new Blob([...parts, ...central, end.buffer], { type: "application/zip" });
+    }
+
+    function packageApp(script) {
+      if (!script) return;
+      const base = (script.name.replace(/\.qeto$/i, "") || "qeto-app").toLowerCase().replace(/[^a-z0-9-]+/g, "-");
+      const pkg = {
+        name: base, version: "1.0.0", main: "main.js", description: "Qeto app",
+        scripts: { start: "electron .", "build:win": "electron-builder --win", "build:mac": "electron-builder --mac", "build:linux": "electron-builder --linux" },
+        devDependencies: { electron: "^33.0.0", "electron-builder": "^25.0.0" },
+        build: { appId: "com.qeto." + base.replace(/-/g, ""), productName: base, files: ["main.js", "www/**/*"] }
+      };
+      const main = "const { app, BrowserWindow } = require('electron');\n" +
+        "app.whenReady().then(() => {\n  const w = new BrowserWindow({ width: 960, height: 640, autoHideMenuBar: true });\n  w.loadFile('www/index.html');\n});\n" +
+        "app.on('window-all-closed', () => app.quit());\n";
+      const cap = { appId: "com.qeto." + base.replace(/-/g, ""), appName: base, webDir: "www" };
+      const readme = "# " + base + " (Qeto app)\n\nwww/index.html is your game/app. Install Node.js first.\n\n" +
+        "## Desktop (.exe / .dmg / AppImage)\n    npm install\n    npm start              # test it\n    npm run build:win     # or build:mac / build:linux (build on that OS)\n\nOutput is in dist/.\n\n" +
+        "## Android (.apk)\nNeeds Android Studio installed.\n\n    npm install @capacitor/core @capacitor/cli @capacitor/android\n    npx cap add android\n    npx cap sync\n    npx cap open android   # Build > Build APK(s) in Android Studio\n\n" +
+        "Edit your .qeto in the viewer, then use Download HTML and replace www/index.html to update.\n";
+      const blob = makeZip([
+        { name: base + "/www/index.html", data: downloadScriptAsHtml(script, true) },
+        { name: base + "/package.json", data: JSON.stringify(pkg, null, 2) },
+        { name: base + "/main.js", data: main },
+        { name: base + "/capacitor.config.json", data: JSON.stringify(cap, null, 2) },
+        { name: base + "/README.md", data: readme }
+      ]);
+      triggerDownload(base + "-app-project.zip", blob, "application/zip");
+      logConsole("Packaged " + base + "-app-project.zip (see README.md inside to build .exe / .apk)", "ok");
+    }
+
+    /* Custom Modal Rename Flow */
+    function openRenameModal(id) {
+      const target = scripts.find(s => s.id === id);
+      if (!target) return;
+      modalTargetId = id;
+      renameModalInput.value = target.name;
+      renameModal.classList.add("open");
+      requestAnimationFrame(() => {
+        renameModalInput.focus();
+        const dotPos = renameModalInput.value.lastIndexOf(".");
+        renameModalInput.setSelectionRange(0, dotPos > 0 ? dotPos : renameModalInput.value.length);
+      });
+    }
+
+    function closeRenameModal() {
+      renameModal.classList.remove("open");
+      modalTargetId = null;
+    }
+
+    function confirmRenameModal() {
+      if (!modalTargetId) return;
+      const target = scripts.find(s => s.id === modalTargetId);
+      let nextName = renameModalInput.value.trim();
+      if (target && nextName) {
+        if (!nextName.toLowerCase().endsWith(".qeto")) {
+          nextName += ".qeto";
+        }
+        const oldName = target.name;
+        target.name = nextName;
+        if (oldName !== nextName) {
+          logConsole(`Renamed ${oldName} → ${nextName}`, "ok");
+        }
+        renderFileTreeAndTabs();
+        saveWorkspace();
+      }
+      closeRenameModal();
+    }
+
+    document.getElementById("rename-modal-cancel").addEventListener("click", closeRenameModal);
+    document.getElementById("rename-modal-save").addEventListener("click", confirmRenameModal);
+    renameModal.addEventListener("click", (e) => {
+      if (e.target === renameModal) closeRenameModal();
+    });
+    renameModalInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        confirmRenameModal();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        closeRenameModal();
+      }
+    });
+
+    /* Multi-File Explorer & Tabs Rendering */
+    function renderFileTreeAndTabs() {
+      const current = getActiveScript();
+      windowTitleEl.textContent = `${current.name}${current.dirty ? " ●" : ""} — Qeto Code`;
+      breadcrumbPathEl.textContent = `workspace › ${current.name}`;
+      statusScriptEl.textContent = `Active: ${current.name}`;
+
+      fileListEl.innerHTML = "";
+      scripts.forEach(script => {
+        const li = document.createElement("li");
+        li.className = `file-item ${script.id === activeId ? "active" : ""}`;
+        li.innerHTML = `
+          <div class="file-item-left" title="Click to open">
+            <span class="qeto-icon">Q</span>
+            <span class="file-name">${escapeHtml(script.name)}</span>
+            ${script.dirty ? '<span class="dirty-dot" title="Unsaved changes"></span>' : ""}
+          </div>
+          <div class="file-item-actions">
+            <button type="button" class="icon-btn rename-btn" title="Rename script (F2)">✎</button>
+            <button type="button" class="icon-btn delete-btn" title="Delete script">🗑</button>
+          </div>
+        `;
+        li.addEventListener("click", (e) => {
+          if (e.target.closest(".file-item-actions")) return;
+          switchToScript(script.id);
+        });
+        li.querySelector(".rename-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          openRenameModal(script.id);
+        });
+        li.querySelector(".delete-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          deleteScript(script.id);
+        });
+        fileListEl.appendChild(li);
+      });
+
+      tabbarEl.innerHTML = "";
+      openTabIds.forEach(id => {
+        const script = scripts.find(s => s.id === id);
+        if (!script) return;
+        const tab = document.createElement("div");
+        tab.className = `tab ${script.id === activeId ? "active" : ""}`;
+        tab.innerHTML = `
+          <span class="qeto-icon">Q</span>
+          <span>${escapeHtml(script.name)}</span>
+          ${script.dirty ? '<span class="dirty-dot"></span>' : ""}
+          <button type="button" class="tab-close" title="Close tab">×</button>
+        `;
+        tab.addEventListener("click", (e) => {
+          if (e.target.closest(".tab-close")) return;
+          switchToScript(script.id);
+        });
+        tab.querySelector(".tab-close").addEventListener("click", (e) => {
+          e.stopPropagation();
+          closeTab(script.id);
+        });
+        tabbarEl.appendChild(tab);
+      });
+    }
+
+    function switchToScript(id) {
+      if (!openTabIds.includes(id)) openTabIds.push(id);
+      activeId = id;
+      const current = getActiveScript();
+      editorEl.value = current.code;
+      syncEditorVisuals();
+      renderFileTreeAndTabs();
+      saveWorkspace();
+      runQeto();
+    }
+
+    function createNewScript() {
+      let idx = scripts.length + 1;
+      let name = `script-${idx}.qeto`;
+      while (scripts.some(s => s.name === name)) {
+        idx++;
+        name = `script-${idx}.qeto`;
+      }
+      const newScript = {
+        id: "script-" + Date.now(),
+        name,
+        dirty: false,
+        code: DEFAULT_CODE
+      };
+      scripts.push(newScript);
+      openTabIds.push(newScript.id);
+      switchToScript(newScript.id);
+      logConsole(`Created ${name}`, "info");
+    }
+
+    function closeTab(id) {
+      if (openTabIds.length <= 1) return;
+      openTabIds = openTabIds.filter(tid => tid !== id);
+      if (activeId === id) {
+        switchToScript(openTabIds[openTabIds.length - 1]);
+      } else {
+        renderFileTreeAndTabs();
+      }
+    }
+
+    function deleteScript(id) {
+      if (scripts.length <= 1) {
+        logConsole("Cannot delete the last script in workspace.", "err");
+        return;
+      }
+      const target = scripts.find(s => s.id === id);
+      scripts = scripts.filter(s => s.id !== id);
+      openTabIds = openTabIds.filter(tid => tid !== id);
+      if (!openTabIds.length) openTabIds = [scripts[0].id];
+      if (activeId === id) {
+        switchToScript(openTabIds[0]);
+      } else {
+        renderFileTreeAndTabs();
+        saveWorkspace();
+      }
+      logConsole(`Deleted ${target.name}`, "info");
+    }
+
+    function runQeto() {
+      const current = getActiveScript();
+      const ok = stageRuntime.load(editorEl.value, current.name);
+      statusStateEl.textContent = ok ? "● Running" : "✖ Syntax Error";
+    }
+
+    stageEl.addEventListener("keydown", stageRuntime.handleKeyDown);
+    stageEl.addEventListener("keyup", stageRuntime.handleKeyUp);
+    stageEl.addEventListener("blur", stageRuntime.clearHeld);
+
+    function runHeldLoop() {
+      if (document.activeElement === stageEl) {
+        stageRuntime.stepHeld();
+      }
+      requestAnimationFrame(runHeldLoop);
+    }
+    requestAnimationFrame(runHeldLoop);
+
+    /* Editor Events */
+    editorEl.addEventListener("input", () => {
+      const current = getActiveScript();
+      current.code = editorEl.value;
+      current.dirty = true;
+      syncEditorVisuals();
+      renderFileTreeAndTabs();
+      saveWorkspace();
+
+      if (document.getElementById("chk-autorun").checked) {
+        clearTimeout(autoRunTimer);
+        autoRunTimer = setTimeout(runQeto, 300);
+      }
+    });
+
+    editorEl.addEventListener("scroll", () => {
+      highlightEl.scrollTop = editorEl.scrollTop;
+      highlightEl.scrollLeft = editorEl.scrollLeft;
+      gutterEl.scrollTop = editorEl.scrollTop;
+    });
+
+    editorEl.addEventListener("click", updateCursorStatus);
+    editorEl.addEventListener("keyup", updateCursorStatus);
+
+    editorEl.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        runQeto();
+        stageEl.focus();
+        return;
+      }
+      if (e.key === "Tab") {
+        e.preventDefault();
+        const start = editorEl.selectionStart;
+        const end = editorEl.selectionEnd;
+        editorEl.value = editorEl.value.slice(0, start) + "  " + editorEl.value.slice(end);
+        editorEl.selectionStart = editorEl.selectionEnd = start + 2;
+        editorEl.dispatchEvent(new Event("input"));
+      }
+    });
+
+    /* Global F2 shortcut to rename active script */
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "F2" && !renameModal.classList.contains("open")) {
+        e.preventDefault();
+        openRenameModal(activeId);
+      }
+    });
+
+    /* Activity Bar & Settings */
+    const actExplorer = document.getElementById("act-explorer");
+    const actSettings = document.getElementById("act-settings");
+    const sidebar = document.getElementById("sidebar");
+    const viewExplorer = document.getElementById("view-explorer");
+    const viewSettings = document.getElementById("view-settings");
+
+    function toggleSidebarView(view) {
+      const isExplorer = view === "explorer";
+      const alreadyActive = (isExplorer && actExplorer.classList.contains("active")) ||
+                            (!isExplorer && actSettings.classList.contains("active"));
+
+      if (alreadyActive && !sidebar.classList.contains("hidden")) {
+        sidebar.classList.add("hidden");
+        actExplorer.classList.remove("active");
+        actSettings.classList.remove("active");
+        return;
+      }
+
+      sidebar.classList.remove("hidden");
+      actExplorer.classList.toggle("active", isExplorer);
+      actSettings.classList.toggle("active", !isExplorer);
+      viewExplorer.style.display = isExplorer ? "flex" : "none";
+      viewSettings.style.display = isExplorer ? "none" : "flex";
+    }
+
+    actExplorer.addEventListener("click", () => toggleSidebarView("explorer"));
+    actSettings.addEventListener("click", () => toggleSidebarView("settings"));
+
+    document.getElementById("chk-light").addEventListener("change", (e) => {
+      document.body.classList.toggle("light-theme", e.target.checked);
+    });
+
+    const burgerBlocksToggle = document.getElementById("chk-burger-blocks");
+    let burgerBlocksEnabled = false;
+    try { burgerBlocksEnabled = localStorage.getItem("qeto-burger-blocks") === "true"; } catch (_) {}
+    burgerBlocksToggle.checked = burgerBlocksEnabled;
+    document.body.classList.toggle("burger-blocks", burgerBlocksEnabled);
+    burgerBlocksToggle.addEventListener("change", (e) => {
+      const enabled = e.target.checked;
+      document.body.classList.toggle("burger-blocks", enabled);
+      try { localStorage.setItem("qeto-burger-blocks", String(enabled)); } catch (_) {}
+    });
+
+
+    /* Toolbar & File I/O */
+    document.getElementById("btn-run").addEventListener("click", () => {
+      runQeto();
+      stageEl.focus();
+    });
+    document.getElementById("btn-clear-console").addEventListener("click", () => {
+      consoleEl.innerHTML = "";
+    });
+    document.getElementById("sidebar-new-btn").addEventListener("click", createNewScript);
+    document.getElementById("btn-package").addEventListener("click", () => packageApp(getActiveScript()));
+    document.getElementById("btn-export-html").addEventListener("click", () => downloadScriptAsHtml(getActiveScript()));
+
+    const fileInput = document.getElementById("file-input");
+    document.getElementById("sidebar-import-btn").addEventListener("click", () => fileInput.click());
+
+    fileInput.addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      for (const file of files) {
+        const text = await file.text();
+        const name = file.name.endsWith(".qeto") ? file.name : `${file.name}.qeto`;
+        const newScript = {
+          id: "script-" + Date.now() + Math.random().toString(16).slice(2, 6),
+          name,
+          dirty: false,
+          code: text
+        };
+        scripts.push(newScript);
+        openTabIds.push(newScript.id);
+        switchToScript(newScript.id);
+        logConsole(`Imported ${name}`, "ok");
+      }
+      fileInput.value = "";
+    });
+
+    document.getElementById("btn-export").addEventListener("click", () => {
+      const current = getActiveScript();
+      current.dirty = false;
+      renderFileTreeAndTabs();
+      saveWorkspace();
+      triggerDownload(current.name, current.code, "text/plain;charset=utf-8");
+      logConsole(`Exported ${current.name}`, "ok");
+    });
+
+    /* Stage: hide / fullscreen */
+    const splitAreaEl = document.getElementById("split-area");
+    const stagePaneEl = document.getElementById("stage-pane");
+    const btnToggleStage = document.getElementById("btn-toggle-stage");
+    const btnStageFullscreen = document.getElementById("btn-stage-fullscreen");
+
+    function setStageHidden(hidden) {
+      if (hidden && isStageFullscreen()) exitStageFullscreen();
+      splitAreaEl.classList.toggle("stage-hidden", hidden);
+      btnToggleStage.classList.toggle("toggled", !hidden);
+      if (hidden) stageRuntime.clearHeld();
+      else stageEl.focus();
+    }
+
+    function isStageFullscreen() {
+      return document.fullscreenElement === stagePaneEl || stagePaneEl.classList.contains("pseudo-fullscreen");
+    }
+
+    function enterStageFullscreen() {
+      if (splitAreaEl.classList.contains("stage-hidden")) setStageHidden(false);
+      if (stagePaneEl.requestFullscreen) {
+        stagePaneEl.requestFullscreen().catch(() => {
+          stagePaneEl.classList.add("pseudo-fullscreen");
+        });
+      } else {
+        stagePaneEl.classList.add("pseudo-fullscreen");
+      }
+      stageEl.focus();
+    }
+
+    function exitStageFullscreen() {
+      stagePaneEl.classList.remove("pseudo-fullscreen");
+      if (document.fullscreenElement) document.exitFullscreen();
+    }
+
+    function toggleStageFullscreen() {
+      isStageFullscreen() ? exitStageFullscreen() : enterStageFullscreen();
+    }
+
+    btnToggleStage.addEventListener("click", () => setStageHidden(!splitAreaEl.classList.contains("stage-hidden")));
+    document.getElementById("btn-stage-hide").addEventListener("click", () => setStageHidden(true));
+    btnStageFullscreen.addEventListener("click", toggleStageFullscreen);
+
+    document.addEventListener("fullscreenchange", () => {
+      btnStageFullscreen.title = document.fullscreenElement ? "Exit fullscreen (Esc)" : "Fullscreen stage";
+      stageEl.focus();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "j") {
+        e.preventDefault();
+        setStageHidden(!splitAreaEl.classList.contains("stage-hidden"));
+      } else if (e.key === "Escape" && stagePaneEl.classList.contains("pseudo-fullscreen")) {
+        exitStageFullscreen();
+      }
+    });
+
+    /* Visual block mode: each line of the script is a block */
+    const PALETTE = [
+      ["Events", "#e5b13a", [
+        ["arrow key held", '{[right-arrow-key-held]}:(move "player" x:4, y:0)'],
+        ["arrow key released", '{[right-arrow-key-released]}:(set-position "player" x:100, y:100)'],
+        ["key pressed", '{[space-key-pressed]}:(show "player")'],
+        ["key released", '{[space-key-released]}:(set-position "player" x:100, y:100)'],
+        ["mouse clicked", '{[mouse-clicked]}:(add score 1)'],
+        ["mouse held", '{[mouse-held]}:(move "player" x:1, y:0)'],
+        ["mouse released", '{[mouse-released]}:(show "player")'],
+        ["every second", '{[every 1s]}:(add score 1)'],
+        ["when clicked", '{[click "button"]}:(add score 1)'],
+        ["when touching", '{[touch "player" "coin"]}:(add score 1)'],
+        ["when equals", '{[equals score 10]}:(show "win")'],
+        ["every frame", '{[tick]}:(move "player" x:1, y:0)']]],
+      ["Create", "#4c97ff", [
+        ["image", '{[create-image] name="player"}:player.png'],
+        ["text", '{[create-text] name="label"}:Score: $score'],
+        ["button", '{[create-button] name="button"}:Click me'],
+        ["box", '{[create-box] name="box"}'],
+        ["grid", '{[create-grid] name="grid"}:24'],
+        ["3D object", '{[create-3d] name="spinner"}:cube'],
+        ["3D camera", '{[create-camera] name="cam"}:60'],
+        ["3D model", '{[model] name="shape"}\n  v 0 0.5 0\n  v -0.5 -0.5 0.5\n  v 0.5 -0.5 0.5\n  f 1 2 3\n{[end-model]}']]],
+      ["Do", "#9966ff", [
+        ["move", '(move "player" x:4, y:0)'], ["set position", '(set-position "player" x:100, y:100)'],
+        ["rotate", '(rotate "player" angle:45)'], ["resize", '(resize "player" width:64, height:64)'],
+        ["show", '(show "player")'], ["hide", '(hide "player")'], ["remove", '(remove "player")'],
+        ["set text", '(set-text "label" "Hello")'], ["style", '(style "box" background:orange, radius:8)'],
+        ["spawn copy", '(spawn "coin" x:random[0,stage_w], y:0)'], ["beep", '(beep 440 150)'], ["alert", '(alert "Hello!")']]],
+      ["Variables", "#ff8c1a", [["set", '(set score 0)'], ["add", '(add score 1)'], ["random", '(random n 1 10)']]],
+      ["3D", "#59c059", [["move 3D", '(move3d "spinner" z:0.1)'], ["rotate 3D", '(rotate3d "spinner" y:1)'], ["look at", '(look-at "cam" "spinner")']]],
+      ["Note", "#8a8a8a", [["comment", '// note']]]
+    ];
+    const blocksPane = document.getElementById("blocks-pane");
+    const blocksListEl = document.getElementById("blocks-list");
+    const editorPaneEl = blocksPane.parentElement;
+    let blocksMode = false, selLine = -1;
+
+    function mk(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function getLines() { return editorEl.value.split("\n"); }
+    function setLines(ls) {
+      editorEl.value = ls.join("\n");
+      editorEl.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    function endIdx(ls) { for (let i = ls.length - 1; i >= 0; i--) if (ls[i].trim() === "{end}") return i; return ls.length; }
+
+    function addBlock(tpl) {
+      const ls = getLines(), e = endIdx(ls);
+      const at = (selLine >= 0 && selLine < e) ? selLine + 1 : e;
+      const add = tpl.split("\n").map(l => "  " + l);
+      ls.splice(at, 0, ...add);
+      selLine = at;
+      setLines(ls); renderBlocks();
+    }
+    function moveBlock(i, dir) {
+      const ls = getLines();
+      let j = i + dir;
+      while (j >= 0 && j < ls.length && !ls[j].trim()) j += dir;
+      if (j < 0 || j >= ls.length || /^\{(start|end)\}$/.test(ls[j].trim())) return;
+      [ls[i], ls[j]] = [ls[j], ls[i]];
+      selLine = j; setLines(ls); renderBlocks();
+    }
+
+    function renderBlocks() {
+      const ls = getLines();
+      blocksListEl.innerHTML = "";
+      let inModel = false;
+      ls.forEach((raw, i) => {
+        const t = raw.trim(), ind = raw.match(/^\s*/)[0];
+        if (!t) return;
+        let m, color = "#9966ff", parts = [], build = null, fixed = false, bun = "";
+        const chip = x => parts.push(["chip", x]);
+        const inp = (v, ph) => parts.push(["in", v, ph]);
+        if (t === "{start}") { color = "#e5b13a"; chip("▶ when program starts"); fixed = true; bun = "bun-top"; }
+        else if (t === "{end}") { color = "#e5b13a"; chip("■ end"); fixed = true; bun = "bun-bot"; }
+        else if (inModel && t === "{[end-model]}") { inModel = false; color = "#4c97ff"; chip("end model"); build = () => raw; }
+        else if (inModel) { color = "#8a8a8a"; inp(t); build = v => ind + v[0]; }
+        else if ((m = t.match(/^\{\[model\]\s*name="([^"]*)"\}$/))) { inModel = true; color = "#4c97ff"; chip("3D model"); inp(m[1], "name"); build = v => ind + '{[model] name="' + v[0] + '"}'; }
+        else if ((m = t.match(/^\{\[create-([a-z0-9]+)\]\s*name="([^"]*)"\}\s*:?\s*(.*)$/))) {
+          color = "#4c97ff"; chip("create " + m[1]); inp(m[2], "name"); inp(m[3], "value");
+          build = v => ind + "{[create-" + m[1] + '] name="' + v[0] + '"}' + (v[1] ? ":" + v[1] : "");
+        }
+        else if ((m = t.match(/^\{\[center-image\]\s*name="([^"]*)"\}$/))) { color = "#4c97ff"; chip("center"); inp(m[1], "name"); build = v => ind + '{[center-image] name="' + v[0] + '"}'; }
+        else if ((m = t.match(/^\{\[(.+?)\]\}\s*:\s*(.*)$/))) { color = "#e5b13a"; chip("when"); inp(m[1], "event"); chip("do"); inp(m[2], "actions"); build = v => ind + "{[" + v[0] + "]}:" + v[1]; }
+        else if (t.startsWith("//")) { color = "#8a8a8a"; chip("note"); inp(t.replace(/^\/\/\s?/, "")); build = v => ind + "// " + v[0]; }
+        else if (t.startsWith("(")) {
+          color = /3d|look-at|camera|fov/.test(t) ? "#59c059" : /^\((set|add|random|read)\b/.test(t) ? "#ff8c1a" : "#9966ff";
+          chip("do"); inp(t, "action"); build = v => ind + v[0];
+        }
+        else { color = "#e5484d"; chip("?"); inp(t); build = v => ind + v[0]; }
+
+        const row = mk("div", "blk" + (fixed ? " blk-fixed" : "") + (i === selLine ? " sel" : ""));
+        row.style.setProperty("--c", color);
+        row.classList.add("c" + color.slice(1));
+        if (bun) row.classList.add(bun);
+        row.style.marginLeft = Math.max(0, ind.length - 2) * 6 + "px";
+        parts.forEach(pt => {
+          if (pt[0] === "chip") row.appendChild(mk("span", "chip", pt[1]));
+          else {
+            const e = mk("input"); e.value = pt[1]; e.placeholder = pt[2] || ""; e.spellcheck = false;
+            const fit = () => { e.size = Math.max(4, e.value.length + 1); };
+            fit();
+            e.addEventListener("input", () => {
+              fit();
+              const vals = Array.from(row.querySelectorAll("input")).map(x => x.value);
+              const cur = getLines(); cur[i] = build(vals); setLines(cur);
+            });
+            row.appendChild(e);
+          }
+        });
+        if (!fixed) {
+          row.appendChild(mk("span", "spacer"));
+          [["▲", () => moveBlock(i, -1)], ["▼", () => moveBlock(i, 1)], ["✕", () => { const cur = getLines(); cur.splice(i, 1); selLine = -1; setLines(cur); renderBlocks(); }]].forEach(b => {
+            const bt = mk("button", "icon-btn ib", b[0]); bt.type = "button"; bt.addEventListener("click", ev => { ev.stopPropagation(); b[1](); }); row.appendChild(bt);
+          });
+        }
+        row.addEventListener("click", () => { selLine = i; blocksListEl.querySelectorAll(".blk").forEach(x => x.classList.remove("sel")); row.classList.add("sel"); });
+        blocksListEl.appendChild(row);
+      });
+    }
+
+    const paletteEl = document.getElementById("palette");
+    PALETTE.forEach(cat => {
+      paletteEl.appendChild(mk("div", "pal-cat", cat[0]));
+      cat[2].forEach(it => {
+        const b = mk("button", "pal-item", it[0]); b.type = "button"; b.style.setProperty("--c", cat[1]);
+        b.classList.add("c" + cat[1].slice(1));
+        b.addEventListener("click", () => addBlock(it[1]));
+        paletteEl.appendChild(b);
+      });
+    });
+
+    function setBlocksMode(on) {
+      blocksMode = on;
+      editorPaneEl.classList.toggle("blocks-on", on);
+      document.getElementById("mode-blocks").classList.toggle("toggled", on);
+      document.getElementById("mode-code").classList.toggle("toggled", !on);
+      if (on) { selLine = -1; renderBlocks(); } else editorEl.focus();
+    }
+    document.getElementById("mode-code").addEventListener("click", () => setBlocksMode(false));
+    document.getElementById("mode-blocks").addEventListener("click", () => setBlocksMode(true));
+    blocksPane.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); runQeto(); } });
+    const _switchToScript = switchToScript;
+    switchToScript = function () { const r = _switchToScript.apply(this, arguments); if (blocksMode) renderBlocks(); return r; };
+
+    // Boot
+    switchToScript(activeId);
+  </script>
+</body>
+</html>
