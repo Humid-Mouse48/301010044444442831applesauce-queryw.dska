@@ -255,6 +255,70 @@ const DEFAULT_PUBLIC_WISPS = [
     return list;
   }
 
+  /* ===== keep popup/new-tab navigation inside Ultraviolet ===== */
+  function installPopupProxy() {
+    try {
+      const win = frame.contentWindow;
+      const doc = frame.contentDocument;
+      if (!win || !doc || win.__geekedPopupProxyInstalled) return;
+      win.__geekedPopupProxyInstalled = true;
+
+      const nativeOpen = win.open.bind(win);
+      const prefix = new URL(__uv$config.prefix, location.href).pathname;
+
+      function proxiedDestination(raw) {
+        if (raw == null || String(raw).trim() === '') return 'about:blank';
+        const value = String(raw).trim();
+        if (/^(about:|javascript:|data:|blob:)/i.test(value)) return value;
+        let destination;
+        try { destination = new URL(value, win.location.href); }
+        catch (e) { return value; }
+
+        // A link already inside this Ultraviolet session must not be encoded twice.
+        if (destination.origin === location.origin && destination.pathname.startsWith(prefix)) {
+          return destination.href;
+        }
+        if (destination.protocol !== 'http:' && destination.protocol !== 'https:') return value;
+        return __uv$config.prefix + __uv$config.encodeUrl(destination.href);
+      }
+
+      win.open = function(url, name, features) {
+        const destination = proxiedDestination(url);
+        return nativeOpen(destination, name || '_blank', features);
+      };
+
+      // Catch normal links and forms that request a separate browsing context.
+      doc.addEventListener('click', (event) => {
+        const link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+        if (!link) return;
+        const target = (link.getAttribute('target') || '').toLowerCase();
+        if (target !== '_blank') return;
+        if (event.defaultPrevented || event.button !== 0) return;
+        event.preventDefault();
+        nativeOpen(proxiedDestination(link.href), '_blank');
+      }, true);
+
+      doc.addEventListener('auxclick', (event) => {
+        if (event.button !== 1) return;
+        const link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+        if (!link || (link.getAttribute('target') || '').toLowerCase() !== '_blank') return;
+        event.preventDefault();
+        nativeOpen(proxiedDestination(link.href), '_blank');
+      }, true);
+
+      doc.addEventListener('submit', (event) => {
+        const form = event.target;
+        if (!form || (form.getAttribute('target') || '').toLowerCase() !== '_blank') return;
+        // Rewrite only the destination; the browser still performs the original GET/POST.
+        form.action = proxiedDestination(form.action || win.location.href);
+      }, true);
+    } catch (e) {
+      // The page may briefly be cross-origin while the proxy is navigating.
+    }
+  }
+
+  frame.addEventListener('load', () => setTimeout(installPopupProxy, 0));
+
   /* ===== load the site ===== */
   const frameLooksBroken = () => {
     try {
@@ -282,6 +346,7 @@ const DEFAULT_PUBLIC_WISPS = [
         let href = "", doc = null;
         try { href = frame.contentWindow.location.href; doc = frame.contentDocument; } catch (e) { return; }
         if (!doc || doc === oldDoc || !href || href === "about:blank") return;   // still the old/blank page
+        installPopupProxy();
         if (!firstSeen) firstSeen = Date.now();
         if (frameLooksBroken()) { finish("broken"); return; }
         const started = doc.readyState !== "loading" || (doc.body && doc.body.children.length > 0);
