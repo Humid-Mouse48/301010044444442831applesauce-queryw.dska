@@ -159,19 +159,48 @@ const DEFAULT_PUBLIC_WISPS = [
 
   /* ===== Ultraviolet service worker ===== */
   async function registerSW() {
-    if (!("serviceWorker" in navigator)) throw new Error("Service workers are not supported in this browser.");
-    const reg = await navigator.serviceWorker.register("/uv-sw.js", { scope: __uv$config.prefix, updateViaCache: "none" });
-    // wait for THIS registration to activate (navigator.serviceWorker.ready would never resolve: scope is /service/)
-    const worker = reg.installing || reg.waiting || reg.active;
-    if (worker && worker.state !== "activated") {
-      await new Promise((resolve, reject) => {
+    if (!("serviceWorker" in navigator)) {
+      throw new Error("Service workers are not supported in this browser.");
+    }
+    if (!window.isSecureContext) {
+      throw new Error("Ultraviolet requires HTTPS (or localhost) for service workers.");
+    }
+
+    const prefix = __uv$config.prefix;
+    if (typeof prefix !== "string" || !prefix.startsWith("/") || !prefix.endsWith("/")) {
+      throw new Error("Invalid Ultraviolet prefix: expected a root path ending in '/'.");
+    }
+
+    const expectedScope = new URL(prefix, location.origin).href;
+    const reg = await navigator.serviceWorker.register("/uv-sw.js", {
+      scope: prefix,
+      updateViaCache: "none"
+    });
+
+    if (reg.scope !== expectedScope) {
+      throw new Error("Service worker scope mismatch. Expected " + expectedScope + " but got " + reg.scope);
+    }
+
+    // Wait for this /service/ registration itself. Do not use navigator.serviceWorker.ready
+    // or check navigator.serviceWorker.controller here: manga.html is outside /service/.
+    let worker = reg.active || reg.waiting || reg.installing;
+    if (!worker) throw new Error("Ultraviolet service worker registration has no worker.");
+
+    if (worker.state !== "activated") {
+      await withTimeout(new Promise((resolve, reject) => {
         const check = () => {
           if (worker.state === "activated") resolve();
-          else if (worker.state === "redundant") reject(new Error("Service worker became redundant"));
+          else if (worker.state === "redundant") reject(new Error("Ultraviolet service worker became redundant."));
         };
         worker.addEventListener("statechange", check);
         check();
-      });
+      }), 15000, "Ultraviolet service worker activation");
+    }
+
+    // Refresh the reference in case the browser promoted an installing worker.
+    worker = reg.active || worker;
+    if (worker.state !== "activated") {
+      throw new Error("Ultraviolet service worker did not reach the activated state.");
     }
   }
 
@@ -255,147 +284,6 @@ const DEFAULT_PUBLIC_WISPS = [
     return list;
   }
 
-  /* ===== force every iframe popup/new-tab navigation through Ultraviolet ===== */
-  let popupPatchTimer = null;
-  let popupPatchedWindow = null;
-
-  function installPopupProxy() {
-    try {
-      const win = frame.contentWindow;
-      const doc = frame.contentDocument;
-      if (!win || !doc) return false;
-
-      const prefix = new URL(__uv$config.prefix, location.href).pathname;
-      const proxyUrl = (raw, base) => {
-        if (raw == null || String(raw).trim() === "") return "about:blank";
-        const value = String(raw).trim();
-        if (/^(about:|javascript:|data:|blob:|mailto:|tel:)/i.test(value)) return value;
-
-        let destination;
-        try { destination = new URL(value, base || win.location.href); }
-        catch (e) { return value; }
-
-        if (destination.protocol !== "http:" && destination.protocol !== "https:") return value;
-
-        // Keep URLs already encoded by this UV instance unchanged.
-        if (destination.origin === location.origin && destination.pathname.startsWith(prefix)) {
-          return destination.href;
-        }
-        return new URL(__uv$config.prefix + __uv$config.encodeUrl(destination.href), location.href).href;
-      };
-
-      // Patch window.open and reapply it if the site overwrites it later.
-      if (popupPatchedWindow !== win || !win.__geekedOriginalOpen) {
-        const originalOpen = win.open.bind(win);
-        try {
-          Object.defineProperty(win, "__geekedOriginalOpen", {
-            configurable: true,
-            value: originalOpen
-          });
-        } catch (e) { win.__geekedOriginalOpen = originalOpen; }
-
-        const patchedOpen = function(url, target, features) {
-          const destination = proxyUrl(url, win.location.href);
-          return originalOpen(destination, target && target !== "" ? target : "_blank", features);
-        };
-        try {
-          Object.defineProperty(win, "open", {
-            configurable: true,
-            writable: true,
-            value: patchedOpen
-          });
-        } catch (e) { win.open = patchedOpen; }
-        popupPatchedWindow = win;
-      } else {
-        const originalOpen = win.__geekedOriginalOpen;
-        if (win.open !== originalOpen && !win.open.__geekedProxyWrapper) {
-          const patchedOpen = function(url, target, features) {
-            return originalOpen(proxyUrl(url, win.location.href), target || "_blank", features);
-          };
-          patchedOpen.__geekedProxyWrapper = true;
-          win.open = patchedOpen;
-        }
-      }
-
-      if (doc.__geekedProxyListenersInstalled) return true;
-      doc.__geekedProxyListenersInstalled = true;
-
-      const openLink = (link, target) => {
-        const destination = proxyUrl(link.href, win.location.href);
-        const name = target && target !== "_self" ? target : "_blank";
-        win.__geekedOriginalOpen(destination, name);
-      };
-
-      // Capture links before the site's own handlers can open the original destination.
-      doc.addEventListener("click", (event) => {
-        const link = event.target && event.target.closest ? event.target.closest("a[href]") : null;
-        if (!link || event.defaultPrevented || event.button !== 0) return;
-        const target = (link.getAttribute("target") || "").trim().toLowerCase();
-        if (target === "_self" || target === "_parent" || target === "_top") return;
-        if (target || link.hasAttribute("target")) {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          openLink(link, link.getAttribute("target") || "_blank");
-        }
-      }, true);
-
-      // Middle-click always creates a new tab/window; proxy it even without target="_blank".
-      doc.addEventListener("auxclick", (event) => {
-        if (event.button !== 1) return;
-        const link = event.target && event.target.closest ? event.target.closest("a[href]") : null;
-        if (!link) return;
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        openLink(link, "_blank");
-      }, true);
-
-      // Rewrite links as they are inserted or changed, covering scripted/dynamic link lists.
-      const rewriteLinks = (root) => {
-        const nodes = [];
-        if (root && root.matches && root.matches("a[target]")) nodes.push(root);
-        if (root && root.querySelectorAll) nodes.push(...root.querySelectorAll("a[target]"));
-        for (const link of nodes) {
-          const target = (link.getAttribute("target") || "").toLowerCase();
-          if (target && target !== "_self" && link.href) {
-            const next = proxyUrl(link.href, win.location.href);
-            if (link.href !== next) link.href = next;
-          }
-        }
-      };
-      rewriteLinks(doc);
-      const observer = new win.MutationObserver((mutations) => {
-        for (const mutation of mutations) {
-          if (mutation.type === "attributes") rewriteLinks(mutation.target);
-          for (const node of mutation.addedNodes || []) rewriteLinks(node);
-        }
-      });
-      observer.observe(doc.documentElement || doc, {
-        subtree: true,
-        childList: true,
-        attributes: true,
-        attributeFilter: ["href", "target"]
-      });
-
-      // Forms targeting a new context must submit to the UV URL too.
-      doc.addEventListener("submit", (event) => {
-        const form = event.target;
-        if (!form || !form.target || form.target.toLowerCase() === "_self") return;
-        form.action = proxyUrl(form.action || win.location.href, win.location.href);
-      }, true);
-
-      return true;
-    } catch (e) {
-      // During cross-origin transitions the document may not be readable yet.
-      return false;
-    }
-  }
-
-  frame.addEventListener("load", () => {
-    installPopupProxy();
-    if (popupPatchTimer) clearInterval(popupPatchTimer);
-    popupPatchTimer = setInterval(installPopupProxy, 500);
-  });
-
   /* ===== load the site ===== */
   const frameLooksBroken = () => {
     try {
@@ -410,7 +298,12 @@ const DEFAULT_PUBLIC_WISPS = [
 
   function loadSite() {
     return new Promise((resolve) => {
-      const target = __uv$config.prefix + __uv$config.encodeUrl(TARGET);
+      const target = new URL(__uv$config.prefix + __uv$config.encodeUrl(TARGET), location.href).href;
+      const servicePrefix = new URL(__uv$config.prefix, location.href).href;
+      if (!target.startsWith(servicePrefix)) {
+        resolve("invalid-proxy-url");
+        return;
+      }
       let done = false, firstSeen = 0;
       let oldDoc = null;
       try { oldDoc = frame.contentDocument; } catch (e) {}
@@ -423,7 +316,6 @@ const DEFAULT_PUBLIC_WISPS = [
         let href = "", doc = null;
         try { href = frame.contentWindow.location.href; doc = frame.contentDocument; } catch (e) { return; }
         if (!doc || doc === oldDoc || !href || href === "about:blank") return;   // still the old/blank page
-        installPopupProxy();
         if (!firstSeen) firstSeen = Date.now();
         if (frameLooksBroken()) { finish("broken"); return; }
         const started = doc.readyState !== "loading" || (doc.body && doc.body.children.length > 0);
