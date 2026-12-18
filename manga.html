@@ -159,48 +159,19 @@ const DEFAULT_PUBLIC_WISPS = [
 
   /* ===== Ultraviolet service worker ===== */
   async function registerSW() {
-    if (!("serviceWorker" in navigator)) {
-      throw new Error("Service workers are not supported in this browser.");
-    }
-    if (!window.isSecureContext) {
-      throw new Error("Ultraviolet requires HTTPS (or localhost) for service workers.");
-    }
-
-    const prefix = __uv$config.prefix;
-    if (typeof prefix !== "string" || !prefix.startsWith("/") || !prefix.endsWith("/")) {
-      throw new Error("Invalid Ultraviolet prefix: expected a root path ending in '/'.");
-    }
-
-    const expectedScope = new URL(prefix, location.origin).href;
-    const reg = await navigator.serviceWorker.register("/uv-sw.js", {
-      scope: prefix,
-      updateViaCache: "none"
-    });
-
-    if (reg.scope !== expectedScope) {
-      throw new Error("Service worker scope mismatch. Expected " + expectedScope + " but got " + reg.scope);
-    }
-
-    // Wait for this /service/ registration itself. Do not use navigator.serviceWorker.ready
-    // or check navigator.serviceWorker.controller here: manga.html is outside /service/.
-    let worker = reg.active || reg.waiting || reg.installing;
-    if (!worker) throw new Error("Ultraviolet service worker registration has no worker.");
-
-    if (worker.state !== "activated") {
-      await withTimeout(new Promise((resolve, reject) => {
+    if (!("serviceWorker" in navigator)) throw new Error("Service workers are not supported in this browser.");
+    const reg = await navigator.serviceWorker.register("/uv-sw.js", { scope: __uv$config.prefix, updateViaCache: "none" });
+    // wait for THIS registration to activate (navigator.serviceWorker.ready would never resolve: scope is /service/)
+    const worker = reg.installing || reg.waiting || reg.active;
+    if (worker && worker.state !== "activated") {
+      await new Promise((resolve, reject) => {
         const check = () => {
           if (worker.state === "activated") resolve();
-          else if (worker.state === "redundant") reject(new Error("Ultraviolet service worker became redundant."));
+          else if (worker.state === "redundant") reject(new Error("Service worker became redundant"));
         };
         worker.addEventListener("statechange", check);
         check();
-      }), 15000, "Ultraviolet service worker activation");
-    }
-
-    // Refresh the reference in case the browser promoted an installing worker.
-    worker = reg.active || worker;
-    if (worker.state !== "activated") {
-      throw new Error("Ultraviolet service worker did not reach the activated state.");
+      });
     }
   }
 
@@ -296,14 +267,62 @@ const DEFAULT_PUBLIC_WISPS = [
     try { const b = frame.contentDocument.getElementById("errorTrace"); return b ? b.value : ""; } catch (e) { return ""; }
   };
 
+  // Keep Weeb Central's own navigation inside Ultraviolet. UV normally rewrites
+  // these links itself; this capture-phase guard covers links/forms the site adds
+  // dynamically or leaves as absolute https://weebcentral.com URLs.
+  function installWeebCentralNavigationGuard() {
+    try {
+      const win = frame.contentWindow;
+      const doc = frame.contentDocument;
+      if (!win || !doc || !doc.documentElement) return;
+      if (doc.documentElement.dataset.geekedUvNavGuard === "1") return;
+      doc.documentElement.dataset.geekedUvNavGuard = "1";
+
+      const isWeebCentral = (url) =>
+        (url.protocol === "https:" || url.protocol === "http:") &&
+        (url.hostname === "weebcentral.com" || url.hostname.endsWith(".weebcentral.com"));
+
+      const proxiedUrl = (url) =>
+        __uv$config.prefix + __uv$config.encodeUrl(url.href);
+
+      doc.addEventListener("click", (event) => {
+        const link = event.target && event.target.closest
+          ? event.target.closest("a[href]")
+          : null;
+        if (!link || event.defaultPrevented) return;
+
+        let url;
+        try { url = new URL(link.href, win.location.href); } catch (e) { return; }
+        if (!isWeebCentral(url)) return;
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        const destination = proxiedUrl(url);
+        if (link.target && link.target.toLowerCase() === "_blank") {
+          win.open(destination, "_blank", "noopener");
+        } else {
+          win.location.href = destination;
+        }
+      }, true);
+
+      doc.addEventListener("submit", (event) => {
+        const form = event.target;
+        if (!form || !form.action) return;
+        let url;
+        try { url = new URL(form.action, win.location.href); } catch (e) { return; }
+        if (!isWeebCentral(url)) return;
+        form.action = proxiedUrl(url);
+      }, true);
+    } catch (e) {
+      // The guard is best-effort; UV's own client rewriting remains the primary handler.
+    }
+  }
+
+  frame.addEventListener("load", installWeebCentralNavigationGuard);
+
   function loadSite() {
     return new Promise((resolve) => {
-      const target = new URL(__uv$config.prefix + __uv$config.encodeUrl(TARGET), location.href).href;
-      const servicePrefix = new URL(__uv$config.prefix, location.href).href;
-      if (!target.startsWith(servicePrefix)) {
-        resolve("invalid-proxy-url");
-        return;
-      }
+      const target = __uv$config.prefix + __uv$config.encodeUrl(TARGET);
       let done = false, firstSeen = 0;
       let oldDoc = null;
       try { oldDoc = frame.contentDocument; } catch (e) {}
@@ -316,6 +335,7 @@ const DEFAULT_PUBLIC_WISPS = [
         let href = "", doc = null;
         try { href = frame.contentWindow.location.href; doc = frame.contentDocument; } catch (e) { return; }
         if (!doc || doc === oldDoc || !href || href === "about:blank") return;   // still the old/blank page
+        installWeebCentralNavigationGuard();
         if (!firstSeen) firstSeen = Date.now();
         if (frameLooksBroken()) { finish("broken"); return; }
         const started = doc.readyState !== "loading" || (doc.body && doc.body.children.length > 0);
