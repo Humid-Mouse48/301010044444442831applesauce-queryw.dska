@@ -255,69 +255,146 @@ const DEFAULT_PUBLIC_WISPS = [
     return list;
   }
 
-  /* ===== keep popup/new-tab navigation inside Ultraviolet ===== */
+  /* ===== force every iframe popup/new-tab navigation through Ultraviolet ===== */
+  let popupPatchTimer = null;
+  let popupPatchedWindow = null;
+
   function installPopupProxy() {
     try {
       const win = frame.contentWindow;
       const doc = frame.contentDocument;
-      if (!win || !doc || win.__geekedPopupProxyInstalled) return;
-      win.__geekedPopupProxyInstalled = true;
+      if (!win || !doc) return false;
 
-      const nativeOpen = win.open.bind(win);
       const prefix = new URL(__uv$config.prefix, location.href).pathname;
-
-      function proxiedDestination(raw) {
-        if (raw == null || String(raw).trim() === '') return 'about:blank';
+      const proxyUrl = (raw, base) => {
+        if (raw == null || String(raw).trim() === "") return "about:blank";
         const value = String(raw).trim();
-        if (/^(about:|javascript:|data:|blob:)/i.test(value)) return value;
+        if (/^(about:|javascript:|data:|blob:|mailto:|tel:)/i.test(value)) return value;
+
         let destination;
-        try { destination = new URL(value, win.location.href); }
+        try { destination = new URL(value, base || win.location.href); }
         catch (e) { return value; }
 
-        // A link already inside this Ultraviolet session must not be encoded twice.
+        if (destination.protocol !== "http:" && destination.protocol !== "https:") return value;
+
+        // Keep URLs already encoded by this UV instance unchanged.
         if (destination.origin === location.origin && destination.pathname.startsWith(prefix)) {
           return destination.href;
         }
-        if (destination.protocol !== 'http:' && destination.protocol !== 'https:') return value;
-        return __uv$config.prefix + __uv$config.encodeUrl(destination.href);
-      }
-
-      win.open = function(url, name, features) {
-        const destination = proxiedDestination(url);
-        return nativeOpen(destination, name || '_blank', features);
+        return new URL(__uv$config.prefix + __uv$config.encodeUrl(destination.href), location.href).href;
       };
 
-      // Catch normal links and forms that request a separate browsing context.
-      doc.addEventListener('click', (event) => {
-        const link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
-        if (!link) return;
-        const target = (link.getAttribute('target') || '').toLowerCase();
-        if (target !== '_blank') return;
-        if (event.defaultPrevented || event.button !== 0) return;
-        event.preventDefault();
-        nativeOpen(proxiedDestination(link.href), '_blank');
+      // Patch window.open and reapply it if the site overwrites it later.
+      if (popupPatchedWindow !== win || !win.__geekedOriginalOpen) {
+        const originalOpen = win.open.bind(win);
+        try {
+          Object.defineProperty(win, "__geekedOriginalOpen", {
+            configurable: true,
+            value: originalOpen
+          });
+        } catch (e) { win.__geekedOriginalOpen = originalOpen; }
+
+        const patchedOpen = function(url, target, features) {
+          const destination = proxyUrl(url, win.location.href);
+          return originalOpen(destination, target && target !== "" ? target : "_blank", features);
+        };
+        try {
+          Object.defineProperty(win, "open", {
+            configurable: true,
+            writable: true,
+            value: patchedOpen
+          });
+        } catch (e) { win.open = patchedOpen; }
+        popupPatchedWindow = win;
+      } else {
+        const originalOpen = win.__geekedOriginalOpen;
+        if (win.open !== originalOpen && !win.open.__geekedProxyWrapper) {
+          const patchedOpen = function(url, target, features) {
+            return originalOpen(proxyUrl(url, win.location.href), target || "_blank", features);
+          };
+          patchedOpen.__geekedProxyWrapper = true;
+          win.open = patchedOpen;
+        }
+      }
+
+      if (doc.__geekedProxyListenersInstalled) return true;
+      doc.__geekedProxyListenersInstalled = true;
+
+      const openLink = (link, target) => {
+        const destination = proxyUrl(link.href, win.location.href);
+        const name = target && target !== "_self" ? target : "_blank";
+        win.__geekedOriginalOpen(destination, name);
+      };
+
+      // Capture links before the site's own handlers can open the original destination.
+      doc.addEventListener("click", (event) => {
+        const link = event.target && event.target.closest ? event.target.closest("a[href]") : null;
+        if (!link || event.defaultPrevented || event.button !== 0) return;
+        const target = (link.getAttribute("target") || "").trim().toLowerCase();
+        if (target === "_self" || target === "_parent" || target === "_top") return;
+        if (target || link.hasAttribute("target")) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          openLink(link, link.getAttribute("target") || "_blank");
+        }
       }, true);
 
-      doc.addEventListener('auxclick', (event) => {
+      // Middle-click always creates a new tab/window; proxy it even without target="_blank".
+      doc.addEventListener("auxclick", (event) => {
         if (event.button !== 1) return;
-        const link = event.target && event.target.closest ? event.target.closest('a[href]') : null;
-        if (!link || (link.getAttribute('target') || '').toLowerCase() !== '_blank') return;
+        const link = event.target && event.target.closest ? event.target.closest("a[href]") : null;
+        if (!link) return;
         event.preventDefault();
-        nativeOpen(proxiedDestination(link.href), '_blank');
+        event.stopImmediatePropagation();
+        openLink(link, "_blank");
       }, true);
 
-      doc.addEventListener('submit', (event) => {
+      // Rewrite links as they are inserted or changed, covering scripted/dynamic link lists.
+      const rewriteLinks = (root) => {
+        const nodes = [];
+        if (root && root.matches && root.matches("a[target]")) nodes.push(root);
+        if (root && root.querySelectorAll) nodes.push(...root.querySelectorAll("a[target]"));
+        for (const link of nodes) {
+          const target = (link.getAttribute("target") || "").toLowerCase();
+          if (target && target !== "_self" && link.href) {
+            const next = proxyUrl(link.href, win.location.href);
+            if (link.href !== next) link.href = next;
+          }
+        }
+      };
+      rewriteLinks(doc);
+      const observer = new win.MutationObserver((mutations) => {
+        for (const mutation of mutations) {
+          if (mutation.type === "attributes") rewriteLinks(mutation.target);
+          for (const node of mutation.addedNodes || []) rewriteLinks(node);
+        }
+      });
+      observer.observe(doc.documentElement || doc, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ["href", "target"]
+      });
+
+      // Forms targeting a new context must submit to the UV URL too.
+      doc.addEventListener("submit", (event) => {
         const form = event.target;
-        if (!form || (form.getAttribute('target') || '').toLowerCase() !== '_blank') return;
-        // Rewrite only the destination; the browser still performs the original GET/POST.
-        form.action = proxiedDestination(form.action || win.location.href);
+        if (!form || !form.target || form.target.toLowerCase() === "_self") return;
+        form.action = proxyUrl(form.action || win.location.href, win.location.href);
       }, true);
+
+      return true;
     } catch (e) {
-      // The page may briefly be cross-origin while the proxy is navigating.
+      // During cross-origin transitions the document may not be readable yet.
+      return false;
     }
   }
 
-  frame.addEventListener('load', () => setTimeout(installPopupProxy, 0));
+  frame.addEventListener("load", () => {
+    installPopupProxy();
+    if (popupPatchTimer) clearInterval(popupPatchTimer);
+    popupPatchTimer = setInterval(installPopupProxy, 500);
+  });
 
   /* ===== load the site ===== */
   const frameLooksBroken = () => {
