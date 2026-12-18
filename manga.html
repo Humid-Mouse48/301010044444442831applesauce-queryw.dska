@@ -267,59 +267,6 @@ const DEFAULT_PUBLIC_WISPS = [
     try { const b = frame.contentDocument.getElementById("errorTrace"); return b ? b.value : ""; } catch (e) { return ""; }
   };
 
-  // Keep Weeb Central's own navigation inside Ultraviolet. UV normally rewrites
-  // these links itself; this capture-phase guard covers links/forms the site adds
-  // dynamically or leaves as absolute https://weebcentral.com URLs.
-  function installWeebCentralNavigationGuard() {
-    try {
-      const win = frame.contentWindow;
-      const doc = frame.contentDocument;
-      if (!win || !doc || !doc.documentElement) return;
-      if (doc.documentElement.dataset.geekedUvNavGuard === "1") return;
-      doc.documentElement.dataset.geekedUvNavGuard = "1";
-
-      const isWeebCentral = (url) =>
-        (url.protocol === "https:" || url.protocol === "http:") &&
-        (url.hostname === "weebcentral.com" || url.hostname.endsWith(".weebcentral.com"));
-
-      const proxiedUrl = (url) =>
-        __uv$config.prefix + __uv$config.encodeUrl(url.href);
-
-      doc.addEventListener("click", (event) => {
-        const link = event.target && event.target.closest
-          ? event.target.closest("a[href]")
-          : null;
-        if (!link || event.defaultPrevented) return;
-
-        let url;
-        try { url = new URL(link.href, win.location.href); } catch (e) { return; }
-        if (!isWeebCentral(url)) return;
-
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        const destination = proxiedUrl(url);
-        if (link.target && link.target.toLowerCase() === "_blank") {
-          win.open(destination, "_blank", "noopener");
-        } else {
-          win.location.href = destination;
-        }
-      }, true);
-
-      doc.addEventListener("submit", (event) => {
-        const form = event.target;
-        if (!form || !form.action) return;
-        let url;
-        try { url = new URL(form.action, win.location.href); } catch (e) { return; }
-        if (!isWeebCentral(url)) return;
-        form.action = proxiedUrl(url);
-      }, true);
-    } catch (e) {
-      // The guard is best-effort; UV's own client rewriting remains the primary handler.
-    }
-  }
-
-  frame.addEventListener("load", installWeebCentralNavigationGuard);
-
   function loadSite() {
     return new Promise((resolve) => {
       const target = __uv$config.prefix + __uv$config.encodeUrl(TARGET);
@@ -335,7 +282,6 @@ const DEFAULT_PUBLIC_WISPS = [
         let href = "", doc = null;
         try { href = frame.contentWindow.location.href; doc = frame.contentDocument; } catch (e) { return; }
         if (!doc || doc === oldDoc || !href || href === "about:blank") return;   // still the old/blank page
-        installWeebCentralNavigationGuard();
         if (!firstSeen) firstSeen = Date.now();
         if (frameLooksBroken()) { finish("broken"); return; }
         const started = doc.readyState !== "loading" || (doc.body && doc.body.children.length > 0);
