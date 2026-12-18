@@ -363,7 +363,7 @@ button:hover:not(:disabled){background:var(--season-panel-hover);color:var(--sea
   <div id="prrow"><input id="preason" maxlength="200" placeholder="Reason (optional, the person will see it)" autocomplete="off"></div>
   <div id="ptmod"><select id="ptsel" aria-label="Timeout length"><option value="5">5 minutes</option><option value="60">1 hour</option><option value="1440">1 day</option><option value="4320">3 days</option><option value="10080">1 week</option></select><button id="ptbtn">Time out</button><button id="ptclear">Remove timeout</button></div>
   <p id="pbaninfo"></p>
-  <div id="pbanrow"><button id="pbanbtn">Ban permanently</button><button id="pbanclear">Remove ban</button></div>
+  <div id="pbanrow"><button id="pbanbtn">Ban permanently</button><button id="pbanclear">Unban</button></div>
   <div id="prstrow"><button id="prstbtn">Reset username</button><button id="prprbtn">Reset picture, banner and bio</button></div>
   <div class="row" style="justify-content:center"><button id="pmsg">Message</button><button id="pedit">Edit profile</button><button id="pclose">Close</button></div>
 </div></div>
@@ -654,7 +654,7 @@ function showProfile(uid, fresh) {
   const mine = uid === me.id;
   paintBanner($("pbanner"), uid);
   $("pav").replaceChildren(avatar(uid));
-  $("pname").textContent = p.username + (mine ? " (you)" : ""); { const bd = badge(uid); if (bd) $("pname").append(bd); }
+  $("pname").textContent = p.username + (mine ? " (you)" : "") + (isBanned(uid) ? " ❌" : ""); { const bd = badge(uid); if (bd) $("pname").append(bd); }
   $("pbio").textContent = p.bio || "No bio yet.";
   $("pemail").style.display = isOwner && emails[uid] ? "block" : "none"; $("pemail").textContent = emails[uid] || ""; $("pemail").title = realNames[uid] || "";
   $("pmsg").style.display = mine ? "none" : ""; $("pedit").style.display = mine ? "" : "none";
@@ -678,7 +678,7 @@ function showProfile(uid, fresh) {
   const canBan = isOwner && !mine && roles[uid] !== "owner";
   $("pbanrow").style.display = canBan ? "flex" : "none";
   const isBannedNow = isBanned(uid);
-  $("pbaninfo").style.display = isBannedNow ? "block" : "none"; $("pbaninfo").textContent = isBannedNow ? "Banned from chatting and DMs" + (reasonOf("ban", uid) ? " — " + reasonOf("ban", uid) : "") : "";
+  $("pbaninfo").style.display = isBannedNow ? "block" : "none"; $("pbaninfo").textContent = isBannedNow ? "❌ Banned from chatting and DMs" + (reasonOf("ban", uid) ? " — " + reasonOf("ban", uid) : "") : "";
   $("pbanbtn").style.display = isBannedNow ? "none" : ""; $("pbanclear").style.display = isBannedNow ? "" : "none";
   $("pbanbtn").onclick = () => setBan(uid, true);
   $("pbanclear").onclick = () => setBan(uid, false);
@@ -810,7 +810,7 @@ function renderMembers() {
     if (!members.length) return;
     $("ml").append(h("div", "lbl", g.label + " — " + members.length));
     members.forEach(p => {
-      const r = h("div", "mrow"); if (isOwner) { const t = [realNames[p.id], emails[p.id]].filter(Boolean).join(" — "); if (t) r.title = t; } const nm = h("div", "mname"); nm.append(h("span", "", p.username + (p.id === me.id ? " (you)" : "") + (timedOutUntil(p.id) ? " ⏳" : "") + (isBanned(p.id) ? " 🚫" : ""))); if (isOwner && emails[p.id]) { const em = h("small", "memail", emails[p.id]); if (realNames[p.id]) em.title = realNames[p.id]; nm.append(em); } r.append(avatar(p.id), nm);
+      const r = h("div", "mrow"); if (isOwner) { const t = [realNames[p.id], emails[p.id]].filter(Boolean).join(" — "); if (t) r.title = t; } const nm = h("div", "mname"); nm.append(h("span", "", p.username + (p.id === me.id ? " (you)" : "") + (timedOutUntil(p.id) ? " ⏳" : "") + (isBanned(p.id) ? " ❌" : ""))); if (isOwner && emails[p.id]) { const em = h("small", "memail", emails[p.id]); if (realNames[p.id]) em.title = realNames[p.id]; nm.append(em); } r.append(avatar(p.id), nm);
       { const bd = badge(p.id); if (bd) r.append(bd); }
       r.onclick = () => showProfile(p.id);
       $("ml").append(r);
