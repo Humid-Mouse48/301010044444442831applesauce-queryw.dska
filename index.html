@@ -613,6 +613,14 @@ html[data-menu-size="large"] .nav-btn .chat-icon { width: 19px; height: 19px; }
 .hue-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid rgba(0,0,0,.45);box-shadow:0 2px 8px rgba(0,0,0,.5);}
 .hue-slider::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid rgba(0,0,0,.45);box-shadow:0 2px 8px rgba(0,0,0,.5);}
 .hue-slider:focus-visible{box-shadow:0 0 0 3px rgba(var(--season-accent-rgb),.35);}
+.color-picker-2d{display:grid;gap:12px;width:100%;}
+.color-sv-area{position:relative;width:100%;height:154px;border-radius:12px;overflow:hidden;cursor:crosshair;touch-action:none;background-color:hsl(150,100%,50%);background-image:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,transparent);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 4px rgba(0,0,0,.2);}
+.color-sv-area:focus-visible{outline:2px solid var(--season-accent);outline-offset:3px;}
+.color-sv-pointer{position:absolute;width:16px;height:16px;border:2px solid white;border-radius:50%;box-shadow:0 1px 5px #000,0 0 0 1px rgba(0,0,0,.55);transform:translate(-50%,-50%);left:100%;top:0;pointer-events:none;}
+.color-hue-row{display:flex;align-items:center;gap:10px;}
+.color-preview{width:34px;height:34px;flex:0 0 auto;border-radius:9px;border:1px solid rgba(255,255,255,.28);background:#00ff99;}
+.color-hue-slider{flex:1;}
+
 </style>
 <style id="site-bg-ui-css">
 .bg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
@@ -657,6 +665,8 @@ html[data-ui="desktop"] #themeMenu {
 
 .dk-desktop { position: fixed; inset: 0 0 var(--tb-h) 0; z-index: 1; overflow: hidden; }
 .dk-icons { position: absolute; inset: 0; }
+.dk-desktop, .dk-icons, .dk-icon, .dk-icon * { -webkit-user-select: none; user-select: none; }
+.dk-icon { -webkit-user-drag: none; }
 .dk-icon {
   position: absolute; touch-action: none; appearance: none; font: inherit; border: 1px solid transparent; background: transparent; cursor: default;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 7px;
@@ -710,7 +720,8 @@ html[data-ui="desktop"] #themeMenu {
 .dk-wb:focus-visible { outline: 2px solid var(--season-accent); outline-offset: -2px; }
 .dk-body { flex: 1; min-height: 0; position: relative; background: var(--season-bg); }
 .dk-body iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--season-bg); }
-html.dk-dragging .dk-body iframe { pointer-events: none; }
+html.dk-dragging .dk-body iframe { pointer-events: none !important; }
+html.dk-dragging * { cursor: inherit !important; }
 html.dk-dragging, html.dk-dragging * { user-select: none !important; -webkit-user-select: none !important; }
 .dk-rz { position: absolute; z-index: 3; touch-action: none; }
 .dk-rz[data-d="n"]  { left: 10px; right: 10px; top: 0; height: 5px; cursor: ns-resize; }
@@ -975,6 +986,24 @@ html[data-ui="classic"][data-menu-pos="top"][data-nav-labels="text"] .topbar .na
   }
 }
 </style>
+
+<style id="desktop-wallpaper-presets">
+html[data-ui="desktop"] #themeMenu .set-panel[data-panel="theme"] .theme-block:first-child .theme-cat { font-size:0; }
+html[data-ui="desktop"] #themeMenu .set-panel[data-panel="theme"] .theme-block:first-child .theme-cat::after { content:"Theme presets"; font-size:10.5px; }
+.dk-wallpaper-block { display:none; }
+html[data-ui="desktop"] .dk-wallpaper-block { display:block; }
+.dk-wallpaper-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.dk-wallpaper-choice { min-width:0; display:flex; flex-direction:column; gap:5px; padding:5px; border:1px solid var(--season-border-soft); border-radius:10px; color:var(--season-text); background:var(--season-panel); font:inherit; font-size:11px; cursor:pointer; }
+.dk-wallpaper-choice:hover,.dk-wallpaper-choice.active { border-color:var(--season-accent); background:var(--season-panel-hover); }
+.dk-wallpaper-preview { display:block; width:100%; aspect-ratio:16/9; border-radius:6px; background-size:cover; background-position:center; background-color:#17243a; }
+ .dk-wallpaper-default { background-image:radial-gradient(ellipse at 72% 38%,rgba(var(--season-accent-rgb,0,255,153),.62) 0,rgba(var(--season-accent-rgb,0,255,153),.08) 38%,transparent 68%),radial-gradient(ellipse at 18% 90%,rgba(var(--season-accent-rgb,0,255,153),.22),transparent 48%),linear-gradient(135deg,var(--season-bg,#071323),var(--season-panel-2,#101b35) 55%,#070b16); }
+.dk-wallpaper-blue { background-image:url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSi1yUDGet7P6YNxkBhrJcdxv_yJODlnkglaaJG1rLy0w&s=10"),radial-gradient(ellipse at 68% 48%,rgba(82,166,255,.95),transparent 48%),linear-gradient(135deg,#071a3d,#123c83 52%,#050d25); }
+.dk-wallpaper-pink { background-image:url("https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/3cd00a37-abf7-433a-ad86-1e79c1b2a8b2/derygr3-0fbca284-22d3-44b6-ad27-37ab2c40dea9.png/v1/fill/w_1280,h_800,q_80,strp/windows_11_pink_color_default_wallpaper_by_theekshananirmal_derygr3-fullview.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9ODAwIiwicGF0aCI6Ii9mLzNjZDAwYTM3LWFiZjctNDMzYS1hZDg2LTFlNzljMWIyYThiMi9kZXJ5Z3IzLTBmYmNhMjg0LTIyZDMtNDRiNi1hZDI3LTM3YWIyYzQwZGVhOS5wbmciLCJ3aWR0aCI6Ijw9MTI4MCJ9XV0sImF1ZCI6WyJ1cm46c2VydmljZTppbWFnZS5vcGVyYXRpb25zIl19.T4uRLqvzFADYhImucW_MsBWikioXvr4OGVdQMVHbBp0"),radial-gradient(ellipse at 68% 48%,rgba(255,190,220,.95),transparent 49%),linear-gradient(135deg,#32112f,#8c326f 52%,#160d29); }
+.dk-wallpaper-dark { background-image:url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQMH7Zh7xld5hXK58DZKv7o-pJ4fdMiBRVvhGNGSU06yA&s=10"),radial-gradient(ellipse at 68% 48%,rgba(92,124,176,.55),transparent 49%),linear-gradient(135deg,#030711,#101d35 52%,#02040a); }
+.dk-wallpaper-dark-alt { background-image:url("https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/3cd00a37-abf7-433a-ad86-1e79c1b2a8b2/derygqg-b8993086-4f34-40c9-bd18-938768dcbb26.png/v1/fill/w_1280,h_800,q_80,strp/windows_11_dark_color_default_wallpaper_free_by_theekshananirmal_derygqg-fullview.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9ODAwIiwicGF0aCI6Ii9mLzNjZDAwYTM3LWFiZjctNDMzYS1hZDg2LTFlNzljMWIyYThiMi9kZXJ5Z3FnLWI4OTkzMDg2LTRmMzQtNDBjOS1iZDE4LTkzODc2OGRjYmIyNi5wbmciLCJ3aWR0aCI6Ijw9MTI4MCJ9XV0sImF1ZCI6WyJ1cm46c2VydmljZTppbWFnZS5vcGVyYXRpb25zIl19.uUcAwcCimVxLI6lwOuY1kzp8GU5voIGFM_VhN9KZpeg"),linear-gradient(135deg,#030711,#101d35 52%,#02040a); }
+.dk-wallpaper-extra { background-image:url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSHePk0D62i7QTesEpin8rl0a5Rmb7Q16YY-3X5-aP9-g&s=10"),linear-gradient(135deg,#14243a,#526b8b,#101827); }
+.dk-desktop { background-color:var(--season-bg,#071323); background-image:radial-gradient(ellipse at 72% 38%,rgba(var(--season-accent-rgb,0,255,153),.62) 0,rgba(var(--season-accent-rgb,0,255,153),.08) 38%,transparent 68%),radial-gradient(ellipse at 18% 90%,rgba(var(--season-accent-rgb,0,255,153),.22),transparent 48%),linear-gradient(135deg,var(--season-bg,#071323),var(--season-panel-2,#101b35) 55%,#070b16); background-size:cover; background-position:center; }
+</style>
 <style id="desktop-wallpaper-icons">
 html[data-ui="desktop"] .dk-icon { color: #fff; border-radius: 8px; gap: 5px; }
 html[data-ui="desktop"] .dk-icon .dk-tile {
@@ -1051,6 +1080,17 @@ html[data-ui="desktop"] #gamesChooser {
   padding: clamp(72px, 12vh, 110px) 20px 24px;
 }
 </style>
+<style>
+.dk-marquee { position:absolute; z-index:2; pointer-events:none; box-sizing:border-box; border:1px solid rgba(var(--season-accent-rgb,0,255,153),.9); background:rgba(var(--season-accent-rgb,0,255,153),.18); }
+.dk-marquee[hidden] { display:none; }
+</style>
+<style>
+.dk-snap-preview { position:absolute; pointer-events:none; z-index:1000; border:2px solid var(--season-accent); border-radius:14px; background:rgba(var(--season-accent-rgb),.18); box-shadow:inset 0 0 24px rgba(var(--season-accent-rgb),.12); }
+.dk-snap-preview[hidden] { display:none !important; }
+.dk-start-foot .dk-foot-btns { display:flex; gap:6px; }
+.dk-tb { cursor:grab; }
+.dk-dragging .dk-tb { cursor:grabbing; }
+</style>
 </head>
 <body>
 
@@ -1085,10 +1125,10 @@ html[data-ui="desktop"] #gamesChooser {
         </div>
       </section>
       <section class="theme-block cat-default">
-        <div class="theme-cat">Custom hue</div>
-        <div class="hue-row">
-          <span class="hue-orb" id="hueOrb" aria-hidden="true"></span>
-          <input class="hue-slider" id="hueSlider" type="range" min="0" max="360" step="1" value="150" aria-label="Custom hue">
+        <div class="theme-cat">Custom theme color</div>
+        <div class="color-picker-2d" id="colorPicker2d" role="group" aria-label="Custom theme color picker">
+          <div class="color-sv-area" id="colorSvArea" tabindex="0" role="slider" aria-label="Color saturation and brightness" aria-valuemin="0" aria-valuemax="100"><span class="color-sv-pointer" id="colorSvPointer"></span></div>
+          <div class="color-hue-row"><span class="color-preview" id="colorPreview"></span><input class="hue-slider color-hue-slider" id="colorHueSlider" type="range" min="0" max="360" step="1" value="150" aria-label="Color hue"></div>
         </div>
       </section>
       <section class="theme-block cat-default">
@@ -1100,6 +1140,17 @@ html[data-ui="desktop"] #gamesChooser {
         </div>
         <input type="file" id="bgFile" accept="image/*" hidden>
         <div class="bg-err" id="bgErr"></div>
+      </section>
+      <section class="theme-block cat-default dk-wallpaper-block">
+        <div class="theme-cat">Desktop wallpapers</div>
+        <div class="dk-wallpaper-grid">
+          <button type="button" class="dk-wallpaper-choice" data-dk-wallpaper="default"><span class="dk-wallpaper-preview dk-wallpaper-default"></span><span>Default</span></button>
+          <button type="button" class="dk-wallpaper-choice" data-dk-wallpaper="blue"><span class="dk-wallpaper-preview dk-wallpaper-blue"></span><span>Windows 11</span></button>
+          <button type="button" class="dk-wallpaper-choice" data-dk-wallpaper="pink"><span class="dk-wallpaper-preview dk-wallpaper-pink"></span><span>Pink</span></button>
+          <button type="button" class="dk-wallpaper-choice" data-dk-wallpaper="dark"><span class="dk-wallpaper-preview dk-wallpaper-dark"></span><span>Dark</span></button>
+          <button type="button" class="dk-wallpaper-choice" data-dk-wallpaper="dark-alt"><span class="dk-wallpaper-preview dk-wallpaper-dark-alt"></span><span>Windows 11 Gray</span></button>
+          <button type="button" class="dk-wallpaper-choice" data-dk-wallpaper="extra"><span class="dk-wallpaper-preview dk-wallpaper-extra"></span><span>Windows 11 Bloom</span></button>
+        </div>
       </section>
       </div>
       <div class="set-panel" data-panel="layout">
@@ -1305,6 +1356,8 @@ html[data-ui="desktop"] #gamesChooser {
   document.body.appendChild(menu);
   let currentTheme = 'iconic';
   let currentHue = 150;
+  let currentSaturation = 100;
+  let currentAccentLightness = 62;
   const currentMode = 'dark';   // dark only: pages in the frame are always told 'dark'
   function seasonForToday() {
     const now = new Date(), month = now.getMonth(), day = now.getDate();
@@ -1322,45 +1375,63 @@ html[data-ui="desktop"] #gamesChooser {
     const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
     return [Math.round(f(0) * 255), Math.round(f(8) * 255), Math.round(f(4) * 255)];
   }
-  function customPalette(h) {
+  function customPalette(h, saturation = 100, accentLightness = 62) {
     return {
-      '--season-bg': `hsl(${h}, 65%, 3.5%)`,
-      '--season-bg-glow': `hsla(${h}, 100%, 60%, .14)`,
-      '--season-panel': `hsl(${h}, 50%, 8%)`,
-      '--season-panel-2': `hsl(${h}, 45%, 11%)`,
-      '--season-panel-hover': `hsl(${h}, 42%, 16%)`,
-      '--season-card': `hsl(${h}, 48%, 7%)`,
-      '--season-text': `hsl(${h}, 100%, 96%)`,
-      '--season-muted': `hsl(${h}, 25%, 68%)`,
-      '--season-accent': `hsl(${h}, 100%, 62%)`,
-      '--season-accent-rgb': hslToRgb(h, 1, .62).join(','),
-      '--season-border': `hsla(${h}, 100%, 62%, .36)`,
-      '--season-border-soft': `hsla(${h}, 45%, 82%, .18)`,
-      '--season-shadow': `hsla(${h}, 100%, 58%, .18)`,
-      '--season-overlay': `hsla(${h}, 70%, 2%, .84)`,
-      '--season-accent-border': `hsla(${h}, 100%, 62%, .48)`,
-      '--season-accent-soft': `hsla(${h}, 100%, 58%, .18)`,
-      '--secondary-color': `hsl(${h}, 100%, 62%)`,
-      '--primary-color': `hsl(${h}, 45%, 11%)`,
-      '--bg-dark': `hsl(${h}, 65%, 3.5%)`,
-      '--text-main': `hsl(${h}, 100%, 96%)`,
-      '--text-muted': `hsl(${h}, 25%, 68%)`,
+      '--season-bg': `hsl(${h}, ${saturation * .65}%, 3.5%)`,
+      '--season-bg-glow': `hsla(${h}, ${saturation}%, 60%, .14)`,
+      '--season-panel': `hsl(${h}, ${saturation * .5}%, 8%)`,
+      '--season-panel-2': `hsl(${h}, ${saturation * .45}%, 11%)`,
+      '--season-panel-hover': `hsl(${h}, ${saturation * .42}%, 16%)`,
+      '--season-card': `hsl(${h}, ${saturation * .48}%, 7%)`,
+      '--season-text': `hsl(${h}, ${Math.max(0,saturation)}%, 96%)`,
+      '--season-muted': `hsl(${h}, ${saturation * .25}%, 68%)`,
+      '--season-accent': `hsl(${h}, ${saturation}%, ${accentLightness}%)`,
+      '--season-accent-rgb': hslToRgb(h, saturation / 100, accentLightness / 100).join(','),
+      '--season-border': `hsla(${h}, ${saturation}%, ${accentLightness}%, .36)`,
+      '--season-border-soft': `hsla(${h}, ${saturation * .45}%, 82%, .18)`,
+      '--season-shadow': `hsla(${h}, ${saturation}%, 58%, .18)`,
+      '--season-overlay': `hsla(${h}, ${saturation * .7}%, 2%, .84)`,
+      '--season-accent-border': `hsla(${h}, ${saturation}%, ${accentLightness}%, .48)`,
+      '--season-accent-soft': `hsla(${h}, ${saturation}%, 58%, .18)`,
+      '--secondary-color': `hsl(${h}, ${saturation}%, ${accentLightness}%)`,
+      '--primary-color': `hsl(${h}, ${saturation * .45}%, 11%)`,
+      '--bg-dark': `hsl(${h}, ${saturation * .65}%, 3.5%)`,
+      '--text-main': `hsl(${h}, ${Math.max(0,saturation)}%, 96%)`,
+      '--text-muted': `hsl(${h}, ${saturation * .25}%, 68%)`,
       '--nav-bg': `linear-gradient(135deg, hsl(${h}, 45%, 11%), hsl(${h}, 50%, 8%))`,
       '--panel-bg': `linear-gradient(135deg, hsl(${h}, 45%, 11%), hsl(${h}, 50%, 8%) 58%, hsl(${h}, 65%, 3.5%))`,
-      '--card-bg': `hsl(${h}, 48%, 7%)`,
+      '--card-bg': `hsl(${h}, ${saturation * .48}%, 7%)`,
       '--logo-filter': Math.abs(h - 153) <= 3 ? 'none' : `hue-rotate(${Math.round(h - 153)}deg)`
     };
   }
 
+  const THEME_PALETTES = {
+    iconic: {
+      '--season-bg':'#010b0a','--season-bg-glow':'rgba(0,255,153,.12)','--season-panel':'#071912','--season-panel-2':'#0a211b','--season-panel-hover':'#103126','--season-card':'#0a1b17','--season-text':'#f4fff9','--season-muted':'#9bb8ad','--season-accent':'#00ff99','--season-accent-rgb':'0,255,153','--season-border':'rgba(0,255,153,.30)','--season-border-soft':'rgba(190,220,230,.15)','--season-shadow':'rgba(0,255,153,.14)','--logo-filter':'none'
+    },
+    october: {
+      '--season-bg':'#100904','--season-bg-glow':'rgba(255,125,30,.16)','--season-panel':'#291508','--season-panel-2':'#351b0b','--season-panel-hover':'#48230d','--season-card':'#241308','--season-text':'#fff4e8','--season-muted':'#d0a17b','--season-accent':'#ff922e','--season-accent-rgb':'255,146,46','--season-border':'rgba(255,146,46,.38)','--season-border-soft':'rgba(255,194,137,.22)','--season-shadow':'rgba(255,112,24,.20)','--logo-filter':'hue-rotate(-20deg) saturate(1.1)'
+    },
+    'november-brown': {
+      '--season-bg':'#100b07','--season-bg-glow':'rgba(174,126,82,.16)','--season-panel':'#261a11','--season-panel-2':'#342317','--season-panel-hover':'#49301e','--season-card':'#21170f','--season-text':'#fff5e9','--season-muted':'#c5a487','--season-accent':'#c18a59','--season-accent-rgb':'193,138,89','--season-border':'rgba(193,138,89,.38)','--season-border-soft':'rgba(218,190,160,.20)','--season-shadow':'rgba(170,112,62,.18)','--logo-filter':'hue-rotate(-125deg) saturate(.55) brightness(.88)'
+    },
+    'winter-blue': {
+      '--season-bg':'#06101a','--season-bg-glow':'rgba(113,195,255,.16)','--season-panel':'#0b2030','--season-panel-2':'#102b40','--season-panel-hover':'#183b54','--season-card':'#0c1d2b','--season-text':'#eff9ff','--season-muted':'#a8c9df','--season-accent':'#9bdcff','--season-accent-rgb':'155,220,255','--season-border':'rgba(155,220,255,.38)','--season-border-soft':'rgba(190,226,248,.22)','--season-shadow':'rgba(93,185,255,.18)','--logo-filter':'hue-rotate(48deg) saturate(.8) brightness(1.05)'
+    },
+    'february-pink': {
+      '--season-bg':'#150a12','--season-bg-glow':'rgba(255,142,190,.16)','--season-panel':'#2b1424','--season-panel-2':'#3a1b30','--season-panel-hover':'#512640','--season-card':'#251321','--season-text':'#fff2f8','--season-muted':'#d8a9c0','--season-accent':'#ffb6d5','--season-accent-rgb':'255,182,213','--season-border':'rgba(255,182,213,.40)','--season-border-soft':'rgba(255,211,231,.22)','--season-shadow':'rgba(255,120,178,.19)','--logo-filter':'hue-rotate(182deg) saturate(.7) brightness(1.15)'
+    }
+  };
   function stamp(doc) {
     doc.body.dataset.season = currentTheme;
     doc.documentElement.dataset.season = currentTheme;
     doc.body.dataset.mode = currentMode;
     doc.documentElement.dataset.mode = currentMode;
-    const pal = currentTheme === 'custom' ? customPalette(currentHue) : null;
+    const pal = currentTheme === 'custom' ? customPalette(currentHue, currentSaturation, currentAccentLightness) : THEME_PALETTES[currentTheme];
     [doc.documentElement, doc.body].forEach(el => {
       CUSTOM_VARS.forEach(k => {
-        if (pal) el.style.setProperty(k, pal[k]); else el.style.removeProperty(k);
+        if (pal && Object.prototype.hasOwnProperty.call(pal, k)) el.style.setProperty(k, pal[k]);
+        else el.style.removeProperty(k);
       });
     });
   }
@@ -1389,9 +1460,69 @@ html[data-ui="desktop"] #gamesChooser {
       orb.style.background = `hsl(${currentHue}, 100%, 62%)`;
       orb.classList.toggle('active', currentTheme === 'custom');
     }
+    if (typeof sync2dPicker === 'function') sync2dPicker(false);
     applyToFrame();
     try { applyBg(); } catch (e) {}
   }
+  function setCustomThemeColor(hue, saturation, lightness) {
+    currentHue = hue;
+    currentSaturation = saturation;
+    currentAccentLightness = lightness;
+    currentTheme = 'custom';
+    write(KEY_THEME, 'custom');
+    write(KEY_HUE, String(currentHue));
+    write('siteThemeSaturation', String(currentSaturation));
+    write('siteThemeLightness', String(currentAccentLightness));
+    render();
+  }
+  window.addEventListener('site-wallpaper-theme', event => {
+    const d = event.detail || {};
+    setCustomThemeColor(Number(d.hue) || 0, Number(d.saturation) || 0, Number(d.lightness) || 62);
+  });
+  menu.querySelectorAll('[data-neutral]').forEach(button => button.addEventListener('click', () => {
+    const options = { gray:[0,0,66], white:[0,0,92], black:[0,0,28] };
+    const v = options[button.dataset.neutral];
+    setCustomThemeColor(v[0], v[1], v[2]);
+  }));
+  const colorSvArea = document.getElementById('colorSvArea');
+  const colorSvPointer = document.getElementById('colorSvPointer');
+  const colorHueSlider = document.getElementById('colorHueSlider');
+  const colorPreview = document.getElementById('colorPreview');
+  let pickerSaturation = 1, pickerValue = 1;
+  function hsvToHsl(h, s, v) {
+    const l = v * (1 - s / 2);
+    const sl = l === 0 || l === 1 ? 0 : (v - l) / Math.min(l, 1 - l);
+    return [h, sl * 100, l * 100];
+  }
+  function sync2dPicker(apply = false) {
+    if (!colorSvArea) return;
+    colorSvArea.style.backgroundColor = `hsl(${currentHue},100%,50%)`;
+    if (colorSvPointer) { colorSvPointer.style.left = `${pickerSaturation * 100}%`; colorSvPointer.style.top = `${(1-pickerValue) * 100}%`; }
+    if (colorHueSlider) colorHueSlider.value = String(currentHue);
+    const rgb = hslToRgb(...hsvToHsl(currentHue, pickerSaturation, pickerValue).map((v,i)=>i===0?v:v/100));
+    if (colorPreview) colorPreview.style.background = `rgb(${rgb.join(',')})`;
+    if (apply) { const [h, sat, light] = hsvToHsl(currentHue, pickerSaturation, pickerValue); setCustomThemeColor(h, Math.round(sat), Math.max(1,Math.min(99,light))); }
+  }
+  function updateSvFromPointer(event) {
+    const rect = colorSvArea.getBoundingClientRect();
+    pickerSaturation = Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
+    pickerValue = 1-Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height));
+    sync2dPicker(true);
+  }
+  if (colorSvArea) {
+    colorSvArea.addEventListener('pointerdown', event => { colorSvArea.setPointerCapture(event.pointerId); updateSvFromPointer(event); });
+    colorSvArea.addEventListener('pointermove', event => { if (event.buttons || event.pressure > 0) updateSvFromPointer(event); });
+    colorSvArea.addEventListener('keydown', event => {
+      const step = event.shiftKey ? .05 : .01;
+      if (event.key === 'ArrowLeft') pickerSaturation=Math.max(0,pickerSaturation-step);
+      else if (event.key === 'ArrowRight') pickerSaturation=Math.min(1,pickerSaturation+step);
+      else if (event.key === 'ArrowUp') pickerValue=Math.min(1,pickerValue+step);
+      else if (event.key === 'ArrowDown') pickerValue=Math.max(0,pickerValue-step);
+      else return; event.preventDefault(); sync2dPicker(true);
+    });
+  }
+  if (colorHueSlider) colorHueSlider.addEventListener('input', () => { currentHue=Number(colorHueSlider.value); sync2dPicker(true); });
+  sync2dPicker(false);
   const LAYOUT_VALUES = { menuSize: ['small', 'default', 'large'], navLabels: ['both', 'icons', 'text'], menuPos: ['top', 'bottom', 'left', 'right'] };
   const LAYOUT_ATTR = { menuSize: 'data-menu-size', navLabels: 'data-nav-labels', menuPos: 'data-menu-pos' };
   const layout = { menuSize: 'default', navLabels: 'both', menuPos: 'top' };
@@ -1578,7 +1709,26 @@ html[data-ui="desktop"] #gamesChooser {
     write(KEY_THEME, today);
   }
   if (savedHue >= 0 && savedHue <= 360) currentHue = savedHue;
+  if (hasCustom) {
+    const ss = Math.max(0,Math.min(100,Number(read('siteThemeSaturation') ?? 100))) / 100;
+    const ll = Math.max(1,Math.min(99,Number(read('siteThemeLightness') ?? 62))) / 100;
+    const vv = ll + ss * Math.min(ll,1-ll);
+    pickerValue = Math.max(0,Math.min(1,vv));
+    pickerSaturation = pickerValue ? Math.max(0,Math.min(1,2*(1-ll/pickerValue))) : 0;
+  }
+  const savedSat = parseInt(read('siteThemeSaturation'), 10);
+  const savedLight = parseFloat(read('siteThemeLightness'));
+  if (savedSat >= 0 && savedSat <= 100) currentSaturation = savedSat;
+  if (savedLight >= 10 && savedLight <= 95) currentAccentLightness = savedLight;
   currentTheme = hasCustom ? 'custom' : (THEMES.includes(theme) ? theme : today);
+  const savedWallpaper = read('siteDesktopWallpaper');
+  const wallpaperThemeColors = { pink:[330,100,76], dark:[220,0,66], 'dark-alt':[220,0,66], blue:[210,100,68], extra:[215,70,68] };
+  if (wallpaperThemeColors[savedWallpaper]) {
+    const wc = wallpaperThemeColors[savedWallpaper];
+    currentHue = wc[0]; currentSaturation = wc[1]; currentAccentLightness = wc[2]; currentTheme = 'custom';
+    write(KEY_THEME, 'custom'); write(KEY_HUE, String(currentHue));
+    write('siteThemeSaturation', String(currentSaturation)); write('siteThemeLightness', String(currentAccentLightness));
+  }
   applyLayout();
   render();
 })();
@@ -1905,8 +2055,7 @@ html[data-ui="desktop"] #gamesChooser {
   const startMenu = el('div', 'dk-start'); startMenu.setAttribute('role', 'menu'); startMenu.setAttribute('aria-label', 'Apps');
   startMenu.innerHTML = '<div class="dk-start-top"><input class="dk-search" type="search" placeholder="Search apps" aria-label="Search apps" autocomplete="off"></div>' +
     '<div class="dk-start-sec"><div class="dk-start-head">Pinned</div><div class="dk-start-grid"></div></div>' +
-    '<div class="dk-start-foot"><span class="dk-brand"><img alt="" src="' + logoSrc + '">Geeked Sites</span><span class="dk-foot-btns">' +
-    '<button type="button" class="dk-btn primary" data-act="classic">Classic mode</button></span></div>';
+    '<div class="dk-start-foot"><span class="dk-brand"><img alt="" src="' + logoSrc + '">GeekedOS</span></div>';
   const searchBox = startMenu.querySelector('.dk-search');
   const startGrid = startMenu.querySelector('.dk-start-grid');
   APPS.forEach(app => {
@@ -1917,6 +2066,65 @@ html[data-ui="desktop"] #gamesChooser {
   });
   const ctx = el('div', 'dk-ctx'); ctx.setAttribute('role', 'menu');
   document.body.append(desktop, taskbar, startMenu, ctx);
+
+  const DK_WALLPAPER_KEY = 'siteDesktopWallpaper';
+  const DK_WALLPAPERS = {
+    default: 'default',
+    blue: 'blue',
+    pink: 'pink',
+    dark: 'dark',
+    'dark-alt': 'dark-alt',
+    extra: 'extra'
+  };
+  const DK_WALLPAPER_URLS = {
+    blue: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSi1yUDGet7P6YNxkBhrJcdxv_yJODlnkglaaJG1rLy0w&s=10',
+    pink: 'https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/3cd00a37-abf7-433a-ad86-1e79c1b2a8b2/derygr3-0fbca284-22d3-44b6-ad27-37ab2c40dea9.png/v1/fill/w_1280,h_800,q_80,strp/windows_11_pink_color_default_wallpaper_by_theekshananirmal_derygr3-fullview.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9ODAwIiwicGF0aCI6Ii9mLzNjZDAwYTM3LWFiZjctNDMzYS1hZDg2LTFlNzljMWIyYThiMi9kZXJ5Z3IzLTBmYmNhMjg0LTIyZDMtNDRiNi1hZDI3LTM3YWIyYzQwZGVhOS5wbmciLCJ3aWR0aCI6Ijw9MTI4MCJ9XV0sImF1ZCI6WyJ1cm46c2VydmljZTppbWFnZS5vcGVyYXRpb25zIl19.T4uRLqvzFADYhImucW_MsBWikioXvr4OGVdQMVHbBp0',
+    dark: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQMH7Zh7xld5hXK58DZKv7o-pJ4fdMiBRVvhGNGSU06yA&s=10',
+    'dark-alt': 'https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/3cd00a37-abf7-433a-ad86-1e79c1b2a8b2/derygqg-b8993086-4f34-40c9-bd18-938768dcbb26.png/v1/fill/w_1280,h_800,q_80,strp/windows_11_dark_color_default_wallpaper_free_by_theekshananirmal_derygqg-fullview.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9ODAwIiwicGF0aCI6Ii9mLzNjZDAwYTM3LWFiZjctNDMzYS1hZDg2LTFlNzljMWIyYThiMi9kZXJ5Z3FnLWI4OTkzMDg2LTRmMzQtNDBjOS1iZDE4LTkzODc2OGRjYmIyNi5wbmciLCJ3aWR0aCI6Ijw9MTI4MCJ9XV0sImF1ZCI6WyJ1cm46c2VydmljZTppbWFnZS5vcGVyYXRpb25zIl19.uUcAwcCimVxLI6lwOuY1kzp8GU5voIGFM_VhN9KZpeg',
+    extra: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSHePk0D62i7QTesEpin8rl0a5Rmb7Q16YY-3X5-aP9-g&s=10'
+  };
+  function desktopWallpaperLayers(key) {
+    const accent = 'radial-gradient(ellipse at 72% 34%,rgba(var(--season-accent-rgb,0,255,153),.24),transparent 58%),radial-gradient(ellipse at 15% 88%,rgba(var(--season-accent-rgb,0,255,153),.12),transparent 48%)';
+    const fallback = {
+      default: 'linear-gradient(135deg,var(--season-bg,#071323),var(--season-panel-2,#101b35) 55%,#070b16)',
+      blue: 'linear-gradient(135deg,#071a3d,#123c83 52%,#050d25)',
+      pink: 'linear-gradient(135deg,#32112f,#8c326f 52%,#160d29)',
+      dark: 'linear-gradient(135deg,#030711,#101d35 52%,#02040a)',
+      'dark-alt': 'linear-gradient(135deg,#030711,#101d35 52%,#02040a)',
+      extra: 'linear-gradient(135deg,#14243a,#526b8b,#101827)'
+    };
+    const image = DK_WALLPAPER_URLS[key];
+    return accent + ',' + (image ? 'url("' + image.replace(/"/g, '%22') + '")' : 'none') + ',' + (fallback[key] || fallback.default);
+  }
+  function applyDesktopWallpaper() {
+    let key = 'default';
+    try { key = localStorage.getItem(DK_WALLPAPER_KEY) || 'default'; } catch (e) {}
+    if (!Object.prototype.hasOwnProperty.call(DK_WALLPAPERS, key)) key = 'default';
+    desktop.style.backgroundImage = desktopWallpaperLayers(key);
+    desktop.querySelectorAll('.dk-wallpaper-choice').forEach(b => b.classList.toggle('active', b.dataset.dkWallpaper === key));
+  }
+  const wallpaperChoices = document.querySelectorAll('.dk-wallpaper-choice');
+  wallpaperChoices.forEach(b => b.addEventListener('click', () => {
+    const key = b.dataset.dkWallpaper;
+    try { localStorage.setItem(DK_WALLPAPER_KEY, key); } catch (e) {}
+    const colorMap = {
+      default: [150, 100, 62],
+      blue: [210, 100, 68],
+      pink: [330, 100, 76],
+      dark: [220, 0, 66],
+      'dark-alt': [220, 0, 66],
+      extra: [215, 70, 68]
+    };
+    const color = colorMap[key] || colorMap.default;
+    window.dispatchEvent(new CustomEvent('site-wallpaper-theme', { detail: { hue: color[0], saturation: color[1], lightness: color[2] } }));
+    applyDesktopWallpaper();
+  }));
+  applyDesktopWallpaper();
+  try {
+    const initialWallpaper = localStorage.getItem(DK_WALLPAPER_KEY);
+    const initialColors = { pink:[330,100,76], dark:[220,0,66], 'dark-alt':[220,0,66], blue:[210,100,68], extra:[215,70,68] };
+    if (initialColors[initialWallpaper]) window.dispatchEvent(new CustomEvent('site-wallpaper-theme', { detail: { hue: initialColors[initialWallpaper][0], saturation: initialColors[initialWallpaper][1], lightness: initialColors[initialWallpaper][2] } }));
+  } catch (e) {}
 
   function tick() {
     const d = new Date();
@@ -1947,7 +2155,6 @@ html[data-ui="desktop"] #gamesChooser {
     if (appBtn) { openApp(appBtn.dataset.app); setStart(false); return; }
     const act = e.target.closest('[data-act]');
     if (!act) return;
-    if (act.dataset.act === 'classic') setUI('classic');
     if (act.dataset.act === 'closeall') { closeAll(); setStart(false); }
   });
   document.addEventListener('click', e => {
@@ -2042,7 +2249,46 @@ html[data-ui="desktop"] #gamesChooser {
   });
   iconsBox.addEventListener('dblclick', e => { const b = e.target.closest('.dk-icon'); if (b && !suppressClick) openApp(b.dataset.app); });
   iconsBox.addEventListener('keydown', e => { if (e.key === 'Enter') { const b = e.target.closest('.dk-icon'); if (b) { e.preventDefault(); openApp(b.dataset.app); } } });
-  desktop.addEventListener('pointerdown', e => { if (e.target === desktop || e.target === iconsBox) select(null); });
+  const marquee = el('div', 'dk-marquee');
+  marquee.hidden = true; desktop.appendChild(marquee);
+  desktop.addEventListener('pointerdown', e => {
+    if ((e.target !== desktop && e.target !== iconsBox) || e.button !== 0 || e.pointerType === 'touch') return;
+    e.preventDefault();
+    const textSelection = window.getSelection();
+    if (textSelection && !textSelection.isCollapsed) textSelection.removeAllRanges();
+    const d = desktop.getBoundingClientRect(), sx = e.clientX, sy = e.clientY;
+    const additive = e.ctrlKey || e.metaKey;
+    const initial = new Set(additive ? Object.values(iconNodes).filter(n => n.classList.contains('selected')) : []);
+    if (!additive) select(null);
+    let active = false;
+    try { desktop.setPointerCapture(e.pointerId); } catch (_) {}
+    function move(ev) {
+      if (ev.pointerId !== e.pointerId) return;
+      if (!active && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 4) return;
+      active = true;
+      const x1 = Math.max(d.left, Math.min(sx, ev.clientX)), x2 = Math.min(d.right, Math.max(sx, ev.clientX));
+      const y1 = Math.max(d.top, Math.min(sy, ev.clientY)), y2 = Math.min(d.bottom, Math.max(sy, ev.clientY));
+      marquee.hidden = false;
+      Object.assign(marquee.style, {left:(x1-d.left)+'px', top:(y1-d.top)+'px', width:Math.max(0,x2-x1)+'px', height:Math.max(0,y2-y1)+'px'});
+      Object.values(iconNodes).forEach(n => {
+        const r = n.getBoundingClientRect();
+        const hit = r.left < x2 && r.right > x1 && r.top < y2 && r.bottom > y1;
+        n.classList.toggle('selected', initial.has(n) || hit);
+      });
+    }
+    function finish(ev) {
+      if (ev.pointerId !== e.pointerId) return;
+      marquee.hidden = true;
+      desktop.removeEventListener('pointermove', move);
+      desktop.removeEventListener('pointerup', finish);
+      desktop.removeEventListener('pointercancel', finish);
+      desktop.removeEventListener('lostpointercapture', finish);
+    }
+    desktop.addEventListener('pointermove', move);
+    desktop.addEventListener('pointerup', finish);
+    desktop.addEventListener('pointercancel', finish);
+    desktop.addEventListener('lostpointercapture', finish);
+  });
   desktop.addEventListener('contextmenu', e => {
     if (e.target.closest('.dk-win')) return;
     e.preventDefault();
@@ -2053,7 +2299,7 @@ html[data-ui="desktop"] #gamesChooser {
       showMenu([{ label: 'Open', icon: I.open, fn: () => openApp(app.id) }, pinItem(app)], e.clientX, e.clientY);
     } else {
       select(null);
-      const items = [{ label: 'Settings', icon: I.gear, fn: () => themeBtn.click() }];
+      const items = [{ label: 'Settings', icon: I.gear, fn: () => themeBtn.click() }, { label: 'Arrange icons', icon: I.win, fn: () => { iconPos = {}; write(KEY_ICONS, JSON.stringify(iconPos)); layoutIcons(); select(null); } }];
       if (wins.length) items.push({ label: 'Close all windows', icon: I.close, fn: closeAll });
       items.push({ sep: true }, { label: 'Classic mode', icon: I.win, fn: () => setUI('classic') });
       showMenu(items, e.clientX, e.clientY);
@@ -2062,44 +2308,62 @@ html[data-ui="desktop"] #gamesChooser {
 
   iconsBox.addEventListener('pointerdown', e => {
     const src = e.target.closest('.dk-icon');
-    if (!src || e.button > 0) return;
+    if (!src || e.button !== 0) return;
     const app = byId(src.dataset.app), rect = src.getBoundingClientRect();
-    const offX = e.clientX - rect.left, offY = e.clientY - rect.top, sx = e.clientX, sy = e.clientY;
-    let ghost = null;
-    try { src.setPointerCapture(e.pointerId); } catch (_) {}
+    const sx = e.clientX, sy = e.clientY, pointerId = e.pointerId;
+    const offX = sx - rect.left, offY = sy - rect.top;
+    const selected = Object.values(iconNodes).filter(n => n.classList.contains('selected'));
+    const group = selected.includes(src) ? selected : [src];
+    let ghosts = [], dragging = false;
+    try { src.setPointerCapture(pointerId); } catch (_) {}
     function start() {
-      ghost = src.cloneNode(true); ghost.classList.add('ghost'); ghost.classList.remove('selected');
-      ghost.style.cssText = 'left:' + rect.left + 'px;top:' + rect.top + 'px;width:' + rect.width + 'px;height:' + rect.height + 'px';
-      document.body.appendChild(ghost);
-      src.classList.add('drag-src'); select(src); setStart(false); closeCtx();
-      root.classList.add('dk-dragging');
+      dragging = true;
+      if (!selected.includes(src)) select(src);
+      group.forEach(n => {
+        const r = n.getBoundingClientRect(), ghost = n.cloneNode(true);
+        ghost.classList.add('ghost'); ghost.classList.remove('selected');
+        ghost.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+        document.body.appendChild(ghost); n.classList.add('drag-src');
+        ghosts.push({node:ghost, x:r.left, y:r.top, source:n});
+      });
+      setStart(false); closeCtx(); root.classList.add('dk-dragging');
     }
     const overTaskbar = y => y >= taskbar.getBoundingClientRect().top;
     function move(ev) {
-      if (!ghost) { if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return; start(); }
-      ghost.style.left = (ev.clientX - offX) + 'px'; ghost.style.top = (ev.clientY - offY) + 'px';
+      if (ev.pointerId !== pointerId) return;
+      if (!dragging) { if (Math.hypot(ev.clientX-sx, ev.clientY-sy) < 6) return; start(); }
+      ghosts.forEach(g => { g.node.style.left = (g.x+ev.clientX-sx)+'px'; g.node.style.top = (g.y+ev.clientY-sy)+'px'; });
       taskbar.classList.toggle('drop', overTaskbar(ev.clientY));
     }
     function end(ev, cancelled) {
-      src.removeEventListener('pointermove', move); src.removeEventListener('pointerup', up); src.removeEventListener('pointercancel', cancel);
-      if (!ghost) return;
-      suppressClick = true; setTimeout(() => { suppressClick = false; }, 60);
-      ghost.remove(); ghost = null;
-      src.classList.remove('drag-src'); taskbar.classList.remove('drop'); root.classList.remove('dk-dragging');
+      if (ev.pointerId !== pointerId) return;
+      src.removeEventListener('pointermove', move); src.removeEventListener('pointerup', up);
+      src.removeEventListener('pointercancel', cancel); src.removeEventListener('lostpointercapture', cancel);
+      if (!dragging) return;
+      suppressClick = true; setTimeout(() => { suppressClick = false; }, 100);
+      ghosts.forEach(g => { g.node.remove(); g.source.classList.remove('drag-src'); });
+      taskbar.classList.remove('drop'); root.classList.remove('dk-dragging');
       if (cancelled) return;
-      if (overTaskbar(ev.clientY)) { pin(app.id); return; }
+      if (overTaskbar(ev.clientY)) { group.forEach(n => pin(n.dataset.app)); return; }
       const g = grid(), d = desktop.getBoundingClientRect();
-      const c = clamp(Math.round((ev.clientX - offX - d.left - PAD) / (g.cw + GAP)), 0, g.cols - 1);
-      const r = clamp(Math.round((ev.clientY - offY - d.top - PAD) / (g.ch + GAP)), 0, g.rows - 1);
-      const old = placed[app.id], other = APPS.find(a => a.id !== app.id && placed[a.id].c === c && placed[a.id].r === r);
-      const next = Object.assign({}, placed);
-      next[app.id] = { c, r };
-      if (other) next[other.id] = old;
-      iconPos = next; write(KEY_ICONS, JSON.stringify(iconPos));
-      layoutIcons();
+      const c = clamp(Math.round((ev.clientX-offX-d.left-PAD)/(g.cw+GAP)),0,g.cols-1);
+      const r = clamp(Math.round((ev.clientY-offY-d.top-PAD)/(g.ch+GAP)),0,g.rows-1);
+      const old = placed[app.id], next = Object.assign({}, placed);
+      const ids = new Set(group.map(n => n.dataset.app));
+      const positions = group.map(n => ({id:n.dataset.app, c:placed[n.dataset.app].c, r:placed[n.dataset.app].r}));
+      const dc = clamp(c-old.c, -Math.min(...positions.map(p=>p.c)), g.cols-1-Math.max(...positions.map(p=>p.c)));
+      const dr = clamp(r-old.r, -Math.min(...positions.map(p=>p.r)), g.rows-1-Math.max(...positions.map(p=>p.r)));
+      const destinations = positions.map(p=>({id:p.id,c:p.c+dc,r:p.r+dr}));
+      const occupied = APPS.filter(a=>!ids.has(a.id) && destinations.some(p=>p.c===placed[a.id].c && p.r===placed[a.id].r));
+      const free = positions.filter(p=>!destinations.some(q=>q.c===p.c && q.r===p.r));
+      if (occupied.length > free.length) return;
+      occupied.forEach((a,i)=>{ next[a.id]={c:free[i].c,r:free[i].r}; });
+      destinations.forEach(p=>{ next[p.id]={c:p.c,r:p.r}; });
+      iconPos = next; write(KEY_ICONS, JSON.stringify(iconPos)); layoutIcons();
     }
-    const up = ev => end(ev, false), cancel = ev => end(ev, true);
-    src.addEventListener('pointermove', move); src.addEventListener('pointerup', up); src.addEventListener('pointercancel', cancel);
+    const up = ev => end(ev,false), cancel = ev => end(ev,true);
+    src.addEventListener('pointermove',move); src.addEventListener('pointerup',up);
+    src.addEventListener('pointercancel',cancel); src.addEventListener('lostpointercapture',cancel);
   });
 
   const wins = [], order = [];
@@ -2254,13 +2518,40 @@ html[data-ui="desktop"] #gamesChooser {
     }));
   }
 
+  const snapPreview = el('div', 'dk-snap-preview');
+  snapPreview.hidden = true;
+  desktop.appendChild(snapPreview);
+  function snapTarget(x, y) {
+    const a = area(), edge = 18;
+    if (y <= edge) return {x:0,y:0,w:a.w,h:a.h};
+    if (x <= edge) return {x:0,y:0,w:Math.floor(a.w/2),h:a.h};
+    if (x >= a.w-edge) { const half=Math.floor(a.w/2); return {x:half,y:0,w:a.w-half,h:a.h}; }
+    return null;
+  }
+  function showSnap(rect) {
+    snapPreview.hidden = !rect;
+    if (rect) Object.assign(snapPreview.style,{left:rect.x+'px',top:rect.y+'px',width:rect.w+'px',height:rect.h+'px'});
+  }
+  function snapWin(w, rect) {
+    if (!rect) return;
+    if (rect.w === area().w && rect.h === area().h) { if (!w.max) toggleMax(w); return; }
+    if (w.max) toggleMax(w);
+    w.x=rect.x; w.y=rect.y; w.w=rect.w; w.h=rect.h; applyRect(w); focusWin(w);
+  }
   function beginGesture(e, handle, w, dir) {
     e.preventDefault();
-    let sx = e.clientX, sy = e.clientY, o = { x: w.x, y: w.y, w: w.w, h: w.h }; const a = area();
-    const wasMax = dir === 'move' && w.max, grabRatio = a.w ? e.clientX / a.w : .5;
+    const pointerId = e.pointerId;
+    let sx = e.clientX, sy = e.clientY, o = { x: w.x, y: w.y, w: w.w, h: w.h };
+    const a = area(), wasMax = dir === 'move' && w.max;
+    let snap = null;
+    const grabRatio = a.w ? e.clientX / a.w : .5;
+    focusWin(w);
     root.classList.add('dk-dragging');
-    try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+    root.style.cursor = dir === 'move' ? 'grabbing' : (dir === 'n' || dir === 's' ? 'ns-resize' : dir === 'e' || dir === 'w' ? 'ew-resize' : dir === 'ne' || dir === 'sw' ? 'nesw-resize' : 'nwse-resize');
+    try { handle.setPointerCapture(pointerId); } catch (_) {}
     function move(ev) {
+      if (ev.pointerId !== pointerId) return;
+      ev.preventDefault();
       if (wasMax && w.max) {
         if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
         toggleMax(w);
@@ -2270,23 +2561,36 @@ html[data-ui="desktop"] #gamesChooser {
       }
       const dx = ev.clientX - sx, dy = ev.clientY - sy;
       if (dir === 'move') {
+        snap = snapTarget(ev.clientX, ev.clientY); showSnap(snap);
         w.x = Math.max(-(o.w - 90), Math.min(o.x + dx, a.w - 90));
         w.y = Math.max(0, Math.min(o.y + dy, a.h - 40));
       } else {
         let nx = o.x, ny = o.y, nw = o.w, nh = o.h;
-        if (dir.includes('e')) nw = Math.max(MIN_W, o.w + dx);
-        if (dir.includes('s')) nh = Math.max(MIN_H, o.h + dy);
-        if (dir.includes('w')) { nw = Math.max(MIN_W, o.w - dx); nx = o.x + (o.w - nw); }
-        if (dir.includes('n')) { nh = Math.max(MIN_H, o.h - dy); ny = o.y + (o.h - nh); if (ny < 0) { nh += ny; ny = 0; } }
+        if (dir.includes('e')) nw = Math.max(MIN_W, Math.min(o.w + dx, a.w - o.x));
+        if (dir.includes('s')) nh = Math.max(MIN_H, Math.min(o.h + dy, a.h - o.y));
+        if (dir.includes('w')) { nw = Math.max(MIN_W, o.w - dx); nx = o.x + o.w - nw; }
+        if (dir.includes('n')) { nh = Math.max(MIN_H, o.h - dy); ny = o.y + o.h - nh; if (ny < 0) { nh += ny; ny = 0; } }
         w.x = nx; w.y = ny; w.w = nw; w.h = nh;
       }
       applyRect(w);
     }
-    function up() {
-      root.classList.remove('dk-dragging');
-      handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up);
+    function up(ev) {
+      if (ev && ev.pointerId !== undefined && ev.pointerId !== pointerId) return;
+      root.classList.remove('dk-dragging'); root.style.cursor = '';
+      showSnap(null);
+      if (dir === 'move' && snap && ev.type === 'pointerup') snapWin(w, snap);
+      window.removeEventListener('pointermove', move, true);
+      window.removeEventListener('pointerup', up, true);
+      window.removeEventListener('pointercancel', up, true);
+      window.removeEventListener('blur', up);
+      handle.removeEventListener('lostpointercapture', up);
+      try { if (handle.hasPointerCapture(pointerId)) handle.releasePointerCapture(pointerId); } catch (_) {}
     }
-    handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
+    window.addEventListener('pointermove', move, {capture:true, passive:false});
+    window.addEventListener('pointerup', up, true);
+    window.addEventListener('pointercancel', up, true);
+    window.addEventListener('blur', up);
+    handle.addEventListener('lostpointercapture', up);
   }
 
   tasks.addEventListener('click', e => {
@@ -2366,6 +2670,28 @@ html[data-ui="desktop"] #gamesChooser {
   }
   modeBtns.forEach(b => b.addEventListener('click', () => setUI(b.dataset.ui)));
 
+  document.addEventListener('keydown', e => {
+    if (root.dataset.ui !== 'desktop' || e.defaultPrevented) return;
+    const typing = e.target.closest('input, textarea, select, [contenteditable="true"]');
+    if (e.key === 'Escape') { setStart(false); closeCtx(); if (!typing) select(null); return; }
+    if (typing) return;
+    if (e.key === 'Tab' && e.altKey) {
+      const visible = order.filter(w => !w.min);
+      if (visible.length > 1) { e.preventDefault(); focusWin(visible[0]); }
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a' && !wins.some(w => w.node.contains(e.target))) {
+      e.preventDefault(); Object.values(iconNodes).forEach(n => n.classList.add('selected')); return;
+    }
+    const w = order[order.length-1];
+    if (!w || w.min) return;
+    if (e.altKey && e.key === 'F4') { e.preventDefault(); closeWin(w); return; }
+    if (e.altKey && e.key === 'F10') { e.preventDefault(); toggleMax(w); return; }
+    if (e.ctrlKey && e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      e.preventDefault(); const a=area(), half=Math.floor(a.w/2);
+      snapWin(w,{x:e.key==='ArrowLeft'?0:half,y:0,w:e.key==='ArrowLeft'?half:a.w-half,h:a.h});
+    }
+  });
   setUI(read(KEY_UI) === 'desktop' ? 'desktop' : 'classic');
 })();
 
