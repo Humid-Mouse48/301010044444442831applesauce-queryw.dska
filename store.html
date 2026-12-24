@@ -17,7 +17,8 @@ function syncStoreContrast(){
   if(rgb.length===3&&rgb.every(Number.isFinite)){
     const linear=rgb.map(v=>{const c=v/255;return c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4)});
     const lum=0.2126*linear[0]+0.7152*linear[1]+0.0722*linear[2];
-    root.style.setProperty('--store-on-accent',lum>0.179?'#101820':'#ffffff');
+    const contrast=lum>0.179?'#101820':'#ffffff';
+    if(root.style.getPropertyValue('--store-on-accent')!==contrast)root.style.setProperty('--store-on-accent',contrast);
   }
 }
 new MutationObserver(syncStoreContrast).observe(document.documentElement,{attributes:true,attributeFilter:['style','data-season']});
