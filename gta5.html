@@ -301,11 +301,43 @@ const DEFAULT_PUBLIC_WISPS = [
 <style id="geeked-loader-theme">html,body{background:var(--season-bg,#011d1a);color:var(--season-text,#f4fff9)}#overlay{background:radial-gradient(circle at 50% 35%,var(--season-panel-2,#0e362c),var(--season-bg,#011d1a) 70%);color:var(--season-text,#f4fff9)}#overlay .spinner{border-color:var(--season-border,rgba(0,255,153,.3));border-top-color:var(--season-accent,#00ff99)}#overlay button#retry{background:var(--season-panel,#0a2a1e);border-color:var(--season-border,rgba(0,255,153,.3));color:var(--season-accent,#00ff99)}#overlay button#retry:hover{background:var(--season-panel-hover,#154937)}</style><script id="geeked-theme-sync">
 (()=>{
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-  function palette(h,saturation,lightness){
-    const s=clamp(saturation,0,100),l=clamp(lightness,1,99),surface=clamp(2+l*.36,2,38),panel=clamp(surface+5.5,3,46),panel2=clamp(surface+10,4,52),hover=clamp(surface+16,5,60),textLight=surface>27?8:96,mutedLight=surface>27?26:68;
-    const rgb=(hh,ss,ll)=>{const k=n=>(n+hh/30)%12,a=ss*Math.min(ll,1-ll),f=n=>ll-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return [Math.round(f(0)*255),Math.round(f(8)*255),Math.round(f(4)*255)];};
-    const ar=rgb(h,s/100,l/100),linear=c=>{c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);},lum=.2126*linear(ar[0])+.7152*linear(ar[1])+.0722*linear(ar[2]),accent=`hsl(${h}, ${s}%, ${l}%)`;
-    return {'--season-bg':`hsl(${h},${s*.65}%,${surface}%)`,'--season-bg-glow':`hsla(${h},${s}%,${clamp(l+8,10,90)}%,.14)`,'--season-panel':`hsl(${h},${s*.5}%,${panel}%)`,'--season-panel-2':`hsl(${h},${s*.45}%,${panel2}%)`,'--season-panel-hover':`hsl(${h},${s*.42}%,${hover}%)`,'--season-card':`hsl(${h},${s*.48}%,${clamp(surface+3.5,2,44)}%)`,'--season-text':`hsl(${h},${s}%,${textLight}%)`,'--season-muted':`hsl(${h},${s*.25}%,${mutedLight}%)`,'--season-accent':accent,'--season-accent-contrast':lum>.179?'#080b0d':'#ffffff','--season-accent-readable':`hsl(${h},${s}%,${Math.max(l,76)}%)`,'--season-accent-rgb':ar.join(','),'--season-border':`hsla(${h},${s}%,${l}%,.36)`,'--season-border-soft':`hsla(${h},${s*.45}%,${clamp(l+20,20,95)}%,.18)`,'--season-shadow':`hsla(${h},${s}%,${clamp(l-4,5,90)}%,.18)`,'--season-overlay':`hsla(${h},${s*.7}%,2%,.84)`,'--season-accent-border':`hsla(${h},${s}%,${l}%,.48)`,'--season-accent-soft':`hsla(${h},${s}%,${l}%,.18)`,'--secondary-color':accent,'--primary-color':`hsl(${h},${s*.45}%,${panel2}%)`,'--bg-dark':`hsl(${h},${s*.65}%,${surface}%)`,'--text-main':`hsl(${h},${s}%,${textLight}%)`,'--text-muted':`hsl(${h},${s*.25}%,${mutedLight}%)`,'--nav-bg':`linear-gradient(135deg,hsl(${h},${s*.45}%,${panel2}%),hsl(${h},${s*.5}%,${panel}%))`,'--panel-bg':`linear-gradient(135deg,hsl(${h},${s*.45}%,${panel2}%),hsl(${h},${s*.5}%,${panel}%) 58%,hsl(${h},65%,${surface}%))`,'--card-bg':`hsl(${h},${s*.48}%,${clamp(surface+3.5,2,44)}%)`,'--logo-filter':Math.abs(h-153)<=3?'none':`hue-rotate(${Math.round(h-153)}deg)`};
+  function palette(h, saturation = 100, accentLightness = 62) {
+    h = ((Number(h) || 0) % 360 + 360) % 360;
+    const s = Math.max(0, Math.min(100, Number(saturation) || 0));
+    const l = Math.max(0, Math.min(100, Number(accentLightness) || 0));
+    const rgb = (hh, ss, ll) => {
+      const a = ss * Math.min(ll, 1 - ll);
+      const f = n => { const k = (n + hh / 30) % 12; return Math.round(255 * (ll - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
+      return [f(0), f(8), f(4)];
+    };
+    const c = rgb(h, s / 100, l / 100);
+    const lin = x => { x /= 255; return x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); };
+    const lum = .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2]);
+    const light = l >= 90 && s < 15;
+    const tint = Math.min(s * .18, 16);
+    const bg = light ? 94 : 5;
+    const panel = light ? 90 : 10;
+    const panel2 = light ? 86 : 15;
+    const hover = light ? 81 : 21;
+    const card = light ? 92 : 8;
+    const fg = light ? '#17191d' : '#f5f7fa';
+    const muted = light ? '#535963' : '#a9b1bd';
+    const accent = 'hsl(' + h + ', ' + s + '%, ' + l + '%)';
+    const surface = v => 'hsl(' + h + ', ' + tint + '%, ' + v + '%)';
+    const rgba = a => 'rgba(' + c.join(',') + ',' + a + ')';
+    const readable = rgb(h, s / 100, (light ? Math.min(l, 32) : Math.max(l, 76)) / 100);
+    return {
+      '--season-bg':surface(bg),'--season-bg-glow':rgba(.10),
+      '--season-panel':surface(panel),'--season-panel-2':surface(panel2),'--season-panel-hover':surface(hover),'--season-card':surface(card),
+      '--season-text':fg,'--season-muted':muted,'--season-accent':accent,'--season-accent-rgb':c.join(','),
+      '--season-accent-contrast':lum > .179 ? '#080b0d' : '#ffffff','--season-accent-readable':'rgb('+readable.join(',')+')',
+      '--season-border':rgba(.38),'--season-border-soft':light?'rgba(25,30,38,.16)':'rgba(220,230,245,.15)',
+      '--season-shadow':rgba(.14),'--season-overlay':'rgba(0,0,0,.84)','--season-accent-border':rgba(.48),'--season-accent-soft':rgba(.15),
+      '--secondary-color':accent,'--primary-color':surface(panel2),'--bg-dark':surface(bg),'--text-main':fg,'--text-muted':muted,
+      '--nav-bg':'linear-gradient(135deg,'+surface(panel2)+','+surface(panel)+')',
+      '--panel-bg':'linear-gradient(135deg,'+surface(panel2)+','+surface(panel)+' 58%,'+surface(bg)+')','--card-bg':surface(card),
+      '--logo-filter':'hue-rotate('+Math.round(h-153)+'deg) saturate('+s/100+')','--logo-boost':light?'1':'1.35'
+    };
   }
   let applied=[];
   function apply(d){if(!d||typeof d.theme!=='string')return;const theme=d.theme,h=Number.isFinite(Number(d.hue))?Number(d.hue):150,sat=Number.isFinite(Number(d.saturation))?clamp(Number(d.saturation),0,100):100,light=Number.isFinite(Number(d.lightness))?clamp(Number(d.lightness),1,99):62,p=theme==='custom'?palette(h,sat,light):null,els=[document.documentElement,document.body].filter(Boolean);els.forEach(el=>{el.dataset.season=theme;el.dataset.mode=d.mode||'dark';applied.forEach(k=>{if(!p||!(k in p))el.style.removeProperty(k);});if(p)Object.entries(p).forEach(([k,v])=>el.style.setProperty(k,v));});applied=p?Object.keys(p):[];}
