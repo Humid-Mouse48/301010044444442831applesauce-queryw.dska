@@ -1282,10 +1282,7 @@ html[data-ui="desktop"] #gamesChooser {
           <span class="gc-title">OG Games</span>
           <span class="gc-desc">The original lineup, just like before.</span>
         </button>
-        <button class="gc-card" type="button" data-games="new">
-          <span class="gc-title">New Games</span>
-          <span class="gc-desc">The newest library, updated all the time.</span>
-        </button>
+        
       </div>
     </div>
   </div>
@@ -1311,9 +1308,8 @@ html[data-ui="desktop"] #gamesChooser {
 <script>
 (() => {
   const destinations = {
-    games: 'math.html',
+    games: 'ognmath.html',
     'games-og': 'ognmath.html',
-    'games-new': 'math.html',
     proxy: 'reading.html',
     media: 'movies.html',
     'media-books': 'manga.html',
@@ -1326,7 +1322,6 @@ html[data-ui="desktop"] #gamesChooser {
   const labels = {
     games: 'Games',
     'games-og': 'Games (OG)',
-    'games-new': 'Games (New)',
     proxy: 'Proxy',
     media: 'Media',
     'media-books': 'Books & Manga',
@@ -1360,7 +1355,7 @@ html[data-ui="desktop"] #gamesChooser {
     try { history.replaceState(null, '', '#' + section); } catch (_) {}
   }
   chooser.querySelectorAll('[data-games]').forEach(card => card.addEventListener('click', () => {
-    showSection(card.dataset.games === 'og' ? 'games-og' : 'games-new');
+    showSection('games-og');
   }));
   mediaChooser.querySelectorAll('[data-media]').forEach(card => card.addEventListener('click', () => {
     showSection(card.dataset.media === 'books' ? 'media-books' : 'media-shows');
@@ -2042,7 +2037,7 @@ html[data-ui="desktop"] #gamesChooser {
 
   const BOOK_SVG = '<svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7"/></svg>';
   const APPS = [
-    { id: 'games',        title: 'Games',          icon: 'games', libs: { og: 'ognmath.html', new: 'math.html' } },
+    { id: 'games',        title: 'Games',          src: 'ognmath.html', icon: 'games' },
     { id: 'proxy',        title: 'Browser',        src: 'reading.html', icon: 'proxy' },
     { id: 'media-shows',  title: 'Shows & Movies', src: 'movies.html',  icon: 'media' },
     { id: 'media-books',  title: 'Books & Manga',  src: 'manga.html',   icon: 'books' },
@@ -2088,7 +2083,7 @@ html[data-ui="desktop"] #gamesChooser {
         event.preventDefault();
         event.stopImmediatePropagation();
         desktopGamesChooser.classList.remove('show');
-        openApp('games', card.dataset.games === 'og' ? 'og' : 'new');
+        openApp('games', 'og');
       }, true);
     });
   }
