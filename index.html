@@ -2106,6 +2106,41 @@ html[data-ui="desktop"] #gamesChooser {
     if (communityIcons.has(app.id)) b.querySelector('.dk-tile').style.background = communityIcons.get(app.id).color;
     startGrid.appendChild(b);
   });
+  function syncInstalledApps() {
+    const list = readJSON('geekedInstalledApps', []);
+    if (!Array.isArray(list)) return;
+    const valid = list.filter(a => a && typeof a.id === 'string' && /^[a-zA-Z0-9-]+$/.test(a.id) && typeof a.html === 'string');
+    const ids = new Set(valid.map(a => 'community-' + a.id));
+    APPS.filter(a => a.community && !ids.has(a.id)).forEach(a => {
+      wins.slice().filter(w => w.app === a).forEach(closeWin);
+      const i = APPS.indexOf(a); if (i >= 0) APPS.splice(i, 1);
+      if (iconNodes[a.id]) iconNodes[a.id].remove();
+      delete iconNodes[a.id]; communityIcons.delete(a.id);
+      startGrid.querySelectorAll('[data-app]').forEach(b => { if (b.dataset.app === a.id) b.remove(); });
+      if (pinned.includes(a.id)) unpin(a.id);
+    });
+    valid.forEach(a => {
+      const id = 'community-' + a.id;
+      if (byId(id)) return;
+      const color = /^#[0-9a-f]{6}$/i.test(a.cube_color || '') ? a.cube_color : '#16834d';
+      const image = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(a.icon_image || '') ? a.icon_image : '';
+      communityIcons.set(id, {color, image, icon:a.icon_key});
+      const app = {id, title:String(a.name || a.title || 'Community app'), icon:id, community:a};
+      APPS.push(app);
+      const b = el('button','dk-icon','<span class="dk-tile">'+iconHTML(id)+'</span><span class="dk-label">'+esc(app.title)+'</span>');
+      b.type='button'; b.dataset.app=id; b.title=app.title;
+      b.querySelector('.dk-tile').style.background=color;
+      iconsBox.appendChild(b); iconNodes[id]=b;
+      const m = el('button','dk-start-app','<span class="dk-tile">'+iconHTML(id)+'</span><span>'+esc(app.title)+'</span>');
+      m.type='button'; m.dataset.app=id; m.setAttribute('role','menuitem');
+      m.querySelector('.dk-tile').style.background=color; startGrid.appendChild(m);
+    });
+    layoutIcons(); renderTasks(); filterStart(searchBox.value);
+  }
+  window.addEventListener('storage', e => { if (e.key === 'geekedInstalledApps') syncInstalledApps(); });
+  window.addEventListener('message', e => {
+    if (e.origin === location.origin && e.data && e.data.type === 'geeked-installed-changed') syncInstalledApps();
+  });
   const ctx = el('div', 'dk-ctx'); ctx.setAttribute('role', 'menu');
   document.body.append(desktop, taskbar, startMenu, ctx);
 
