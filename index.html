@@ -1135,6 +1135,9 @@ html[data-ui="desktop"] .dk-task-ico .dk-tile, html[data-ui="desktop"] .dk-tb-ic
 html[data-ui="desktop"] .dk-task-ico .dk-tile svg, html[data-ui="desktop"] .dk-tb-ico .dk-tile svg { width:16px !important; height:16px !important; max-width:100%; max-height:100%; }
 html[data-ui="desktop"] .dk-task-ico img, html[data-ui="desktop"] .dk-tb-ico img { max-width:100%; max-height:100%; object-fit:contain; }
 </style>
+<style id="shared-geeked-logo-filter">
+.topbar .brand img, .dk-start-btn img, .dk-brand img { filter: var(--logo-filter, none) !important; }
+</style>
 </head>
 <body>
 
@@ -1447,7 +1450,7 @@ html[data-ui="desktop"] .dk-task-ico img, html[data-ui="desktop"] .dk-tb-ico img
       '--nav-bg': `linear-gradient(135deg, hsl(${h}, ${saturation * .45}%, ${surface + 5}%), hsl(${h}, ${saturation * .5}%, ${surface + 1}%))`,
       '--panel-bg': `linear-gradient(135deg, hsl(${h}, ${saturation * .45}%, ${surface + 5}%), hsl(${h}, ${saturation * .5}%, ${surface + 1}%) 58%, hsl(${h}, 65%, 7%))`,
       '--card-bg': `hsl(${h}, ${saturation * .48}%, ${surface + 3.5}%)`,
-      '--logo-filter': Math.abs(h - 153) <= 3 ? 'none' : `hue-rotate(${Math.round(h - 153)}deg)`
+      '--logo-filter': `hue-rotate(${Math.round(h - 153)}deg) saturate(${saturation / 100}) brightness(${Math.max(0.15, accentLightness / 62)})`
     };
   }
 
