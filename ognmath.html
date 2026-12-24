@@ -1675,21 +1675,42 @@ html[data-mode="light"] .game-card .card-title { color:#fff !important; text-sha
     var f = function (n) { return l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); };
     return [Math.round(f(0) * 255), Math.round(f(8) * 255), Math.round(f(4) * 255)];
   }
-  function palette(h) {
-    var bg = 'hsl(' + h + ', 65%, 3.5%)', p = 'hsl(' + h + ', 50%, 8%)', p2 = 'hsl(' + h + ', 45%, 11%)', acc = 'hsl(' + h + ', 100%, 62%)';
+  function palette(h, saturation = 100, accentLightness = 62) {
+    h = ((Number(h) || 0) % 360 + 360) % 360;
+    const s = Math.max(0, Math.min(100, Number(saturation) || 0));
+    const l = Math.max(0, Math.min(100, Number(accentLightness) || 0));
+    const rgb = (hh, ss, ll) => {
+      const a = ss * Math.min(ll, 1 - ll);
+      const f = n => { const k = (n + hh / 30) % 12; return Math.round(255 * (ll - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
+      return [f(0), f(8), f(4)];
+    };
+    const c = rgb(h, s / 100, l / 100);
+    const lin = x => { x /= 255; return x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); };
+    const lum = .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2]);
+    const light = l >= 90 && s < 15;
+    const tint = Math.min(s * .18, 16);
+    const bg = light ? 94 : 5;
+    const panel = light ? 90 : 10;
+    const panel2 = light ? 86 : 15;
+    const hover = light ? 81 : 21;
+    const card = light ? 92 : 8;
+    const fg = light ? '#17191d' : '#f5f7fa';
+    const muted = light ? '#535963' : '#a9b1bd';
+    const accent = 'hsl(' + h + ', ' + s + '%, ' + l + '%)';
+    const surface = v => 'hsl(' + h + ', ' + tint + '%, ' + v + '%)';
+    const rgba = a => 'rgba(' + c.join(',') + ',' + a + ')';
+    const readable = rgb(h, s / 100, (light ? Math.min(l, 32) : Math.max(l, 76)) / 100);
     return {
-      '--season-bg': bg, '--season-bg-glow': 'hsla(' + h + ', 100%, 60%, .14)',
-      '--season-panel': p, '--season-panel-2': p2, '--season-panel-hover': 'hsl(' + h + ', 42%, 16%)',
-      '--season-card': 'hsl(' + h + ', 48%, 7%)', '--season-text': 'hsl(' + h + ', 100%, 96%)', '--season-muted': 'hsl(' + h + ', 25%, 68%)',
-      '--season-accent': acc, '--season-accent-rgb': hslToRgb(h, 1, .62).join(','),
-      '--season-border': 'hsla(' + h + ', 100%, 62%, .36)', '--season-border-soft': 'hsla(' + h + ', 45%, 82%, .18)',
-      '--season-shadow': 'hsla(' + h + ', 100%, 58%, .18)', '--season-overlay': 'hsla(' + h + ', 70%, 2%, .84)',
-      '--season-accent-border': 'hsla(' + h + ', 100%, 62%, .48)', '--season-accent-soft': 'hsla(' + h + ', 100%, 58%, .18)',
-      '--secondary-color': acc, '--primary-color': p2, '--bg-dark': bg,
-      '--text-main': 'hsl(' + h + ', 100%, 96%)', '--text-muted': 'hsl(' + h + ', 25%, 68%)',
-      '--nav-bg': 'linear-gradient(135deg, ' + p2 + ', ' + p + ')',
-      '--panel-bg': 'linear-gradient(135deg, ' + p2 + ', ' + p + ' 58%, ' + bg + ')',
-      '--card-bg': 'hsl(' + h + ', 48%, 7%)'
+      '--season-bg':surface(bg),'--season-bg-glow':rgba(.10),
+      '--season-panel':surface(panel),'--season-panel-2':surface(panel2),'--season-panel-hover':surface(hover),'--season-card':surface(card),
+      '--season-text':fg,'--season-muted':muted,'--season-accent':accent,'--season-accent-rgb':c.join(','),
+      '--season-accent-contrast':lum > .179 ? '#080b0d' : '#ffffff','--season-accent-readable':'rgb('+readable.join(',')+')',
+      '--season-border':rgba(.38),'--season-border-soft':light?'rgba(25,30,38,.16)':'rgba(220,230,245,.15)',
+      '--season-shadow':rgba(.14),'--season-overlay':'rgba(0,0,0,.84)','--season-accent-border':rgba(.48),'--season-accent-soft':rgba(.15),
+      '--secondary-color':accent,'--primary-color':surface(panel2),'--bg-dark':surface(bg),'--text-main':fg,'--text-muted':muted,
+      '--nav-bg':'linear-gradient(135deg,'+surface(panel2)+','+surface(panel)+')',
+      '--panel-bg':'linear-gradient(135deg,'+surface(panel2)+','+surface(panel)+' 58%,'+surface(bg)+')','--card-bg':surface(card),
+      '--logo-filter':'hue-rotate('+Math.round(h-153)+'deg) saturate('+s/100+')','--logo-boost':light?'1':'1.35'
     };
   }
   function targets() { return [document.documentElement, document.body].filter(Boolean); }
