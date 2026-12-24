@@ -1230,12 +1230,7 @@ html[data-ui="desktop"] .dk-task[data-app="ai"]{--app-light:#639de9;--app-dark:#
 html[data-ui="desktop"] .dk-task[data-app="chat"]{--app-light:#43b980;--app-dark:#20724c}
 html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dark:#41469d}
 </style>
-<style id="installed-app-color-fix">
-html[data-ui="desktop"] :is(.dk-icon,.dk-start-app,.dk-task)[data-app^="community-"] .dk-tile,
-html[data-ui="desktop"] .dk-tb-ico .dk-tile[style*="background"] {
-background:revert-layer;
-}
-</style>
+
 </head>
 <body>
 
@@ -2185,7 +2180,7 @@ background:revert-layer;
     const b = el('button', 'dk-icon',
       '<span class="dk-tile">' + iconHTML(app.icon) + '</span><span class="dk-label">' + esc(app.title) + '</span>');
     b.type = 'button'; b.dataset.app = app.id; b.title = app.title;
-    if (communityIcons.has(app.id)) b.querySelector('.dk-tile').style.background = communityIcons.get(app.id).color;
+    if (communityIcons.has(app.id)) b.querySelector('.dk-tile').style.setProperty('background', communityIcons.get(app.id).color, 'important');
     iconsBox.appendChild(b); iconNodes[app.id] = b;
   });
 
@@ -2211,7 +2206,7 @@ background:revert-layer;
     const b = el('button', 'dk-start-app',
       '<span class="dk-tile">' + iconHTML(app.icon) + '</span><span>' + esc(app.title) + '</span>');
     b.type = 'button'; b.dataset.app = app.id; b.setAttribute('role', 'menuitem');
-    if (communityIcons.has(app.id)) b.querySelector('.dk-tile').style.background = communityIcons.get(app.id).color;
+    if (communityIcons.has(app.id)) b.querySelector('.dk-tile').style.setProperty('background', communityIcons.get(app.id).color, 'important');
     startGrid.appendChild(b);
   });
   function syncInstalledApps() {
@@ -2237,11 +2232,11 @@ background:revert-layer;
       APPS.push(app);
       const b = el('button','dk-icon','<span class="dk-tile">'+iconHTML(id)+'</span><span class="dk-label">'+esc(app.title)+'</span>');
       b.type='button'; b.dataset.app=id; b.title=app.title;
-      b.querySelector('.dk-tile').style.background=color;
+      b.querySelector('.dk-tile').style.setProperty('background', color, 'important');
       iconsBox.appendChild(b); iconNodes[id]=b;
       const m = el('button','dk-start-app','<span class="dk-tile">'+iconHTML(id)+'</span><span>'+esc(app.title)+'</span>');
       m.type='button'; m.dataset.app=id; m.setAttribute('role','menuitem');
-      m.querySelector('.dk-tile').style.background=color; startGrid.appendChild(m);
+      m.querySelector('.dk-tile').style.setProperty('background', color, 'important'); startGrid.appendChild(m);
     });
     layoutIcons(); renderTasks(); filterStart(searchBox.value);
   }
