@@ -1340,9 +1340,9 @@ html[data-ui="desktop"] #gamesChooser {
     const isGames = section === 'games' || section === 'games-og';
     const isMedia = section === 'media' || section === 'media-books' || section === 'media-shows';
     const navKey = isGames ? 'games' : (isMedia ? 'media' : section);
-    chooser.classList.toggle('show', section === 'games');
+    chooser.classList.remove('show');
     mediaChooser.classList.toggle('show', section === 'media');
-    if (section !== 'games' && section !== 'media') {
+    if (section !== 'media') {
       frame.src = destinations[section];
       frame.title = labels[section];
     }
@@ -1354,9 +1354,6 @@ html[data-ui="desktop"] #gamesChooser {
     });
     try { history.replaceState(null, '', '#' + section); } catch (_) {}
   }
-  chooser.querySelectorAll('[data-games]').forEach(card => card.addEventListener('click', () => {
-    showSection('games-og');
-  }));
   mediaChooser.querySelectorAll('[data-media]').forEach(card => card.addEventListener('click', () => {
     showSection(card.dataset.media === 'books' ? 'media-books' : 'media-shows');
   }));
@@ -2075,19 +2072,6 @@ html[data-ui="desktop"] #gamesChooser {
   const iconsBox = el('div', 'dk-icons');
   const winLayer = el('div', 'dk-wins');
   desktop.append(iconsBox, winLayer);
-  const desktopGamesChooser = document.getElementById('gamesChooser');
-  if (desktopGamesChooser) {
-    desktopGamesChooser.querySelectorAll('[data-games]').forEach(card => {
-      card.addEventListener('click', event => {
-        if (document.documentElement.dataset.ui !== 'desktop') return;
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        desktopGamesChooser.classList.remove('show');
-        openApp('games', 'og');
-      }, true);
-    });
-  }
-
   const iconNodes = {};
   APPS.forEach(app => {
     const b = el('button', 'dk-icon',
