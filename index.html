@@ -2065,7 +2065,7 @@ html[data-ui="desktop"] #gamesChooser {
   APPS.push({ id: 'store', title: 'Geeked Store', src: 'store.html', icon: 'store' });
   const byId = id => APPS.find(a => a.id === id);
   function iconHTML(key) {
-    if (key === 'store') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h16l1 13H3zM8 9V6a4 4 0 0 1 8 0v3"/></svg>';
+    if (key === 'store') return '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l1.4 12H3.6L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/><path d="m10 14 2 2 3-4"/></svg>';
     if (communityIcons.has(key)) {
       const v = communityIcons.get(key);
       if (!v.image && Object.hasOwn(communityPresets, v.icon)) return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + communityPresets[v.icon] + '</svg>';
