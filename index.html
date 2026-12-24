@@ -1485,7 +1485,7 @@ html[data-ui="desktop"] #gamesChooser {
   }
 
   function applyToFrame() {
-    try { frame.contentWindow.postMessage({ siteTheme: { theme: currentTheme, mode: currentMode, hue: currentHue } }, '*'); } catch (e) {}
+    try { frame.contentWindow.postMessage({ siteTheme: { theme: currentTheme, mode: currentMode, hue: currentHue, saturation: currentSaturation, lightness: currentAccentLightness } }, '*'); } catch (e) {}
     try {
       const doc = frame.contentDocument, win = frame.contentWindow;
       if (!doc || !doc.body) return;
@@ -2672,7 +2672,8 @@ html[data-ui="desktop"] #gamesChooser {
       });
       ifr.__vars = [...cur];
       const hue = parseInt(read('siteHue'), 10);
-      ifr.contentWindow.postMessage({ siteTheme: { theme: season, mode: 'dark', hue: isNaN(hue) ? 150 : hue } }, '*');
+      const saturation = parseFloat(read('siteThemeSaturation')), lightness = parseFloat(read('siteThemeLightness'));
+      ifr.contentWindow.postMessage({ siteTheme: { theme: season, mode: 'dark', hue: isNaN(hue) ? 150 : hue, saturation: Number.isFinite(saturation) ? saturation : 100, lightness: Number.isFinite(lightness) ? lightness : 62 } }, '*');
     } catch (e) { /* cross-origin page: leave it alone */ }
   }
   const syncAll = () => wins.forEach(w => syncFrame(w.frame));
