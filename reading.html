@@ -894,9 +894,9 @@ const cache=new Map();
 function rgb(s){let a=s.match(/[\d.]+/g);return a&&a.length>=3?a.slice(0,3).map(Number):[20,20,20]}
 function lum(a){return .2126*a[0]+.7152*a[1]+.0722*a[2]}
 function update(){document.querySelectorAll(sel).forEach(img=>{
-let bar=img.closest('.topbar,.dk-taskbar,.dk-start,.dk-brand,.dk-start-btn')||img.parentElement;
+let bar=img.closest('.topbar,.dk-taskbar,.dk-start')||img.parentElement;
 let bg=rgb(getComputedStyle(bar).backgroundColor);
-if(getComputedStyle(bar).backgroundColor==='rgba(0, 0, 0, 0)')bg=rgb(getComputedStyle(document.documentElement).getPropertyValue('--season-panel'));
+if(getComputedStyle(bar).backgroundColor==='rgba(0, 0, 0, 0)')bg=rgb(getComputedStyle(document.documentElement).getPropertyValue('--season-bg'));
 let key=img.currentSrc||img.src, sample=cache.get(key);
 if(!sample&&img.complete&&img.naturalWidth){try{let c=document.createElement('canvas');c.width=c.height=32;let x=c.getContext('2d');x.drawImage(img,0,0,32,32);let d=x.getImageData(0,0,32,32).data,sum=[0,0,0],n=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<100)continue;for(let j=0;j<3;j++)sum[j]+=d[i+j];n++}if(n){sample=sum.map(v=>v/n);cache.set(key,sample)}}catch(e){}}
 let b=lum(bg),l=sample?lum(sample):135,dist=sample?Math.sqrt(sample.reduce((a,v,i)=>a+(v-bg[i])**2,0)/3):Math.abs(l-b);
@@ -908,6 +908,25 @@ function init(){update();document.addEventListener('load',e=>{if(e.target instan
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+<style id="app-tile-final">
+html[data-ui="desktop"] :is(.dk-icon,.dk-start-app,.dk-task):not([data-app^="community-"]) .dk-tile,
+html[data-ui="desktop"] .dk-tb-ico .dk-tile:not([style*="background"]){
+color:#fff !important;
+background:linear-gradient(145deg,var(--app-light,#537be8),var(--app-dark,#2945a0)) !important;
+}
+html[data-ui="desktop"] :is(.dk-icon,.dk-start-app,.dk-task,.dk-tb-ico) .dk-tile svg,
+html[data-ui="desktop"] :is(.dk-icon,.dk-start-app,.dk-task,.dk-tb-ico) .dk-tile svg *{color:#fff !important}
+html[data-ui="desktop"] :is(.dk-icon,.dk-start-app,.dk-task,.dk-tb-ico) .dk-tile svg{filter:none !important;opacity:1 !important}
+html[data-ui="desktop"] .dk-task[data-app="games"]{--app-light:#9467e9;--app-dark:#5430a0}
+html[data-ui="desktop"] .dk-task[data-app="proxy"]{--app-light:#379de3;--app-dark:#1555a3}
+html[data-ui="desktop"] .dk-task[data-app="media-shows"]{--app-light:#ee7958;--app-dark:#a83735}
+html[data-ui="desktop"] .dk-task[data-app="media-books"],html[data-ui="desktop"] .dk-task[data-app="reading"]{--app-light:#d6a34d;--app-dark:#95601e}
+html[data-ui="desktop"] .dk-task[data-app="music"]{--app-light:#e85d91;--app-dark:#a52b65}
+html[data-ui="desktop"] .dk-task[data-app="online-games"]{--app-light:#39bca5;--app-dark:#167766}
+html[data-ui="desktop"] .dk-task[data-app="ai"]{--app-light:#639de9;--app-dark:#4054a9}
+html[data-ui="desktop"] .dk-task[data-app="chat"]{--app-light:#43b980;--app-dark:#20724c}
+html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dark:#41469d}
+</style>
 </head>
 
 <body>
