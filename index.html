@@ -1129,6 +1129,12 @@ html[data-ui="desktop"] #gamesChooser {
 .dk-tb { cursor:grab; }
 .dk-dragging .dk-tb { cursor:grabbing; }
 </style>
+<style id="desktop-shared-app-icons">
+html[data-ui="desktop"] .dk-task-ico, html[data-ui="desktop"] .dk-tb-ico { display:grid; place-items:center; flex:0 0 auto; width:24px; height:24px; overflow:hidden; }
+html[data-ui="desktop"] .dk-task-ico .dk-tile, html[data-ui="desktop"] .dk-tb-ico .dk-tile { display:grid; place-items:center; width:24px !important; height:24px !important; min-width:0 !important; min-height:0 !important; border-radius:6px; overflow:hidden; box-sizing:border-box; }
+html[data-ui="desktop"] .dk-task-ico .dk-tile svg, html[data-ui="desktop"] .dk-tb-ico .dk-tile svg { width:16px !important; height:16px !important; max-width:100%; max-height:100%; }
+html[data-ui="desktop"] .dk-task-ico img, html[data-ui="desktop"] .dk-tb-ico img { max-width:100%; max-height:100%; object-fit:contain; }
+</style>
 </head>
 <body>
 
@@ -2440,7 +2446,11 @@ html[data-ui="desktop"] #gamesChooser {
     tasks.innerHTML = '';
     items.forEach(({ app, w }) => {
       const cls = 'dk-task' + (w ? ' run' : ' pin') + (w && w === top && !w.min ? ' active' : '') + (w && w.min ? ' min' : '');
-      const t = el('button', cls, '<span class="dk-task-ico">' + iconHTML(app.icon) + '</span><span class="dk-task-name">' + esc(app.title) + '</span>');
+      const t = el('button', cls, '<span class="dk-task-ico"></span><span class="dk-task-name">' + esc(app.title) + '</span>');
+      const tile = iconNodes[app.id]?.querySelector('.dk-tile');
+      const taskIcon = t.querySelector('.dk-task-ico');
+      if (tile) taskIcon.appendChild(tile.cloneNode(true));
+      else taskIcon.innerHTML = iconHTML(app.icon);
       t.type = 'button'; t.dataset.app = app.id; t.title = app.title;
       tasks.appendChild(t);
     });
@@ -2513,7 +2523,7 @@ html[data-ui="desktop"] #gamesChooser {
     const libs = app.libs
       ? '<div class="dk-libs" role="group" aria-label="Game library"><button type="button" class="dk-lib" data-lib="og">OG</button><button type="button" class="dk-lib" data-lib="new">New</button></div>' : '';
     node.innerHTML =
-      '<div class="dk-tb"><span class="dk-tb-ico">' + iconHTML(app.icon) + '</span>' +
+      '<div class="dk-tb"><span class="dk-tb-ico"></span>' +
       '<span class="dk-tb-title">' + esc(app.title) + '</span>' + libs +
       '<div class="dk-tb-btns">' +
       '<button type="button" class="dk-wb" data-a="min" aria-label="Minimize" title="Minimize">' + SVG_MIN + '</button>' +
@@ -2521,6 +2531,10 @@ html[data-ui="desktop"] #gamesChooser {
       '<button type="button" class="dk-wb" data-a="close" aria-label="Close" title="Close">' + SVG_X + '</button>' +
       '</div></div><div class="dk-body"></div>' +
       ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].map(d => '<div class="dk-rz" data-d="' + d + '"></div>').join('');
+    const titleIcon = node.querySelector('.dk-tb-ico');
+    const desktopTile = iconNodes[app.id]?.querySelector('.dk-tile');
+    if (desktopTile) titleIcon.appendChild(desktopTile.cloneNode(true));
+    else titleIcon.innerHTML = iconHTML(app.icon);
     const ifr = document.createElement('iframe');
     ifr.title = app.title; ifr.setAttribute('allow', FRAME_ALLOW);
     ifr.setAttribute('allowfullscreen', '');
