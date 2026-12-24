@@ -53,61 +53,79 @@
     <script src="https://cdn.jsdelivr.net/gh/Humid-Mouse48/301010044444442831applesauce-queryw.dska@main/ads.js"></script>
 
 <script id="geeked-theme-sync">
-(function(){
-  function hslToRgb(h, s, l) {
-    const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
-    const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
-    return [Math.round(f(0) * 255), Math.round(f(8) * 255), Math.round(f(4) * 255)];
-  }
-  function customPalette(h, saturation = 100, accentLightness = 62) {
+(()=>{
+  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+  function palette(h,saturation,lightness){
+    const s=clamp(saturation,0,100),l=clamp(lightness,1,99);
+    const surface=clamp(2+l*.36,2,38);
+    const panel=clamp(surface+5.5,3,46);
+    const panel2=clamp(surface+10,4,52);
+    const hover=clamp(surface+16,5,60);
+    const textLight=surface>27?8:96;
+    const mutedLight=surface>27?26:68;
+    const accent=`hsl(${h}, ${s}%, ${l}%)`;
+    const rgb=(hh,ss,ll)=>{
+      const k=n=>(n+hh/30)%12,a=ss*Math.min(ll,1-ll);
+      const f=n=>ll-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));
+      return [Math.round(f(0)*255),Math.round(f(8)*255),Math.round(f(4)*255)];
+    };
+    const ar=rgb(h,s/100,l/100);
+    const linear=c=>{c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);};
+    const lum=.2126*linear(ar[0])+.7152*linear(ar[1])+.0722*linear(ar[2]);
     return {
-      '--season-bg': `hsl(${h}, ${saturation * .65}%, 3.5%)`,
-      '--season-bg-glow': `hsla(${h}, ${saturation}%, 60%, .14)`,
-      '--season-panel': `hsl(${h}, ${saturation * .5}%, 8%)`,
-      '--season-panel-2': `hsl(${h}, ${saturation * .45}%, 11%)`,
-      '--season-panel-hover': `hsl(${h}, ${saturation * .42}%, 16%)`,
-      '--season-card': `hsl(${h}, ${saturation * .48}%, 7%)`,
-      '--season-text': `hsl(${h}, ${Math.max(0,saturation)}%, 96%)`,
-      '--season-muted': `hsl(${h}, ${saturation * .25}%, 68%)`,
-      '--season-accent': `hsl(${h}, ${saturation}%, ${accentLightness}%)`,
-      '--season-accent-rgb': hslToRgb(h, saturation / 100, accentLightness / 100).join(','),
-      '--season-border': `hsla(${h}, ${saturation}%, ${accentLightness}%, .36)`,
-      '--season-border-soft': `hsla(${h}, ${saturation * .45}%, 82%, .18)`,
-      '--season-shadow': `hsla(${h}, ${saturation}%, 58%, .18)`,
-      '--season-overlay': `hsla(${h}, ${saturation * .7}%, 2%, .84)`,
-      '--season-accent-border': `hsla(${h}, ${saturation}%, ${accentLightness}%, .48)`,
-      '--season-accent-soft': `hsla(${h}, ${saturation}%, 58%, .18)`,
-      '--secondary-color': `hsl(${h}, ${saturation}%, ${accentLightness}%)`,
-      '--primary-color': `hsl(${h}, ${saturation * .45}%, 11%)`,
-      '--bg-dark': `hsl(${h}, ${saturation * .65}%, 3.5%)`,
-      '--text-main': `hsl(${h}, ${Math.max(0,saturation)}%, 96%)`,
-      '--text-muted': `hsl(${h}, ${saturation * .25}%, 68%)`,
-      '--nav-bg': `linear-gradient(135deg, hsl(${h}, 45%, 11%), hsl(${h}, 50%, 8%))`,
-      '--panel-bg': `linear-gradient(135deg, hsl(${h}, 45%, 11%), hsl(${h}, 50%, 8%) 58%, hsl(${h}, 65%, 3.5%))`,
-      '--card-bg': `hsl(${h}, ${saturation * .48}%, 7%)`,
-      '--logo-filter': Math.abs(h - 153) <= 3 ? 'none' : `hue-rotate(${Math.round(h - 153)}deg)`
+      '--season-bg':`hsl(${h}, ${s*.65}%, ${surface}%)`,
+      '--season-bg-glow':`hsla(${h}, ${s}%, ${clamp(l+8,10,90)}%, .14)`,
+      '--season-panel':`hsl(${h}, ${s*.5}%, ${panel}%)`,
+      '--season-panel-2':`hsl(${h}, ${s*.45}%, ${panel2}%)`,
+      '--season-panel-hover':`hsl(${h}, ${s*.42}%, ${hover}%)`,
+      '--season-card':`hsl(${h}, ${s*.48}%, ${clamp(surface+3.5,2,44)}%)`,
+      '--season-text':`hsl(${h}, ${s}%, ${textLight}%)`,
+      '--season-muted':`hsl(${h}, ${s*.25}%, ${mutedLight}%)`,
+      '--season-accent':accent,
+      '--season-accent-contrast':lum>.179?'#080b0d':'#ffffff',
+      '--season-accent-readable':`hsl(${h}, ${s}%, ${Math.max(l,76)}%)`,
+      '--season-accent-rgb':ar.join(','),
+      '--season-border':`hsla(${h}, ${s}%, ${l}%, .36)`,
+      '--season-border-soft':`hsla(${h}, ${s*.45}%, ${clamp(l+20,20,95)}%, .18)`,
+      '--season-shadow':`hsla(${h}, ${s}%, ${clamp(l-4,5,90)}%, .18)`,
+      '--season-overlay':`hsla(${h}, ${s*.7}%, 2%, .84)`,
+      '--season-accent-border':`hsla(${h}, ${s}%, ${l}%, .48)`,
+      '--season-accent-soft':`hsla(${h}, ${s}%, ${l}%, .18)`,
+      '--secondary-color':accent,
+      '--primary-color':`hsl(${h}, ${s*.45}%, ${panel2}%)`,
+      '--bg-dark':`hsl(${h}, ${s*.65}%, ${surface}%)`,
+      '--text-main':`hsl(${h}, ${s}%, ${textLight}%)`,
+      '--text-muted':`hsl(${h}, ${s*.25}%, ${mutedLight}%)`,
+      '--nav-bg':`linear-gradient(135deg,hsl(${h},${s*.45}%,${panel2}%),hsl(${h},${s*.5}%,${panel}%))`,
+      '--panel-bg':`linear-gradient(135deg,hsl(${h},${s*.45}%,${panel2}%),hsl(${h},${s*.5}%,${panel}%) 58%,hsl(${h},65%,${surface}%))`,
+      '--card-bg':`hsl(${h}, ${s*.48}%, ${clamp(surface+3.5,2,44)}%)`,
+      '--logo-filter':Math.abs(h-153)<=3?'none':`hue-rotate(${Math.round(h-153)}deg)`
     };
   }
-
-
-function apply(d){
- if(!d || typeof d.theme!=='string') return;
- var els=[document.documentElement,document.body].filter(Boolean);
- if(d.theme!=='custom'){
-  els.forEach(function(el){el.dataset.season=d.theme;el.dataset.mode=d.mode||'dark';});
-  return;
- }
- var h=Number(d.hue), sat=Number(d.saturation), light=Number(d.lightness);
- if(!Number.isFinite(h)) h=150;
- if(!Number.isFinite(sat)) sat=100;
- if(!Number.isFinite(light)) light=62;
- var p=customPalette(h,Math.max(0,Math.min(100,sat)),Math.max(1,Math.min(99,light)));
- els.forEach(function(el){el.dataset.season='custom';el.dataset.mode=d.mode||'dark';Object.keys(p).forEach(function(k){el.style.setProperty(k,p[k]);});});
-}
-function saved(){try{apply({theme:localStorage.getItem('siteTheme'),mode:localStorage.getItem('siteMode')||'dark',hue:Number(localStorage.getItem('siteHue')??150),saturation:Number(localStorage.getItem('siteThemeSaturation')??100),lightness:Number(localStorage.getItem('siteThemeLightness')??62)});}catch(e){}}
-window.addEventListener('message',function(e){if(e.source===window.parent&&e.data&&e.data.siteTheme)apply(e.data.siteTheme);});
-window.addEventListener('storage',saved);
-saved();
+  let applied=[];
+  function apply(d){
+    if(!d||typeof d.theme!=='string')return;
+    const theme=d.theme;
+    const h=Number.isFinite(Number(d.hue))?Number(d.hue):150;
+    const sat=Number.isFinite(Number(d.saturation))?clamp(Number(d.saturation),0,100):100;
+    const light=Number.isFinite(Number(d.lightness))?clamp(Number(d.lightness),1,99):62;
+    const p=theme==='custom'?palette(h,sat,light):null;
+    const els=[document.documentElement,document.body].filter(Boolean);
+    els.forEach(el=>{
+      el.dataset.season=theme;
+      el.dataset.mode=d.mode||'dark';
+      applied.forEach(k=>{if(!p||!(k in p))el.style.removeProperty(k);});
+      if(p)Object.entries(p).forEach(([k,v])=>el.style.setProperty(k,v));
+    });
+    applied=p?Object.keys(p):[];
+  }
+  function saved(){
+    try{apply({theme:localStorage.getItem('siteTheme'),mode:localStorage.getItem('siteMode')||'dark',hue:Number(localStorage.getItem('siteHue')??150),saturation:Number(localStorage.getItem('siteThemeSaturation')??100),lightness:Number(localStorage.getItem('siteThemeLightness')??62)});}catch(e){}
+  }
+  window.addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.data.siteTheme)apply(e.data.siteTheme);});
+  window.addEventListener('storage',saved);
+  saved();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',saved,{once:true});
 })();
 </script>
 </body>
