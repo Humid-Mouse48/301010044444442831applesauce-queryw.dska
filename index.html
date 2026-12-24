@@ -2133,7 +2133,7 @@ html[data-ui="desktop"] #gamesChooser {
     desktop.style.backgroundImage = desktopWallpaperLayers(key);
     desktop.querySelectorAll('.dk-wallpaper-choice').forEach(b => b.classList.toggle('active', b.dataset.dkWallpaper === key));
   }
-  const DK_THEME_COLORS = { default: [153, 100, 50], goldendust: [0, 0, 0], tan: [30, 23, 42], miles: [350, 85, 40], phantom: [30, 23, 85], kingdom: [0, 0, 100], sapphire: [220, 100, 38] };
+  const DK_THEME_COLORS = { goldendust: [0, 0, 0], tan: [30, 23, 42], miles: [350, 85, 40], phantom: [30, 23, 85], kingdom: [0, 0, 100], sapphire: [220, 100, 38] };
   const wallpaperChoices = document.querySelectorAll('.dk-wallpaper-choice');
   wallpaperChoices.forEach(b => b.addEventListener('click', () => {
     const key = b.dataset.dkWallpaper;
