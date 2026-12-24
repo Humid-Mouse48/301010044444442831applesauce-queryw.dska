@@ -325,14 +325,14 @@ const thumbUrl = thumbnail ? (Array.isArray(thumbnail) ? thumbnail.url : thumbna
 const card = document.createElement('div');
 card.className = 'video-card';
 card.onclick = () => playVideo(video.videoId, video.title, video.author);
-card.innerHTML = <div class="thumbnail-container"> <img class="thumbnail-img" src="${thumbUrl}" alt="Thumbnail" loading="lazy"> </div> <div class="video-info"> <div class="video-details"> <h3>${video.title}</h3> <p class="channel-name">${video.author}</p> <p class="video-meta">${video.viewCountText || ''}</p> </div> </div>;
+card.innerHTML = `<div class="thumbnail-container"> <img class="thumbnail-img" src="${thumbUrl}" alt="Thumbnail" loading="lazy"> </div> <div class="video-info"> <div class="video-details"> <h3>${video.title}</h3> <p class="channel-name">${video.author}</p> <p class="video-meta">${video.viewCountText || ''}</p> </div> </div>;
 grid.appendChild(card);
 });
 }
 function playVideo(id, title, author) {
 document.getElementById('homeView').style.display = 'none';
 document.getElementById('playerView').style.display = 'block';
-document.getElementById('videoPlayer').src = ${getActiveInstance()}/embed/${id}?autoplay=1;
+document.getElementById('videoPlayer').src = `${getActiveInstance()}/embed/${id}?autoplay=1`;
 document.getElementById('playerTitle').innerText = title;
 document.getElementById('playerChannel').innerText = author;
 window.scrollTo(0, 0);
@@ -344,3 +344,65 @@ document.getElementById('videoPlayer').src = "";
 }
 
 
+
+</script>
+<style>:root{--yt-black:var(--season-bg,#011d1a);--yt-dark-gray:var(--season-panel,#0a2a1e);--yt-border:var(--season-border-soft,#29352e);--yt-white:var(--season-text,#f4fff9);--yt-light-gray:var(--season-muted,#9bb8ad)} </style>
+<script id="geeked-theme-sync">
+(function(){
+  function hslToRgb(h, s, l) {
+    const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+    const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+    return [Math.round(f(0) * 255), Math.round(f(8) * 255), Math.round(f(4) * 255)];
+  }
+  function customPalette(h, saturation = 100, accentLightness = 62) {
+    return {
+      '--season-bg': `hsl(${h}, ${saturation * .65}%, 3.5%)`,
+      '--season-bg-glow': `hsla(${h}, ${saturation}%, 60%, .14)`,
+      '--season-panel': `hsl(${h}, ${saturation * .5}%, 8%)`,
+      '--season-panel-2': `hsl(${h}, ${saturation * .45}%, 11%)`,
+      '--season-panel-hover': `hsl(${h}, ${saturation * .42}%, 16%)`,
+      '--season-card': `hsl(${h}, ${saturation * .48}%, 7%)`,
+      '--season-text': `hsl(${h}, ${Math.max(0,saturation)}%, 96%)`,
+      '--season-muted': `hsl(${h}, ${saturation * .25}%, 68%)`,
+      '--season-accent': `hsl(${h}, ${saturation}%, ${accentLightness}%)`,
+      '--season-accent-rgb': hslToRgb(h, saturation / 100, accentLightness / 100).join(','),
+      '--season-border': `hsla(${h}, ${saturation}%, ${accentLightness}%, .36)`,
+      '--season-border-soft': `hsla(${h}, ${saturation * .45}%, 82%, .18)`,
+      '--season-shadow': `hsla(${h}, ${saturation}%, 58%, .18)`,
+      '--season-overlay': `hsla(${h}, ${saturation * .7}%, 2%, .84)`,
+      '--season-accent-border': `hsla(${h}, ${saturation}%, ${accentLightness}%, .48)`,
+      '--season-accent-soft': `hsla(${h}, ${saturation}%, 58%, .18)`,
+      '--secondary-color': `hsl(${h}, ${saturation}%, ${accentLightness}%)`,
+      '--primary-color': `hsl(${h}, ${saturation * .45}%, 11%)`,
+      '--bg-dark': `hsl(${h}, ${saturation * .65}%, 3.5%)`,
+      '--text-main': `hsl(${h}, ${Math.max(0,saturation)}%, 96%)`,
+      '--text-muted': `hsl(${h}, ${saturation * .25}%, 68%)`,
+      '--nav-bg': `linear-gradient(135deg, hsl(${h}, 45%, 11%), hsl(${h}, 50%, 8%))`,
+      '--panel-bg': `linear-gradient(135deg, hsl(${h}, 45%, 11%), hsl(${h}, 50%, 8%) 58%, hsl(${h}, 65%, 3.5%))`,
+      '--card-bg': `hsl(${h}, ${saturation * .48}%, 7%)`,
+      '--logo-filter': Math.abs(h - 153) <= 3 ? 'none' : `hue-rotate(${Math.round(h - 153)}deg)`
+    };
+  }
+
+
+function apply(d){
+ if(!d || typeof d.theme!=='string') return;
+ var els=[document.documentElement,document.body].filter(Boolean);
+ if(d.theme!=='custom'){
+  els.forEach(function(el){el.dataset.season=d.theme;el.dataset.mode=d.mode||'dark';});
+  return;
+ }
+ var h=Number(d.hue), sat=Number(d.saturation), light=Number(d.lightness);
+ if(!Number.isFinite(h)) h=150;
+ if(!Number.isFinite(sat)) sat=100;
+ if(!Number.isFinite(light)) light=62;
+ var p=customPalette(h,Math.max(0,Math.min(100,sat)),Math.max(1,Math.min(99,light)));
+ els.forEach(function(el){el.dataset.season='custom';el.dataset.mode=d.mode||'dark';Object.keys(p).forEach(function(k){el.style.setProperty(k,p[k]);});});
+}
+function saved(){try{apply({theme:localStorage.getItem('siteTheme'),mode:localStorage.getItem('siteMode')||'dark',hue:Number(localStorage.getItem('siteHue')??150),saturation:Number(localStorage.getItem('siteThemeSaturation')??100),lightness:Number(localStorage.getItem('siteThemeLightness')??62)});}catch(e){}}
+window.addEventListener('message',function(e){if(e.source===window.parent&&e.data&&e.data.siteTheme)apply(e.data.siteTheme);});
+window.addEventListener('storage',saved);
+saved();
+})();
+</script>
+</body></html>
