@@ -706,9 +706,9 @@ html[data-season="iconic"] { --season-bg:#010b0a; --season-bg-glow:rgba(0,255,15
 
 html[data-season="iconic"] { --logo-filter: none; }
 html[data-season="october"] { --logo-filter: hue-rotate(-124deg) saturate(1.05); }
-html[data-season="november-brown"] { --logo-filter: hue-rotate(-125deg) saturate(.55) brightness(.88); }
-html[data-season="winter-blue"] { --logo-filter: hue-rotate(48deg) saturate(.8) brightness(1.05); }
-html[data-season="february-pink"] { --logo-filter: hue-rotate(182deg) saturate(.7) brightness(1.15); }
+html[data-season="november-brown"] { --logo-filter: hue-rotate(-125deg) saturate(.55); }
+html[data-season="winter-blue"] { --logo-filter: hue-rotate(48deg) saturate(.8); }
+html[data-season="february-pink"] { --logo-filter: hue-rotate(182deg) saturate(.7); }
 html[data-season] {
   --bg-tabs: var(--season-bg);
   --bg-toolbar: var(--season-panel);
@@ -836,7 +836,11 @@ html[data-mode="light"][data-season="february-pink"], body[data-mode="light"][da
   <script src="./bare-mux/dist/index.js"></script>
   <script src="./assets/register-sw.js"></script>
 <style id="geeked-logo-contrast">
-.start-logo { background:transparent; border:0; filter:var(--logo-filter,none) brightness(1.65) contrast(1.05) drop-shadow(0 0 2px rgba(255,255,255,.55)); }
+.start-logo { background:transparent; border:0; filter:var(--logo-filter,none) brightness(2.2) contrast(1.05) drop-shadow(0 0 2px rgba(255,255,255,.55)); }
+</style>
+
+<style>
+.start-logo { filter:var(--logo-filter,none) brightness(2.2) contrast(1.05) drop-shadow(0 0 2px rgba(255,255,255,.55)) !important; }
 </style>
 </head>
 
