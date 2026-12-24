@@ -1091,6 +1091,12 @@ html[data-ui="desktop"] #gamesChooser {
 .dk-tb { cursor:grab; }
 .dk-dragging .dk-tb { cursor:grabbing; }
 </style>
+<style>
+.named-colors{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.named-color{display:flex;align-items:center;gap:5px;border:1px solid var(--season-border-soft);border-radius:16px;padding:5px 8px;background:var(--season-panel);color:var(--season-text);font:inherit;font-size:11px;cursor:pointer}
+.named-color span{width:13px;height:13px;border-radius:50%;background:var(--swatch);border:1px solid #888}
+.named-color:hover{border-color:var(--season-accent)}
+</style>
 </head>
 <body>
 
@@ -1125,7 +1131,12 @@ html[data-ui="desktop"] #gamesChooser {
         </div>
       </section>
       <section class="theme-block cat-default">
-        <div class="theme-cat">Custom theme color</div>
+        <div class="theme-cat">Custom theme color</div><div class="named-colors"><button type="button" class="named-color" data-h="45" data-s="65" data-l="65" style="--swatch:hsl(45,65%,65%)"><span></span>Golden Dust</button>
+<button type="button" class="named-color" data-h="32" data-s="38" data-l="72" style="--swatch:hsl(32,38%,72%)"><span></span>Tan</button>
+<button type="button" class="named-color" data-h="218" data-s="85" data-l="65" style="--swatch:hsl(218,85%,65%)"><span></span>Sapphire</button>
+<button type="button" class="named-color" data-h="355" data-s="85" data-l="58" style="--swatch:hsl(355,85%,58%)"><span></span>Miles Morales</button>
+<button type="button" class="named-color" data-h="35" data-s="30" data-l="78" style="--swatch:hsl(35,30%,78%)"><span></span>Phantom Blade Zero</button>
+<button type="button" class="named-color" data-h="0" data-s="0" data-l="92" style="--swatch:hsl(0,0%,92%)"><span></span>Kingdom Hearts</button></div>
         <div class="color-picker-2d" id="colorPicker2d" role="group" aria-label="Custom theme color picker">
           <div class="color-sv-area" id="colorSvArea" tabindex="0" role="slider" aria-label="Color saturation and brightness" aria-valuemin="0" aria-valuemax="100"><span class="color-sv-pointer" id="colorSvPointer"></span></div>
           <div class="color-hue-row"><span class="color-preview" id="colorPreview"></span><input class="hue-slider color-hue-slider" id="colorHueSlider" type="range" min="0" max="360" step="1" value="150" aria-label="Color hue"></div>
@@ -1483,6 +1494,12 @@ html[data-ui="desktop"] #gamesChooser {
     const options = { gray:[0,0,66], white:[0,0,92], black:[0,0,28] };
     const v = options[button.dataset.neutral];
     setCustomThemeColor(v[0], v[1], v[2]);
+  }));
+  menu.querySelectorAll('.named-color').forEach(b => b.addEventListener('click', () => {
+    const h=Number(b.dataset.h), s=Number(b.dataset.s), l=Number(b.dataset.l);
+    const v=l/100+(s/100)*Math.min(l/100,1-l/100);
+    pickerValue=v; pickerSaturation=v ? 2*(1-(l/100)/v) : 0;
+    setCustomThemeColor(h,s,l);
   }));
   const colorSvArea = document.getElementById('colorSvArea');
   const colorSvPointer = document.getElementById('colorSvPointer');
@@ -1910,6 +1927,7 @@ html[data-ui="desktop"] #gamesChooser {
   }
 
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  window.geekedAccount = sb;
   const redirectTo = location.origin + location.pathname;
 
   sb.auth.getSession().then(({ data }) => render(data.session));
