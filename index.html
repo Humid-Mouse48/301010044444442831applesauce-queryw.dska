@@ -1275,12 +1275,12 @@ html[data-ui="desktop"] #gamesChooser {
     <div class="gc-inner">
       <div class="gc-head">
         <h2>Which games do you want to play?</h2>
-        <p>Pick a library. Switch any time from the Games tab.</p>
+        <p>Open the original Geeked games library.</p>
       </div>
       <div class="gc-options">
         <button class="gc-card" type="button" data-games="og">
           <span class="gc-title">OG Games</span>
-          <span class="gc-desc">The original lineup, just like before.</span>
+          <span class="gc-desc">Browse and play the classic Geeked games collection.</span>
         </button>
         
       </div>
@@ -1337,7 +1337,7 @@ html[data-ui="desktop"] #gamesChooser {
   const mediaChooser = document.getElementById('mediaChooser');
   function showSection(section) {
     if (!destinations[section] && section !== 'games' && section !== 'media') section = 'proxy';
-    const isGames = section === 'games' || section === 'games-og' || section === 'games-new';
+    const isGames = section === 'games' || section === 'games-og';
     const isMedia = section === 'media' || section === 'media-books' || section === 'media-shows';
     const navKey = isGames ? 'games' : (isMedia ? 'media' : section);
     chooser.classList.toggle('show', section === 'games');
