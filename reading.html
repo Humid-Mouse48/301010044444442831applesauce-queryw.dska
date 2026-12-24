@@ -850,7 +850,7 @@ const ctx=canvas.getContext('2d',{willReadFrequently:true});
 const lum=c=>{const a=c.map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*a[0]+.7152*a[1]+.0722*a[2]};
 const parse=v=>{ctx.clearRect(0,0,24,24);ctx.fillStyle='#000';ctx.fillStyle=v;ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data).slice(0,3)};
 const samples=new WeakMap();
-function sample(img){if(samples.has(img))return samples.get(img);let c=null;try{if(!img.complete||!img.naturalWidth)return null;ctx.clearRect(0,0,24,24);ctx.drawImage(img,0,0,24,24);let d=ctx.getImageData(0,0,24,24).data,a=[0,0,0],n=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<100)continue;for(let j=0;j<3;j++)a[j]+=d[i+j];n++}if(n)c=a.map(v=>v/n)}catch(e){}samples.set(img,c);return c}
+function sample(img){if(samples.has(img))return samples.get(img);let c=null;try{if(!img.complete||!img.naturalWidth)return null;const probe=document.createElement('canvas');probe.width=probe.height=24;const pc=probe.getContext('2d',{willReadFrequently:true});pc.drawImage(img,0,0,24,24);let d=pc.getImageData(0,0,24,24).data,a=[0,0,0],n=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<100)continue;for(let j=0;j<3;j++)a[j]+=d[i+j];n++}if(n)c=a.map(v=>v/n)}catch(e){}samples.set(img,c);return c}
 function update(){document.querySelectorAll(selector).forEach(img=>{
 const root=getComputedStyle(img),panel=root.getPropertyValue('--season-panel').trim()||'#111111',bg=parse(panel),logo=sample(img)||parse(root.getPropertyValue('--season-accent').trim()||'#00ff99');
 const b=lum(bg),l=lum(logo),dist=Math.sqrt(bg.reduce((v,x,i)=>v+(x-logo[i])**2,0)/3);
