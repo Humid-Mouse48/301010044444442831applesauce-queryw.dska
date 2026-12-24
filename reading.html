@@ -983,6 +983,7 @@ html[data-mode="light"][data-season="february-pink"], body[data-mode="light"][da
     </div>
 
     <textarea id="eval_js_input"></textarea>
+<button type="button" class="opt-btn" id="open-nextensions">Nextension Store</button>
 
     <p id="version_p" style="font-size: 12px;">
       <a href="https://github.com/titaniumnetwork-dev/ultraviolet" target="_blank">
@@ -1993,6 +1994,11 @@ globalThis.toggleCurrentBookmark = toggleCurrentBookmark;
 
   testWispPoolButtonEl.onclick = testAndApplyWispPool;
 
+  window.geekedRunExtension = code => {
+    const t = activeTab();
+    if (!t || !t.iframe) throw new Error("Open a proxy tab first.");
+    t.iframe.contentWindow.eval(code);
+  };
   $gid("eval_js_button").onclick = () => {
     const t = activeTab();
     try { if (t) t.iframe.contentWindow.eval(evalInputEl.value); }
@@ -2071,6 +2077,13 @@ window.addEventListener('message',function(e){if(e.source===window.parent&&e.dat
 window.addEventListener('storage',saved);
 saved();
 })();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="./eval.js"></script>
+<script>
+document.getElementById('open-nextensions').addEventListener('click', () => {
+  if (window.geekedOpenNextensions) window.geekedOpenNextensions();
+});
 </script>
 </body>
 </html>
