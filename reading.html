@@ -866,17 +866,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 <style id="default-app-appearance">
 html[data-ui="desktop"] .dk-icon[data-app],html[data-ui="desktop"] .dk-start-app[data-app]{--app-light:#537be8;--app-dark:#2945a0}
-html[data-ui="desktop"] :is(.dk-icon,.dk-start-app)[data-app="games"]{--app-light:#9467e9;--app-dark:#5430a0}
-html[data-ui="desktop"] :is(.dk-icon,.dk-start-app)[data-app="proxy"]{--app-light:#379de3;--app-dark:#1555a3}
-html[data-ui="desktop"] :is(.dk-icon,.dk-start-app)[data-app="media-shows"]{--app-light:#ee7958;--app-dark:#a83735}
-html[data-ui="desktop"] :is(.dk-icon,.dk-start-app)[data-app="media-books"]{--app-light:#d6a34d;--app-dark:#95601e}
-html[data-ui="desktop"] :is(.dk-icon,.dk-start-app)[data-app="music"]{--app-light:#e85d91;--app-dark:#a52b65}
-html[data-ui="desktop"] :is(.dk-icon,.dk-start-app)[data-app="online-games"]{--app-light:#39bca5;--app-dark:#167766}
-html[data-ui="desktop"] :is(.dk-icon,.dk-start-app)[data-app="ai"]{--app-light:#639de9;--app-dark:#4054a9}
-html[data-ui="desktop"] :is(.dk-icon,.dk-start-app)[data-app="chat"]{--app-light:#43b980;--app-dark:#20724c}
-html[data-ui="desktop"] :is(.dk-icon,.dk-start-app)[data-app="store"]{--app-light:#697ce0;--app-dark:#41469d}
-html[data-ui="desktop"] :is(.dk-icon,.dk-start-app)[data-app="reading"]{--app-light:#d6a34d;--app-dark:#95601e}
-html[data-ui="desktop"] :is(.dk-icon,.dk-start-app) .dk-tile,
+html[data-ui="desktop"] :is(.dk-icon,.dk-start-app,.dk-task)[data-app="games"]{--app-light:#9467e9;--app-dark:#5430a0}
+html[data-ui="desktop"] :is(.dk-icon,.dk-start-app,.dk-task)[data-app="proxy"]{--app-light:#379de3;--app-dark:#1555a3}
+html[data-ui="desktop"] :is(.dk-icon,.dk-start-app,.dk-task)[data-app="media-shows"]{--app-light:#ee7958;--app-dark:#a83735}
+html[data-ui="desktop"] :is(.dk-icon,.dk-start-app,.dk-task)[data-app="media-books"]{--app-light:#d6a34d;--app-dark:#95601e}
+html[data-ui="desktop"] :is(.dk-icon,.dk-start-app,.dk-task)[data-app="music"]{--app-light:#e85d91;--app-dark:#a52b65}
+html[data-ui="desktop"] :is(.dk-icon,.dk-start-app,.dk-task)[data-app="online-games"]{--app-light:#39bca5;--app-dark:#167766}
+html[data-ui="desktop"] :is(.dk-icon,.dk-start-app,.dk-task)[data-app="ai"]{--app-light:#639de9;--app-dark:#4054a9}
+html[data-ui="desktop"] :is(.dk-icon,.dk-start-app,.dk-task)[data-app="chat"]{--app-light:#43b980;--app-dark:#20724c}
+html[data-ui="desktop"] :is(.dk-icon,.dk-start-app,.dk-task)[data-app="store"]{--app-light:#697ce0;--app-dark:#41469d}
+html[data-ui="desktop"] :is(.dk-icon,.dk-start-app,.dk-task)[data-app="reading"]{--app-light:#d6a34d;--app-dark:#95601e}
+html[data-ui="desktop"] :is(.dk-icon,.dk-start-app,.dk-task) .dk-tile,
 html[data-ui="desktop"] :is(.dk-task-ico,.dk-tb-ico) .dk-tile{
 background:linear-gradient(145deg,var(--app-light,#537be8),var(--app-dark,#2945a0)) !important;
 color:#fff !important; border:1px solid rgba(255,255,255,.22); box-shadow:inset 0 1px 1px rgba(255,255,255,.18),0 2px 5px rgba(0,0,0,.22);
@@ -891,7 +891,7 @@ html[data-ui="desktop"] :is(.dk-task-ico,.dk-tb-ico) .dk-tile{--app-light:inheri
 (function(){
 const sel='.topbar .brand img,.dk-start-btn img,.dk-brand img';
 const cache=new Map();
-function rgb(s){let a=s.match(/[\\d.]+/g);return a&&a.length>=3?a.slice(0,3).map(Number):[20,20,20]}
+function rgb(s){let a=s.match(/[\d.]+/g);return a&&a.length>=3?a.slice(0,3).map(Number):[20,20,20]}
 function lum(a){return .2126*a[0]+.7152*a[1]+.0722*a[2]}
 function update(){document.querySelectorAll(sel).forEach(img=>{
 let bar=img.closest('.topbar,.dk-taskbar,.dk-start,.dk-brand,.dk-start-btn')||img.parentElement;
