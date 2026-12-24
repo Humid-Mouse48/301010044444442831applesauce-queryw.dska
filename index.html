@@ -1195,7 +1195,7 @@ html[data-ui="desktop"] :is(.dk-task-ico,.dk-tb-ico) .dk-tile{--app-light:inheri
 const sel='.topbar .brand img,.dk-start-btn img,.dk-brand img';
 const probe=document.createElement('span');probe.style.cssText='position:fixed;visibility:hidden;pointer-events:none;background:var(--season-panel-2,#233b35)';document.body.append(probe);
 function lum(str){const a=(str.match(/[\\d.]+/g)||[]).slice(0,3).map(Number);if(a.length<3)return 0;return a.map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)}).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0)}
-function update(){const bg=lum(getComputedStyle(probe).backgroundColor);const level=bg>.45?Math.max(.24,Math.min(.48,Math.sqrt(bg)*.48)):Math.max(.78,Math.min(.96,.96-bg*.25));const f='brightness(0) invert('+level.toFixed(2)+')';document.querySelectorAll(sel).forEach(img=>{if(img.style.getPropertyValue('--logo-final')!==f)img.style.setProperty('--logo-final',f)})}
+function update(){const bg=lum(getComputedStyle(probe).backgroundColor);const level=bg>.45?Math.max(.30,Math.min(.48,Math.sqrt(bg)*.48)):Math.max(.76,Math.min(.96,.96-bg*.25));const f='brightness(0) invert('+level.toFixed(2)+')';document.querySelectorAll(sel).forEach(img=>{if(img.style.getPropertyValue('--logo-final')!==f)img.style.setProperty('--logo-final',f)})}
 function init(){update();document.addEventListener('load',e=>{if(e.target instanceof HTMLImageElement&&e.target.matches(sel))update()},true);new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['style','data-season','data-ui','data-mode']});new MutationObserver(update).observe(document.body,{childList:true,subtree:true})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();</script>
@@ -1508,13 +1508,16 @@ html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dar
     const c = rgb(h, s / 100, l / 100);
     const lin = x => { x /= 255; return x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); };
     const lum = .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2]);
-    const light = l >= 90 && s < 15;
     const tint = Math.min(s * .22, 20);
-    const bg = light ? 94 : 12;
-    const panel = light ? 90 : 18;
-    const panel2 = light ? 86 : 23;
-    const hover = light ? 81 : 29;
-    const card = light ? 92 : 16;
+    const grayWeight = Math.max(0, 1 - s / 35);
+    const shade = Math.max(0, Math.min(1, (l - 8) / 84));
+    const blend = shade * shade * (3 - 2 * shade) * grayWeight;
+    const bg = Math.round(12 + 80 * blend);
+    const panel = Math.round(18 + 68 * blend);
+    const panel2 = Math.round(23 + 57 * blend);
+    const hover = Math.round(29 + 45 * blend);
+    const card = Math.round(16 + 73 * blend);
+    const light = panel2 >= 53;
     const fg = light ? '#17191d' : '#f5f7fa';
     const muted = light ? '#535963' : '#a9b1bd';
     const accent = 'hsl(' + h + ', ' + s + '%, ' + l + '%)';
