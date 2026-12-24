@@ -2051,8 +2051,24 @@ html[data-ui="desktop"] #gamesChooser {
     { id: 'ai',           title: 'AI',             src: 'ai.html',      icon: 'ai' },
     { id: 'chat',         title: 'Chat',           src: 'chat.html',    icon: 'chat' }
   ];
+  const installedCommunity = (() => { try { const a = JSON.parse(localStorage.getItem('geekedInstalledApps') || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } })();
+  const communityIcons = new Map();
+  installedCommunity.forEach(a => {
+    if (!a || typeof a.id !== 'string' || !/^[a-zA-Z0-9-]+$/.test(a.id) || typeof a.html !== 'string') return;
+    const id = 'community-' + a.id;
+    const color = /^#[0-9a-f]{6}$/i.test(a.cube_color || '') ? a.cube_color : '#16834d';
+    const image = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(a.icon_image || '') ? a.icon_image : '';
+    communityIcons.set(id, { color, image });
+    APPS.push({ id, title: String(a.name || a.title || 'Community app'), icon: id, community: a });
+  });
+  APPS.push({ id: 'store', title: 'Geeked Store', src: 'store.html', icon: 'store' });
   const byId = id => APPS.find(a => a.id === id);
   function iconHTML(key) {
+    if (key === 'store') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h16l1 13H3zM8 9V6a4 4 0 0 1 8 0v3"/></svg>';
+    if (communityIcons.has(key)) {
+      const v = communityIcons.get(key);
+      return v.image ? '<img alt="" style="width:65%;height:65%;object-fit:contain" src="' + v.image + '">' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>';
+    }
     if (key === 'books') return BOOK_SVG;
     const s = document.querySelector('.nav-btn[data-section="' + key + '"] svg');
     return s ? s.outerHTML : '';
@@ -2080,6 +2096,7 @@ html[data-ui="desktop"] #gamesChooser {
     const b = el('button', 'dk-icon',
       '<span class="dk-tile">' + iconHTML(app.icon) + '</span><span class="dk-label">' + esc(app.title) + '</span>');
     b.type = 'button'; b.dataset.app = app.id; b.title = app.title;
+    if (communityIcons.has(app.id)) b.querySelector('.dk-tile').style.background = communityIcons.get(app.id).color;
     iconsBox.appendChild(b); iconNodes[app.id] = b;
   });
 
@@ -2105,6 +2122,7 @@ html[data-ui="desktop"] #gamesChooser {
     const b = el('button', 'dk-start-app',
       '<span class="dk-tile">' + iconHTML(app.icon) + '</span><span>' + esc(app.title) + '</span>');
     b.type = 'button'; b.dataset.app = app.id; b.setAttribute('role', 'menuitem');
+    if (communityIcons.has(app.id)) b.querySelector('.dk-tile').style.background = communityIcons.get(app.id).color;
     startGrid.appendChild(b);
   });
   const ctx = el('div', 'dk-ctx'); ctx.setAttribute('role', 'menu');
@@ -2509,7 +2527,8 @@ html[data-ui="desktop"] #gamesChooser {
         ifr.contentWindow.addEventListener('pointerdown', () => { setStart(false); closeCtx(); if (order[order.length - 1] !== w || w.min) focusWin(w); }, true);
       } catch (e) { /* cross-origin page */ }
     });
-    ifr.src = srcFor(app, w.lib);
+    if (app.community) { ifr.setAttribute('sandbox', 'allow-scripts allow-forms allow-modals'); ifr.srcdoc = app.community.html; }
+    else ifr.src = srcFor(app, w.lib);
 
     node.addEventListener('pointerdown', () => { if (order[order.length - 1] !== w) focusWin(w); }, true);
     node.querySelector('.dk-tb-btns').addEventListener('click', e => {
