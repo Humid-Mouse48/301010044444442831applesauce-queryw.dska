@@ -1509,42 +1509,41 @@ html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dar
     return [Math.round(f(0) * 255), Math.round(f(8) * 255), Math.round(f(4) * 255)];
   }
   function customPalette(h, saturation = 100, accentLightness = 62) {
-    const rgb = hslToRgb(h, saturation / 100, accentLightness / 100);
-    const linear = c => { c /= 255; return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); };
-    const luminance = .2126 * linear(rgb[0]) + .7152 * linear(rgb[1]) + .0722 * linear(rgb[2]);
-    const readable = hslToRgb(h, saturation / 100, Math.max(accentLightness, 76) / 100);
-    const surface = Math.max(1, Math.min(78, accentLightness * .78));
-    const textLight = surface > 48 ? 8 : 96;
-    const mutedLight = surface > 48 ? 25 : 68;
+    h = ((Number(h) || 0) % 360 + 360) % 360;
+    const s = Math.max(0, Math.min(100, Number(saturation) || 0));
+    const l = Math.max(0, Math.min(100, Number(accentLightness) || 0));
+    const rgb = (hh, ss, ll) => {
+      const a = ss * Math.min(ll, 1 - ll);
+      const f = n => { const k = (n + hh / 30) % 12; return Math.round(255 * (ll - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
+      return [f(0), f(8), f(4)];
+    };
+    const c = rgb(h, s / 100, l / 100);
+    const lin = x => { x /= 255; return x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); };
+    const lum = .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2]);
+    const light = l >= 90 && s < 15;
+    const tint = Math.min(s * .18, 16);
+    const bg = light ? 94 : 5;
+    const panel = light ? 90 : 10;
+    const panel2 = light ? 86 : 15;
+    const hover = light ? 81 : 21;
+    const card = light ? 92 : 8;
+    const fg = light ? '#17191d' : '#f5f7fa';
+    const muted = light ? '#535963' : '#a9b1bd';
+    const accent = 'hsl(' + h + ', ' + s + '%, ' + l + '%)';
+    const surface = v => 'hsl(' + h + ', ' + tint + '%, ' + v + '%)';
+    const rgba = a => 'rgba(' + c.join(',') + ',' + a + ')';
+    const readable = rgb(h, s / 100, (light ? Math.min(l, 32) : Math.max(l, 76)) / 100);
     return {
-      '--season-bg': `hsl(${h}, ${saturation * .65}%, ${surface}%)`,
-      '--season-bg-glow': `hsla(${h}, ${saturation}%, 60%, .14)`,
-      '--season-panel': `hsl(${h}, ${saturation * .5}%, ${surface + 5.5}%)`,
-      '--season-panel-2': `hsl(${h}, ${saturation * .45}%, ${surface + 10}%)`,
-      '--season-panel-hover': `hsl(${h}, ${saturation * .42}%, ${surface + 16}%)`,
-      '--season-card': `hsl(${h}, ${saturation * .48}%, ${surface + 3.5}%)`,
-      '--season-text': `hsl(${h}, ${Math.max(0,saturation)}%, ${textLight}%)`,
-      '--season-muted': `hsl(${h}, ${saturation * .25}%, ${mutedLight}%)`,
-      '--season-accent': `hsl(${h}, ${saturation}%, ${accentLightness}%)`,
-      '--season-accent-contrast': luminance > .179 ? '#080b0d' : '#ffffff',
-      '--season-accent-readable': `rgb(${readable.join(',')})`,
-      '--season-accent-rgb': hslToRgb(h, saturation / 100, accentLightness / 100).join(','),
-      '--season-border': `hsla(${h}, ${saturation}%, ${accentLightness}%, .36)`,
-      '--season-border-soft': `hsla(${h}, ${saturation * .45}%, 82%, .18)`,
-      '--season-shadow': `hsla(${h}, ${saturation}%, 58%, .18)`,
-      '--season-overlay': `hsla(${h}, ${saturation * .7}%, 2%, .84)`,
-      '--season-accent-border': `hsla(${h}, ${saturation}%, ${accentLightness}%, .48)`,
-      '--season-accent-soft': `hsla(${h}, ${saturation}%, 58%, .18)`,
-      '--secondary-color': `hsl(${h}, ${saturation}%, ${accentLightness}%)`,
-      '--primary-color': `hsl(${h}, ${saturation * .45}%, ${surface + 10}%)`,
-      '--bg-dark': `hsl(${h}, ${saturation * .65}%, ${surface}%)`,
-      '--text-main': `hsl(${h}, ${Math.max(0,saturation)}%, ${textLight}%)`,
-      '--text-muted': `hsl(${h}, ${saturation * .25}%, ${mutedLight}%)`,
-      '--nav-bg': `linear-gradient(135deg, hsl(${h}, ${saturation * .45}%, ${surface + 5}%), hsl(${h}, ${saturation * .5}%, ${surface + 1}%))`,
-      '--panel-bg': `linear-gradient(135deg, hsl(${h}, ${saturation * .45}%, ${surface + 5}%), hsl(${h}, ${saturation * .5}%, ${surface + 1}%) 58%, hsl(${h}, 65%, 7%))`,
-      '--card-bg': `hsl(${h}, ${saturation * .48}%, ${surface + 3.5}%)`,
-      '--logo-filter': `hue-rotate(${Math.round(h - 153)}deg) saturate(${saturation / 100})`,
-      '--logo-boost': Math.max(...rgb) <= 60 ? '1.35' : '1'
+      '--season-bg':surface(bg),'--season-bg-glow':rgba(.10),
+      '--season-panel':surface(panel),'--season-panel-2':surface(panel2),'--season-panel-hover':surface(hover),'--season-card':surface(card),
+      '--season-text':fg,'--season-muted':muted,'--season-accent':accent,'--season-accent-rgb':c.join(','),
+      '--season-accent-contrast':lum > .179 ? '#080b0d' : '#ffffff','--season-accent-readable':'rgb('+readable.join(',')+')',
+      '--season-border':rgba(.38),'--season-border-soft':light?'rgba(25,30,38,.16)':'rgba(220,230,245,.15)',
+      '--season-shadow':rgba(.14),'--season-overlay':'rgba(0,0,0,.84)','--season-accent-border':rgba(.48),'--season-accent-soft':rgba(.15),
+      '--secondary-color':accent,'--primary-color':surface(panel2),'--bg-dark':surface(bg),'--text-main':fg,'--text-muted':muted,
+      '--nav-bg':'linear-gradient(135deg,'+surface(panel2)+','+surface(panel)+')',
+      '--panel-bg':'linear-gradient(135deg,'+surface(panel2)+','+surface(panel)+' 58%,'+surface(bg)+')','--card-bg':surface(card),
+      '--logo-filter':'hue-rotate('+Math.round(h-153)+'deg) saturate('+s/100+')','--logo-boost':light?'1':'1.35'
     };
   }
 
