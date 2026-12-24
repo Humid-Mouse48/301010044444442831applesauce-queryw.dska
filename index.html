@@ -203,9 +203,9 @@ body { background-image:radial-gradient(ellipse at 18% -5%,var(--season-bg-glow)
 :root { --logo-filter: none; --logo-shift: 4px; --logo-scale: 1.2; --logo-hover-scale: 1.3; }
 html[data-season="iconic"], body[data-season="iconic"] { --logo-filter: none; }
 html[data-season="october"], body[data-season="october"] { --logo-filter: hue-rotate(-124deg) saturate(1.05); }
-html[data-season="november-brown"], body[data-season="november-brown"] { --logo-filter: hue-rotate(-125deg) saturate(.55) brightness(.88); }
-html[data-season="winter-blue"], body[data-season="winter-blue"] { --logo-filter: hue-rotate(48deg) saturate(.8) brightness(1.05); }
-html[data-season="february-pink"], body[data-season="february-pink"] { --logo-filter: hue-rotate(182deg) saturate(.7) brightness(1.15); }
+html[data-season="november-brown"], body[data-season="november-brown"] { --logo-filter: hue-rotate(-125deg) saturate(.55); }
+html[data-season="winter-blue"], body[data-season="winter-blue"] { --logo-filter: hue-rotate(48deg) saturate(.8); }
+html[data-season="february-pink"], body[data-season="february-pink"] { --logo-filter: hue-rotate(182deg) saturate(.7); }
 .topbar .brand img { filter: var(--logo-filter); transform: translateX(var(--logo-shift)) scale(var(--logo-scale)); transition: width .38s ease, height .38s ease, filter .3s ease, transform .3s ease; }
 html[data-menu-size="small"] { --logo-shift: 4px; }
 html[data-menu-size="large"] { --logo-shift: 5px; }
@@ -1159,8 +1159,12 @@ html[data-ui="desktop"] .dk-start-app[data-app^="community-"] .dk-tile { backgro
 html[data-ui="classic"] .topbar .brand img,
 html[data-ui="desktop"] .dk-start-btn img,
 html[data-ui="desktop"] .dk-brand img {
-  filter:var(--logo-filter,none) brightness(1.65) contrast(1.05) drop-shadow(0 0 2px rgba(255,255,255,.55)) !important;
+  filter:var(--logo-filter,none) brightness(2.2) contrast(1.05) drop-shadow(0 0 2px rgba(255,255,255,.55)) !important;
 }
+</style>
+
+<style>
+.topbar .brand img, .dk-start-btn img, .dk-brand img { filter:var(--logo-filter,none) brightness(2.2) contrast(1.05) drop-shadow(0 0 2px rgba(255,255,255,.55)) !important; }
 </style>
 </head>
 <body>
@@ -1474,7 +1478,7 @@ html[data-ui="desktop"] .dk-brand img {
       '--nav-bg': `linear-gradient(135deg, hsl(${h}, ${saturation * .45}%, ${surface + 5}%), hsl(${h}, ${saturation * .5}%, ${surface + 1}%))`,
       '--panel-bg': `linear-gradient(135deg, hsl(${h}, ${saturation * .45}%, ${surface + 5}%), hsl(${h}, ${saturation * .5}%, ${surface + 1}%) 58%, hsl(${h}, 65%, 7%))`,
       '--card-bg': `hsl(${h}, ${saturation * .48}%, ${surface + 3.5}%)`,
-      '--logo-filter': `hue-rotate(${Math.round(h - 153)}deg) saturate(${saturation / 100}) brightness(${Math.max(0.15, accentLightness / 62)})`
+      '--logo-filter': `hue-rotate(${Math.round(h - 153)}deg) saturate(${saturation / 100})`
     };
   }
 
@@ -1486,13 +1490,13 @@ html[data-ui="desktop"] .dk-brand img {
       '--season-bg':'#1f1106','--season-bg-glow':'rgba(255,125,30,.16)','--season-panel':'#3c1d09','--season-panel-2':'#4d250c','--season-panel-hover':'#642e0d','--season-card':'#351a09','--season-text':'#fff4e8','--season-muted':'#d0a17b','--season-accent':'#ff922e','--season-accent-rgb':'255,146,46','--season-border':'rgba(255,146,46,.38)','--season-border-soft':'rgba(255,194,137,.22)','--season-shadow':'rgba(255,112,24,.20)','--logo-filter':'hue-rotate(-20deg) saturate(1.1)'
     },
     'november-brown': {
-      '--season-bg':'#1d130c','--season-bg-glow':'rgba(174,126,82,.16)','--season-panel':'#362316','--season-panel-2':'#482f1d','--season-panel-hover':'#603d23','--season-card':'#2f1f13','--season-text':'#fff5e9','--season-muted':'#c5a487','--season-accent':'#c18a59','--season-accent-rgb':'193,138,89','--season-border':'rgba(193,138,89,.38)','--season-border-soft':'rgba(218,190,160,.20)','--season-shadow':'rgba(170,112,62,.18)','--logo-filter':'hue-rotate(-125deg) saturate(.55) brightness(.88)'
+      '--season-bg':'#1d130c','--season-bg-glow':'rgba(174,126,82,.16)','--season-panel':'#362316','--season-panel-2':'#482f1d','--season-panel-hover':'#603d23','--season-card':'#2f1f13','--season-text':'#fff5e9','--season-muted':'#c5a487','--season-accent':'#c18a59','--season-accent-rgb':'193,138,89','--season-border':'rgba(193,138,89,.38)','--season-border-soft':'rgba(218,190,160,.20)','--season-shadow':'rgba(170,112,62,.18)','--logo-filter':'hue-rotate(-125deg) saturate(.55)'
     },
     'winter-blue': {
-      '--season-bg':'#08192a','--season-bg-glow':'rgba(113,195,255,.16)','--season-panel':'#0c2b43','--season-panel-2':'#123958','--season-panel-hover':'#1a4b6e','--season-card':'#0e273b','--season-text':'#eff9ff','--season-muted':'#a8c9df','--season-accent':'#9bdcff','--season-accent-rgb':'155,220,255','--season-border':'rgba(155,220,255,.38)','--season-border-soft':'rgba(190,226,248,.22)','--season-shadow':'rgba(93,185,255,.18)','--logo-filter':'hue-rotate(48deg) saturate(.8) brightness(1.05)'
+      '--season-bg':'#08192a','--season-bg-glow':'rgba(113,195,255,.16)','--season-panel':'#0c2b43','--season-panel-2':'#123958','--season-panel-hover':'#1a4b6e','--season-card':'#0e273b','--season-text':'#eff9ff','--season-muted':'#a8c9df','--season-accent':'#9bdcff','--season-accent-rgb':'155,220,255','--season-border':'rgba(155,220,255,.38)','--season-border-soft':'rgba(190,226,248,.22)','--season-shadow':'rgba(93,185,255,.18)','--logo-filter':'hue-rotate(48deg) saturate(.8)'
     },
     'february-pink': {
-      '--season-bg':'#220f1d','--season-bg-glow':'rgba(255,142,190,.16)','--season-panel':'#3a1930','--season-panel-2':'#4d213f','--season-panel-hover':'#672c50','--season-card':'#32182c','--season-text':'#fff2f8','--season-muted':'#d8a9c0','--season-accent':'#ffb6d5','--season-accent-rgb':'255,182,213','--season-border':'rgba(255,182,213,.40)','--season-border-soft':'rgba(255,211,231,.22)','--season-shadow':'rgba(255,120,178,.19)','--logo-filter':'hue-rotate(182deg) saturate(.7) brightness(1.15)'
+      '--season-bg':'#220f1d','--season-bg-glow':'rgba(255,142,190,.16)','--season-panel':'#3a1930','--season-panel-2':'#4d213f','--season-panel-hover':'#672c50','--season-card':'#32182c','--season-text':'#fff2f8','--season-muted':'#d8a9c0','--season-accent':'#ffb6d5','--season-accent-rgb':'255,182,213','--season-border':'rgba(255,182,213,.40)','--season-border-soft':'rgba(255,211,231,.22)','--season-shadow':'rgba(255,120,178,.19)','--logo-filter':'hue-rotate(182deg) saturate(.7)'
     }
   };
   function stamp(doc) {
