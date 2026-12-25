@@ -2066,23 +2066,25 @@ html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dar
     reflow();
   }
 
-  const xpFrames = {'ai.html':'ai','chat.html':'chat','reading.html':'browser','manga.html':'reading','movies.html':'media','ognmath.html':'games','science.html':'games'};
-  const xpKinds = {ai:['ai'],chat:['chat'],browser:['site'],reading:['chapter'],media:['episode','movie'],games:['game']};
-  window.addEventListener('message', async e => {
-    if (e.origin !== location.origin || !sb || !xpUser || !e.data || e.data.type !== 'geeked-xp') return;
-    const frame = [...document.querySelectorAll('iframe')].find(f => f.contentWindow === e.source);
-    if (!frame) return;
+  function activeXpCategory() {
+    if (document.hidden || !document.hasFocus()) return null;
+    const visible = el => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+    const windows = [...document.querySelectorAll('.dk-win:not(.min)')].filter(visible).sort((a,b)=>Number(b.style.zIndex)-Number(a.style.zIndex));
+    const frame = windows.length ? windows[0].querySelector('iframe') : document.getElementById('sectionFrame');
+    if (!visible(frame)) return null;
     const name = (frame.getAttribute('src') || '').split(/[?#]/)[0].split('/').pop();
-    const category = xpFrames[name];
-    const {kind, key} = e.data;
-    if (!category || !xpKinds[category].includes(kind) || typeof key !== 'string' || key.length > 250 || !key || xpBusy) return;
+    return ({'ognmath.html':'games','science.html':'games','reading.html':'browser','movies.html':'media','manga.html':'reading','chat.html':'chat','ai.html':'ai'})[name] || null;
+  }
+  setInterval(async () => {
+    const activity = activeXpCategory();
+    if (!activity || !sb || !xpUser || xpBusy) return;
     const user = xpUser;
     xpBusy = true;
     try {
-      const {data,error} = await sb.rpc('claim_action_xp',{p_kind:kind,p_key:key});
+      const {data,error} = await sb.rpc('claim_timed_xp',{p_activity:activity});
       if (!error && Number(data)>0 && xpUser?.id===user.id) await loadAccountProfile(user);
     } catch (_) {} finally { xpBusy=false; }
-  });
+  }, 60000);
 
   window.addEventListener('christmas-claim', async e => {
     const { done } = e.detail;
