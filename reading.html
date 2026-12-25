@@ -2005,6 +2005,7 @@ async function loadProxy(url) {
   startPageEl.classList.remove("active");
   tab.iframe.style.display = "block";
   tab.iframe.src = encodeProxyUrl(url);
+  try { const host = new URL(url).hostname.toLowerCase(); if (window.parent !== window && host) window.parent.postMessage({type:'geeked-xp',kind:'site',key:host},location.origin); } catch (_) {}
 
   omniboxEl.value = url;
   if (tab.id === activeTabId) updateBookmarkStar();
