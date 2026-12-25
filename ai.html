@@ -993,6 +993,7 @@ body[data-season="iconic"] {
       convo.push({ role: "model", parts: [{ text: reply }] });
       saveCurrentChat();
       bot.done(reply);
+      if (window.parent !== window) window.parent.postMessage({type:'geeked-xp',kind:'ai',key:crypto.randomUUID()},location.origin);
     } catch (err) {
       convo.pop(); // drop the failed question so the next try starts clean
       bot.fail(err.message);
