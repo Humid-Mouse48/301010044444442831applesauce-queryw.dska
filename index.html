@@ -1219,6 +1219,14 @@ html[data-ui="desktop"] .dk-task[data-app="chat"]{--app-light:#43b980;--app-dark
 html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dark:#41469d}
 </style>
 
+<style>
+.acct-profile{display:flex;align-items:center;gap:12px;margin:12px 0}
+.acct-avatar{width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--season-panel-2);background-size:cover;background-position:center;border:1px solid var(--season-border);color:var(--season-text);font-size:20px;font-weight:700}
+.acct-profile-info{min-width:0}.acct-profile .acct-email{margin:0 0 4px}.acct-level{font-weight:700;color:var(--season-text);font-size:13px}
+.acct-xp{height:14px;border-radius:20px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.24);overflow:hidden;box-shadow:inset 0 2px 4px #0005}
+#acctXpFill{height:100%;width:0%;border-radius:inherit;background:linear-gradient(180deg,#fff4a5 0%,#ffd34e 35%,#ffab16 65%,#e87a08 100%);box-shadow:inset 0 1px 2px #fff9,0 0 8px #ffb32688;transition:width .3s}
+.acct-xp-caption{font-size:11px;color:var(--season-muted);margin:4px 0 12px;text-align:right}
+</style>
 </head>
 <body>
 
@@ -1328,7 +1336,7 @@ html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dar
 
           
           <div id="acctIn" hidden>
-            <div class="acct-email" id="acctEmail"></div>
+            <div class="acct-profile"><div id="acctAvatar" class="acct-avatar" aria-label="Chat profile picture"></div><div class="acct-profile-info"><div class="acct-email" id="acctEmail"></div><div class="acct-level" id="acctLevel">Level 1</div></div></div><div class="acct-xp" role="progressbar" aria-label="Level XP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="acctXpFill"></div></div><div class="acct-xp-caption" id="acctXpText">0 / 100 XP</div>
             <button class="acct-btn acct-btn-ghost" id="acctLogout" type="button">Log out</button>
           </div>
 
@@ -2008,6 +2016,30 @@ html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dar
     reflow();
   }
 
+  let profileRequest = 0;
+  async function loadAccountProfile(user) {
+    const request = ++profileRequest;
+    const avatar = $('acctAvatar'), level = $('acctLevel'), fill = $('acctXpFill'), xpText = $('acctXpText');
+    avatar.style.backgroundImage = '';
+    avatar.textContent = user ? (user.email || '?')[0].toUpperCase() : '';
+    level.textContent = 'Level 1';
+    fill.style.width = '0%'; xpText.textContent = '0 / 100 XP';
+    fill.parentElement.setAttribute('aria-valuenow','0');
+    if (!user || !sb) return;
+    const [profile, roles] = await Promise.all([
+      sb.from('profiles').select('username,avatar_url').eq('id',user.id).maybeSingle(),
+      sb.rpc('get_roles')
+    ]);
+    if (request !== profileRequest) return;
+    const p = profile.data;
+    if (p && p.username) avatar.textContent = p.username[0].toUpperCase();
+    if (p && p.avatar_url) {
+      try { const url = new URL(p.avatar_url); if (url.protocol === 'https:' || url.protocol === 'http:') { avatar.style.backgroundImage = 'url(' + JSON.stringify(url.href) + ')'; avatar.textContent = ''; } } catch(e) {}
+    }
+    const role = (roles.data || []).find(r => r.user_id === user.id)?.kind;
+    const start = role === 'owner' ? 100 : role === 'mod' ? 20 : 1;
+    level.textContent = 'Level ' + start;
+  }
   function render(session) {
     const user = session && session.user;
     statusBox.classList.toggle('on', !!user);
@@ -2016,6 +2048,7 @@ html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dar
     inView.hidden = !user;
     outView.hidden = !!user;
     emailLabel.textContent = user ? (user.email || 'Signed in') : '';
+    loadAccountProfile(user).catch(() => {});
     if (user) say('');
     reflow();
   }
