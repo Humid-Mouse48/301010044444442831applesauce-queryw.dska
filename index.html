@@ -2025,7 +2025,7 @@ html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dar
     avatar.style.backgroundImage = '';
     avatar.textContent = user ? (user.email || '?')[0].toUpperCase() : '';
     level.textContent = 'Level 1';
-    fill.style.width = '0%'; xpText.textContent = '0 / 10 XP';
+    fill.style.width = '0%'; xpText.textContent = '0 / 100 XP';
     fill.parentElement.setAttribute('aria-valuenow','0');
     if (!user || !sb) return;
     const [profile, roles, progress] = await Promise.all([
@@ -2042,9 +2042,9 @@ html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dar
     const role = (roles.data || []).find(r => r.user_id === user.id)?.kind;
     const start = role === 'owner' ? 100 : role === 'mod' ? 20 : 1;
     const total = Math.max(0, Number(progress.data?.xp) || 0);
-    const earnedLevels = Math.floor((Math.sqrt(1 + 8 * total / 10) - 1) / 2);
-    const spent = 5 * earnedLevels * (earnedLevels + 1);
-    const required = 10 * (earnedLevels + 1);
+    const earnedLevels = Math.floor((Math.sqrt(1 + 8 * total / 100) - 1) / 2);
+    const spent = 50 * earnedLevels * (earnedLevels + 1);
+    const required = 100 * (earnedLevels + 1);
     const current = total - spent;
     const percent = current / required * 100;
     level.textContent = 'Level ' + (start + earnedLevels);
