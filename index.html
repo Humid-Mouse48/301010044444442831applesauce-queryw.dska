@@ -2084,7 +2084,7 @@ html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dar
       const {data,error} = await sb.rpc('claim_timed_xp',{p_activity:activity});
       if (!error && Number(data)>0 && xpUser?.id===user.id) await loadAccountProfile(user);
     } catch (_) {} finally { xpBusy=false; }
-  }, 60000);
+  }, 65000);
 
   window.addEventListener('christmas-claim', async e => {
     const { done } = e.detail;
