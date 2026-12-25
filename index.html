@@ -2094,6 +2094,17 @@ html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dar
     } catch (_) {} finally { xpBusy = false; }
   }, 15000);
 
+  window.addEventListener('christmas-claim', async e => {
+    const { done } = e.detail;
+    if (!sb || !xpUser) return done(false, 'Sign in to claim your gift.');
+    try {
+      const { data, error } = await sb.rpc('claim_christmas_gift', { tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' });
+      if (error) throw error;
+      await loadAccountProfile(xpUser);
+      done(true, data ? '100 XP added to your account!' : 'You already claimed this gift.');
+    } catch (_) { done(false, 'Could not claim gift. Please try again.'); }
+  });
+
   function setMode(next) {
     mode = next;
     document.querySelectorAll('.acct-mode').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
@@ -3022,8 +3033,18 @@ html[data-ui="desktop"] .dk-taskbar {
     gift.hidden = false;
     button.focus();
     button.onclick = () => {
-      gift.hidden = true;
-      try { localStorage.setItem(key, '1'); } catch (_) {}
+      button.disabled = true;
+      window.dispatchEvent(new CustomEvent('christmas-claim', { detail: { done(ok, message) {
+        status.textContent = message;
+        button.disabled = false;
+        if (ok) {
+          button.textContent = 'Close';
+          button.onclick = () => {
+            gift.hidden = true;
+            try { localStorage.setItem(key, '1'); } catch (_) {}
+          };
+        }
+      } } }));
     };
   }
   check();
