@@ -2008,6 +2008,8 @@ html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dar
   const submitBtn = $('acctSubmit'), googleBtn = $('acctGoogle'), logoutBtn = $('acctLogout'), msg = $('acctMsg');
   let mode = 'signin';
   let sb = null;
+  let xpUser = null;
+  let xpBusy = false;
   const reflow = () => setTimeout(() => window.dispatchEvent(new Event('resize')), 0);
 
   function say(text, kind) {
@@ -2048,6 +2050,7 @@ html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dar
   }
   function render(session) {
     const user = session && session.user;
+    xpUser = user || null;
     statusBox.classList.toggle('on', !!user);
     statusBox.classList.toggle('off', !user);
     statusText.textContent = user ? 'Logged in' : 'Not logged in';
@@ -2058,6 +2061,34 @@ html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dar
     if (user) say('');
     reflow();
   }
+
+  function xpActivity() {
+    if (document.hidden || !document.hasFocus()) return null;
+    const visible = el => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+    const categories = {games:'games','online-games':'games',proxy:'proxy','media-shows':'media','media-books':'reading',chat:'chat',ai:'ai'};
+    const windows = [...document.querySelectorAll('.dk-win:not(.min)')].filter(visible).sort((a,b) => Number(b.style.zIndex)-Number(a.style.zIndex));
+    if (windows.length) {
+      const frame = windows[0].querySelector('iframe');
+      if (!frame) return null;
+      const src = frame.getAttribute('src') || '';
+      const name = src.split(/[?#]/)[0].split('/').pop();
+      return ({'ognmath.html':'games','science.html':'games','reading.html':'proxy','movies.html':'media','manga.html':'reading','chat.html':'chat','ai.html':'ai'})[name] || null;
+    }
+    const frame = document.getElementById('sectionFrame');
+    if (!visible(frame)) return null;
+    const name = (frame.getAttribute('src') || '').split(/[?#]/)[0].split('/').pop();
+    return ({'ognmath.html':'games','science.html':'games','reading.html':'proxy','movies.html':'media','manga.html':'reading','chat.html':'chat','ai.html':'ai'})[name] || null;
+  }
+  setInterval(async () => {
+    const activity = xpActivity();
+    if (!activity || !sb || !xpUser || xpBusy) return;
+    const user = xpUser;
+    xpBusy = true;
+    try {
+      const { data, error } = await sb.rpc('claim_activity_xp', { activity });
+      if (!error && data && xpUser?.id === user.id) await loadAccountProfile(user);
+    } catch (_) {} finally { xpBusy = false; }
+  }, 15000);
 
   function setMode(next) {
     mode = next;
