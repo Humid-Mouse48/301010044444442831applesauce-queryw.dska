@@ -1277,6 +1277,7 @@ async function sendText(text) {
     else alert("Could not send: " + error.message);
     return false;
   }
+  if (window.parent !== window) window.parent.postMessage({type:'geeked-xp',kind:'chat',key:crypto.randomUUID()},location.origin);
   if (replyTo) setReply(null);
   if (view.type === "dm") refreshDMs();
   poll();
