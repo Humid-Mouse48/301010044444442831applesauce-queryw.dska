@@ -2066,33 +2066,23 @@ html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dar
     reflow();
   }
 
-  function xpActivity() {
-    if (document.hidden || !document.hasFocus()) return null;
-    const visible = el => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
-    const categories = {games:'games','online-games':'games',proxy:'proxy','media-shows':'media','media-books':'reading',chat:'chat',ai:'ai'};
-    const windows = [...document.querySelectorAll('.dk-win:not(.min)')].filter(visible).sort((a,b) => Number(b.style.zIndex)-Number(a.style.zIndex));
-    if (windows.length) {
-      const frame = windows[0].querySelector('iframe');
-      if (!frame) return null;
-      const src = frame.getAttribute('src') || '';
-      const name = src.split(/[?#]/)[0].split('/').pop();
-      return ({'ognmath.html':'games','science.html':'games','reading.html':'proxy','movies.html':'media','manga.html':'reading','chat.html':'chat','ai.html':'ai'})[name] || null;
-    }
-    const frame = document.getElementById('sectionFrame');
-    if (!visible(frame)) return null;
+  const xpFrames = {'ai.html':'ai','chat.html':'chat','reading.html':'browser','manga.html':'reading','movies.html':'media','ognmath.html':'games','science.html':'games'};
+  const xpKinds = {ai:['ai'],chat:['chat'],browser:['site'],reading:['chapter'],media:['episode','movie'],games:['game']};
+  window.addEventListener('message', async e => {
+    if (e.origin !== location.origin || !sb || !xpUser || !e.data || e.data.type !== 'geeked-xp') return;
+    const frame = [...document.querySelectorAll('iframe')].find(f => f.contentWindow === e.source);
+    if (!frame) return;
     const name = (frame.getAttribute('src') || '').split(/[?#]/)[0].split('/').pop();
-    return ({'ognmath.html':'games','science.html':'games','reading.html':'proxy','movies.html':'media','manga.html':'reading','chat.html':'chat','ai.html':'ai'})[name] || null;
-  }
-  setInterval(async () => {
-    const activity = xpActivity();
-    if (!activity || !sb || !xpUser || xpBusy) return;
+    const category = xpFrames[name];
+    const {kind, key} = e.data;
+    if (!category || !xpKinds[category].includes(kind) || typeof key !== 'string' || key.length > 250 || !key || xpBusy) return;
     const user = xpUser;
     xpBusy = true;
     try {
-      const { data, error } = await sb.rpc('claim_activity_xp', { activity });
-      if (!error && data && xpUser?.id === user.id) await loadAccountProfile(user);
-    } catch (_) {} finally { xpBusy = false; }
-  }, 15000);
+      const {data,error} = await sb.rpc('claim_action_xp',{p_kind:kind,p_key:key});
+      if (!error && Number(data)>0 && xpUser?.id===user.id) await loadAccountProfile(user);
+    } catch (_) {} finally { xpBusy=false; }
+  });
 
   window.addEventListener('christmas-claim', async e => {
     const { done } = e.detail;
