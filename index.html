@@ -2026,9 +2026,10 @@ html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dar
     fill.style.width = '0%'; xpText.textContent = '0 / 100 XP';
     fill.parentElement.setAttribute('aria-valuenow','0');
     if (!user || !sb) return;
-    const [profile, roles] = await Promise.all([
+    const [profile, roles, progress] = await Promise.all([
       sb.from('profiles').select('username,avatar_url').eq('id',user.id).maybeSingle(),
-      sb.rpc('get_roles')
+      sb.rpc('get_roles'),
+      sb.from('account_xp').select('xp').eq('user_id',user.id).maybeSingle()
     ]);
     if (request !== profileRequest) return;
     const p = profile.data;
@@ -2038,7 +2039,12 @@ html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dar
     }
     const role = (roles.data || []).find(r => r.user_id === user.id)?.kind;
     const start = role === 'owner' ? 100 : role === 'mod' ? 20 : 1;
-    level.textContent = 'Level ' + start;
+    const total = Math.max(0, Number(progress.data?.xp) || 0);
+    const current = total % 100;
+    level.textContent = 'Level ' + (start + Math.floor(total / 100));
+    fill.style.width = current + '%';
+    xpText.textContent = current + ' / 100 XP';
+    fill.parentElement.setAttribute('aria-valuenow', String(current));
   }
   function render(session) {
     const user = session && session.user;
