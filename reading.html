@@ -1047,6 +1047,13 @@ html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dar
     </div>
 
     <div class="wisp-pool-panel">
+      <div class="wisp-pool-heading"><div><strong>Proxy engine</strong><p>Choose the engine for new navigation.</p></div></div>
+      <select id="proxy_engine" class="opt-btn" aria-label="Proxy engine">
+        <option value="ultraviolet">Ultraviolet</option>
+        <option value="scramjet">Scramjet</option>
+      </select>
+    </div>
+    <div class="wisp-pool-panel">
       <div class="wisp-pool-heading">
         <div>
           <strong>Public Wisp Pool</strong>
@@ -1130,6 +1137,18 @@ const centerSearchEl = $gid("center-search");
 const engineNavEl = $gid("engine-select-nav");
 const engineStartEl = $gid("engine-select-start");
 const optionsDivEl = $gid("options_div");
+let scramjetController = null;
+let scramjetReady = null;
+let proxyEngine = "ultraviolet";
+try { if (localStorage.getItem("geekedProxyEngine") === "scramjet") proxyEngine = "scramjet"; } catch (_) {}
+const proxyEngineSelect = $gid("proxy_engine");
+if (proxyEngineSelect) {
+  proxyEngineSelect.value = proxyEngine;
+  proxyEngineSelect.addEventListener("change", () => {
+    proxyEngine = proxyEngineSelect.value === "scramjet" ? "scramjet" : "ultraviolet";
+    try { localStorage.setItem("geekedProxyEngine", proxyEngine); } catch (_) {}
+  });
+}
 const wispPoolInputEl = $gid("wisp_pool_input");
 const wispPoolStatusEl = $gid("wisp_pool_status");
 const activeWispUrlEl = $gid("active_wisp_url");
@@ -1149,7 +1168,50 @@ let tabCounter = 0;
 /* ---------- Ultraviolet helpers ---------- */
 function uvCfg() { return window.__uv$config; }
 
-function encodeProxyUrl(url) {
+function ensureScramjet() {
+  if (scramjetReady) return scramjetReady;
+  scramjetReady = (async () => {
+    if (!("serviceWorker" in navigator)) throw new Error("Service workers are unavailable.");
+    if (typeof globalThis.$scramjetLoadController !== "function") {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "/scramjet/engine/scramjet.js";
+        script.onload = resolve;
+        script.onerror = () => reject(new Error("Could not load Scramjet."));
+        document.head.appendChild(script);
+      });
+    }
+    const reg = await navigator.serviceWorker.register("/scramjet/sw.js", {scope:"/scramjet/", updateViaCache:"none"});
+    const worker = reg.installing || reg.waiting || reg.active;
+    if (!worker) throw new Error("Scramjet worker unavailable.");
+    if (worker.state !== "activated") await new Promise((resolve, reject) => {
+      const check = () => {
+        if (worker.state === "activated") resolve();
+        else if (worker.state === "redundant") reject(new Error("Scramjet worker failed."));
+      };
+      worker.addEventListener("statechange", check);
+      check();
+    });
+    const { ScramjetController } = globalThis.$scramjetLoadController();
+    const controller = new ScramjetController({
+      prefix:"/scramjet/service/",
+      files:{
+        wasm:"/scramjet/engine/scramjet.wasm",
+        all:"/scramjet/engine/scramjet-all.js",
+        sync:"/scramjet/engine/scramjet-sync.js"
+      }
+    });
+    await controller.init();
+    scramjetController = controller;
+    return controller;
+  })().catch(error => { scramjetReady = null; throw error; });
+  return scramjetReady;
+}
+function encodeProxyUrl(url, engine = proxyEngine) {
+  if (engine === "scramjet") {
+    if (!scramjetController) throw new Error("Scramjet is not ready.");
+    return scramjetController.encodeUrl(url);
+  }
   const c = uvCfg();
   return c.prefix + c.encodeUrl(url);
 }
@@ -1157,8 +1219,9 @@ function encodeProxyUrl(url) {
 function decodeProxyUrl(href) {
   // Turn a /service/<encoded> path back into the real URL
   try {
-    const c = uvCfg();
     const path = new URL(href, location.href);
+    if (path.origin === location.origin && path.pathname.startsWith("/scramjet/service/") && scramjetController) return scramjetController.decodeUrl(path.href);
+    const c = uvCfg();
     const full = path.pathname + path.search + path.hash;
     if (!full.startsWith(c.prefix)) return null;
     return c.decodeUrl(full.slice(c.prefix.length));
@@ -1793,7 +1856,8 @@ function createNewTab() {
     iframe,
     url: "",
     title: "New Tab",
-    favicon: "https://www.google.com/favicon.ico"
+    favicon: "https://www.google.com/favicon.ico",
+    engine: proxyEngine
   };
 
   iframe.addEventListener("load", () => {
@@ -1804,7 +1868,7 @@ function createNewTab() {
         rotateToNextWisp().then(async (ok) => {
           if (!ok) { reportProxyError(tab); return; }
           try { await transportReady; } catch (e) { reportProxyError(tab); return; }
-          tab.iframe.src = encodeProxyUrl(tab.url);
+          tab.iframe.src = encodeProxyUrl(tab.url, tab.engine);
         });
       } else {
         reportProxyError(tab);
@@ -1977,7 +2041,8 @@ async function loadProxy(url) {
   if (!tab) return;
 
   try {
-    await ensureSW();
+    if (proxyEngine === "scramjet") await ensureScramjet();
+    else await ensureSW();
   } catch (err) {
     console.error(err);
     const report = await diagnoseSW();
@@ -1995,6 +2060,7 @@ async function loadProxy(url) {
     try { await transportReady; } catch (e2) { alert("Wisp transport failed: " + e2.message); return; }
   }
 
+  tab.engine = proxyEngine;
   tab.retried = false;
   tab.reported = false;
   tab.url = url;
@@ -2004,7 +2070,7 @@ async function loadProxy(url) {
 
   startPageEl.classList.remove("active");
   tab.iframe.style.display = "block";
-  tab.iframe.src = encodeProxyUrl(url);
+  tab.iframe.src = encodeProxyUrl(url, tab.engine);
   try { const host = new URL(url).hostname.toLowerCase(); if (window.parent !== window && host) window.parent.postMessage({type:'geeked-xp',kind:'site',key:host},location.origin); } catch (_) {}
 
   omniboxEl.value = url;
