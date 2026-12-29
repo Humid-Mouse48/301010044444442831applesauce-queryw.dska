@@ -1517,7 +1517,7 @@ html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dar
     const c = rgb(h, s / 100, l / 100);
     const lin = x => { x /= 255; return x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); };
     const lum = .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2]);
-    const tint = Math.min(s * .22, 20);
+    const tint = s;
     const grayWeight = Math.max(0, 1 - s / 35);
     const shade = Math.max(0, Math.min(1, l / 100));
     const blend = shade * shade * (3 - 2 * shade) * grayWeight;
@@ -1534,7 +1534,7 @@ html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dar
     const accent = 'hsl(' + h + ', ' + s + '%, ' + l + '%)';
     const surface = v => 'hsl(' + h + ', ' + tint + '%, ' + v + '%)';
     const rgba = a => 'rgba(' + c.join(',') + ',' + a + ')';
-    const readable = rgb(h, s / 100, (light ? Math.min(l, 32) : Math.max(l, 76)) / 100);
+    const readable = c;
     return {
       '--season-bg':surface(bg),'--season-bg-glow':rgba(.10),
       '--season-panel':surface(panel),'--season-panel-2':surface(panel2),'--season-panel-hover':surface(hover),'--season-card':surface(card),
