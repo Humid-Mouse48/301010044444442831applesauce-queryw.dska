@@ -1198,6 +1198,23 @@ function ensureScramjet() {
   })().catch(error => { scramjetReady = null; throw error; });
   return scramjetReady;
 }
+let scramjetMux = null;
+let scramjetMuxReady = null;
+async function setScramjetTransport(url) {
+  if (!/^wss?:\/\//i.test(url || "")) throw new Error("Scramjet requires a Wisp server.");
+  if (!scramjetMuxReady) scramjetMuxReady = (async () => {
+    if (!globalThis.BareMux) await new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "/scramjet/bare-mux/bare-mux.js";
+      script.onload = resolve;
+      script.onerror = () => reject(new Error("Could not load Scramjet transport."));
+      document.head.appendChild(script);
+    });
+    scramjetMux = new globalThis.BareMux.BareMuxConnection("/scramjet/bare-mux/bare-mux-worker.js");
+  })().catch(error => { scramjetMuxReady = null; throw error; });
+  await scramjetMuxReady;
+  await scramjetMux.setTransport(new URL("/scramjet/transport/libcurl.mjs", location.href).href, [{wisp:url}]);
+}
 function encodeProxyUrl(url, engine = proxyEngine) {
   if (engine === "scramjet") {
     if (!scramjetController) throw new Error("Scramjet is not ready.");
@@ -2051,6 +2068,10 @@ async function loadProxy(url) {
     try { await transportReady; } catch (e2) { alert("Wisp transport failed: " + e2.message); return; }
   }
 
+  if (proxyEngine === "scramjet") {
+    try { await setScramjetTransport(activeWispURL); }
+    catch (err) { alert("Scramjet transport failed: " + err.message); return; }
+  }
   tab.engine = proxyEngine;
   tab.retried = false;
   tab.reported = false;
