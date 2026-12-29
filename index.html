@@ -1229,13 +1229,10 @@ html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dar
 .acct-xp-caption{font-size:11px;color:var(--season-muted);margin:4px 0 12px;text-align:right}
 </style>
 <style id="desktop-taskbar-theme">
-html[data-ui="desktop"] .dk-taskbar { color:var(--taskbar-fg,#101010); }
-html[data-ui="desktop"] .dk-taskbar .dk-task,html[data-ui="desktop"] .dk-taskbar .dk-tray,html[data-ui="desktop"] .dk-taskbar .dk-tray button { color:var(--taskbar-fg,#101010); }
-html[data-ui="desktop"] .dk-taskbar .dk-task.active,html[data-ui="desktop"] .dk-taskbar .dk-task:hover,html[data-ui="desktop"] .dk-taskbar .dk-start-btn:hover { color:var(--taskbar-fg,#101010);background:rgba(0,0,0,.12); }
+html[data-ui="desktop"] .dk-taskbar { color:var(--season-text); }
+html[data-ui="desktop"] .dk-taskbar .dk-task,html[data-ui="desktop"] .dk-taskbar .dk-tray,html[data-ui="desktop"] .dk-taskbar .dk-tray button { color:var(--season-text); }
+html[data-ui="desktop"] .dk-taskbar .dk-task.active,html[data-ui="desktop"] .dk-taskbar .dk-task:hover,html[data-ui="desktop"] .dk-taskbar .dk-start-btn:hover { background:var(--season-panel-hover); }
 </style>
-<script>
-(()=>{const root=document.documentElement;function update(){const bar=document.querySelector('.dk-taskbar');if(!bar)return;const c=getComputedStyle(bar).backgroundColor;const m=c.match(/[\d.]+/g);if(!m||m.length<3)return;const lin=x=>{x/=255;return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)};const l=.2126*lin(+m[0])+.7152*lin(+m[1])+.0722*lin(+m[2]);const fg=l>.179?'#101010':'#ffffff';if(root.style.getPropertyValue('--taskbar-fg')!==fg)root.style.setProperty('--taskbar-fg',fg)}new MutationObserver(update).observe(root,{attributes:true,attributeFilter:['data-season','data-ui','style']});document.addEventListener('DOMContentLoaded',()=>{update();new MutationObserver(update).observe(document.body,{childList:true,subtree:true});});})();
-</script>
 </head>
 <body>
 
@@ -3073,7 +3070,7 @@ html[data-ui="desktop"] .dk-taskbar button{border-radius:12px;transition:transfo
 html[data-ui="desktop"] .dk-taskbar button:hover{transform:translateY(-4px);background:rgba(0,0,0,.12)}
 html[data-ui="desktop"] .dk-start{bottom:76px;background:rgba(15,15,15,.95);border:1px solid #333;border-radius:14px}
 html[data-ui="desktop"] .dk-desktop{bottom:0!important}
-html[data-ui="desktop"] .dk-taskbar{background:var(--season-accent)!important;color:var(--season-accent-contrast,#101010);border-color:var(--season-border);backdrop-filter:none}
+html[data-ui="desktop"] .dk-taskbar{background:var(--season-panel)!important;color:var(--season-text);border-color:var(--season-border-soft);backdrop-filter:blur(16px)}
 @media(max-width:700px){.dk-cine-day{font-size:1.6rem}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&family=Rajdhani:wght@500;700&display=swap">
