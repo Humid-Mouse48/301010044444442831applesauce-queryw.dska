@@ -277,7 +277,7 @@
   .att-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; white-space: normal; }
   .att-row:last-child { margin-bottom: 0; }
   .box.drag { border-color: var(--season-accent); box-shadow: 0 0 0 3px rgba(var(--season-accent-rgb), .25); }
-  #send { background: var(--season-accent); border: 0; color: #0a0a0a; }
+  #send { background: var(--season-accent); border: 0; color: var(--season-accent-contrast, #0a0a0a); }
   #send:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 22px var(--season-accent-soft); }
   #send:disabled { opacity: .3; cursor: default; }
   .fine { text-align: center; margin: 10px 0 0; color: var(--text-muted); font-size: .75rem; }
@@ -315,51 +315,20 @@
 
 <style id="geeked-seasonal-glass-theme">
 :root {
-  --secondary-color: #00ff99;
-  --season-accent: #00ff99;
-  --season-accent-rgb: 0,255,153;
-  --season-accent-soft: rgba(0,255,153,.16);
-  --season-accent-border: rgba(0,255,153,.42);
-  --bg-dark: #000000;
-  --text-main: #ffffff;
-  --text-muted: #64748b;
-  --nav-bg: rgba(5, 11, 10, 0.95);
-  --panel-bg: rgba(5, 11, 10, 0.95);
-  --card-bg: rgba(5, 11, 10, 0.92);
+ --season-bg:#011d1a;--season-panel:#0a2a1e;--season-panel-2:#0e362c;--season-panel-hover:#154937;--season-card:#0e2923;
+ --season-text:#f4fff9;--season-muted:#9bb8ad;--season-accent:#00ff99;--season-accent-rgb:0,255,153;
+ --season-border:rgba(0,255,153,.30);--season-border-soft:rgba(190,220,230,.15);--season-shadow:rgba(0,255,153,.14);
 }
-body[data-season="october"] {
-  --secondary-color: #ff922e; --season-accent: #ff922e; --season-accent-rgb: 255,146,46;
-  --season-accent-soft: rgba(255,112,24,.20); --season-accent-border: rgba(255,146,46,.48);
-  --bg-dark: #0a0705; --text-main: #fff3ec; --text-muted: #d4a382;
-  --nav-bg: linear-gradient(135deg, #2b180d, #1a0f08);
-  --panel-bg: linear-gradient(135deg, #2b180d, #1a0f08 58%, #0a0705); --card-bg: #1f120a;
-}
-body[data-season="november-brown"] {
-  --secondary-color: #c18a59; --season-accent: #c18a59; --season-accent-rgb: 193,138,89;
-  --season-accent-soft: rgba(170,112,62,.18); --season-accent-border: rgba(193,138,89,.48);
-  --bg-dark: #100b07; --text-main: #fff5e9; --text-muted: #c5a487;
-  --nav-bg: linear-gradient(135deg, #342317, #261a11);
-  --panel-bg: linear-gradient(135deg, #342317, #261a11 58%, #100b07); --card-bg: #21170f;
-}
-body[data-season="winter-blue"] {
-  --secondary-color: #9bdcff; --season-accent: #9bdcff; --season-accent-rgb: 155,220,255;
-  --season-accent-soft: rgba(93,185,255,.18); --season-accent-border: rgba(155,220,255,.48);
-  --bg-dark: #070a10; --text-main: #eef6ff; --text-muted: #94b2d2;
-  --nav-bg: linear-gradient(135deg, #101c2e, #0a111b);
-  --panel-bg: linear-gradient(135deg, #101c2e, #0a111b 58%, #070a10); --card-bg: #0d1522;
-}
-body[data-season="february-pink"] {
-  --secondary-color: #ffb6d5; --season-accent: #ffb6d5; --season-accent-rgb: 255,182,213;
-  --season-accent-soft: rgba(255,120,178,.19); --season-accent-border: rgba(255,182,213,.5);
-  --bg-dark: #10070c; --text-main: #fff0f6; --text-muted: #d49db6;
-  --nav-bg: linear-gradient(135deg, #2b111e, #1a0a12);
-  --panel-bg: linear-gradient(135deg, #2b111e, #1a0a12 58%, #10070c); --card-bg: #211019;
-}
-body[data-season="iconic"] {
-  --secondary-color: #00ff99; --season-accent: #00ff99; --season-accent-rgb: 0,255,153;
-  --season-accent-soft: rgba(0,255,153,.16); --season-accent-border: rgba(0,255,153,.42);
-  --bg-dark: #000000; --text-main: #ffffff; --text-muted: #64748b;
-  --nav-bg: rgba(5, 11, 10, 0.95); --panel-bg: rgba(5, 11, 10, 0.95); --card-bg: rgba(5, 11, 10, 0.92);
+html[data-season="october"], body[data-season="october"] { --season-bg:#1f1106; --season-bg-glow:rgba(255,125,30,.16); --season-panel:#3c1d09; --season-panel-2:#4d250c; --season-panel-hover:#642e0d; --season-card:#351a09; --season-text:#fff4e8; --season-muted:#d0a17b; --season-accent:#ff922e; --season-accent-rgb:255,146,46; --season-border:rgba(255,146,46,.38); --season-border-soft:rgba(255,194,137,.22); --season-shadow:rgba(255,112,24,.20); }
+html[data-season="november-brown"], body[data-season="november-brown"] { --season-bg:#1d130c; --season-bg-glow:rgba(174,126,82,.16); --season-panel:#362316; --season-panel-2:#482f1d; --season-panel-hover:#603d23; --season-card:#2f1f13; --season-text:#fff5e9; --season-muted:#c5a487; --season-accent:#c18a59; --season-accent-rgb:193,138,89; --season-border:rgba(193,138,89,.38); --season-border-soft:rgba(218,190,160,.20); --season-shadow:rgba(170,112,62,.18); }
+html[data-season="winter-blue"], body[data-season="winter-blue"] { --season-bg:#08192a; --season-bg-glow:rgba(113,195,255,.16); --season-panel:#0c2b43; --season-panel-2:#123958; --season-panel-hover:#1a4b6e; --season-card:#0e273b; --season-text:#eff9ff; --season-muted:#a8c9df; --season-accent:#9bdcff; --season-accent-rgb:155,220,255; --season-border:rgba(155,220,255,.38); --season-border-soft:rgba(190,226,248,.22); --season-shadow:rgba(93,185,255,.18); }
+html[data-season="february-pink"], body[data-season="february-pink"] { --season-bg:#220f1d; --season-bg-glow:rgba(255,142,190,.16); --season-panel:#3a1930; --season-panel-2:#4d213f; --season-panel-hover:#672c50; --season-card:#32182c; --season-text:#fff2f8; --season-muted:#d8a9c0; --season-accent:#ffb6d5; --season-accent-rgb:255,182,213; --season-border:rgba(255,182,213,.40); --season-border-soft:rgba(255,211,231,.22); --season-shadow:rgba(255,120,178,.19); }
+html[data-season="iconic"], body[data-season="iconic"] { --season-bg:#011d1a; --season-bg-glow:rgba(0,255,153,.12); --season-panel:#0a2a1e; --season-panel-2:#0e362c; --season-panel-hover:#154937; --season-card:#0e2923; --season-text:#f4fff9; --season-muted:#9bb8ad; --season-accent:#00ff99; --season-accent-rgb:0,255,153; --season-border:rgba(0,255,153,.30); --season-border-soft:rgba(190,220,230,.15); --season-shadow:rgba(0,255,153,.14); }
+html,body {
+ --secondary-color:var(--season-accent);--season-accent-border:var(--season-border);
+ --season-accent-soft:rgba(var(--season-accent-rgb),.16);--bg-dark:var(--season-bg);
+ --text-main:var(--season-text);--text-muted:var(--season-muted);
+ --nav-bg:var(--season-panel-2);--panel-bg:var(--season-panel);--card-bg:var(--season-card);
 }
 </style>
 
@@ -380,14 +349,14 @@ body[data-season="iconic"] {
 </script>
 <style id="geeked-browser-style">
 :root{--browser-bg:#010206;--browser-panel:#0f172a;--browser-field:#1e293b;--browser-line:#334155;--browser-muted:#94a3b8}
-html[data-season]{background:var(--browser-bg)}
+html[data-season]{background:var(--season-bg)}
 html[data-season] body{background:transparent;color:var(--season-text,#fff)}
 html[data-season] :focus-visible{outline:2px solid var(--season-accent);outline-offset:2px}
 html[data-season] :is(input,textarea,select):not([type=range]):not([type=checkbox]):not([type=radio]):focus{border-color:var(--season-accent);box-shadow:0 0 0 2px rgba(var(--season-accent-rgb),.12)}
-html[data-season] :is(.side-menu,.settings-panel,.chat-sidebar,#side,#rail,.dropdown-menu,.settings-modal,.modal-content){background:var(--browser-panel);border-color:var(--browser-line)}
-html[data-season] :is(.setting-input,#game-search,.suggestions-body,.close-game-btn,.search,.box){background:var(--browser-field);border-color:var(--browser-line)}
-html[data-season] :is(.menu-header,.settings-header,.suggestions-header,.announcement-header){border-color:var(--browser-line)}
-html[data-season] :is(.card,.chip,.editor){border-color:var(--browser-line)}
+html[data-season] :is(.side-menu,.settings-panel,.chat-sidebar,#side,#rail,.dropdown-menu,.settings-modal,.modal-content){background:var(--panel-bg);border-color:var(--season-border-soft)}
+html[data-season] :is(.setting-input,#game-search,.suggestions-body,.close-game-btn,.search,.box){background:var(--card-bg);border-color:var(--season-border)}
+html[data-season] :is(.menu-header,.settings-header,.suggestions-header,.announcement-header){border-color:var(--season-border-soft)}
+html[data-season] :is(.card,.chip,.editor){border-color:var(--season-border-soft)}
 html[data-season] :is(.menu-item-btn,.item,.chat-entry):hover{background:rgba(var(--season-accent-rgb),.10);color:var(--season-accent)}
 html[data-season] :is(.menu-item-btn,.item,.chat-entry).active{background:rgba(var(--season-accent-rgb),.13);color:var(--season-accent)}
 #geeked-ambient{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
