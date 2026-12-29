@@ -1173,8 +1173,17 @@ function ensureScramjet() {
   if (scramjetReady) return scramjetReady;
   scramjetReady = (async () => {
     if (!("serviceWorker" in navigator)) throw new Error("Service workers are unavailable.");
-    const { ScramjetController } = await import("/scramjet/engine/scramjet.js");
-    const reg = await navigator.serviceWorker.register("/scramjet/sw.js", {scope:"/scramjet/", updateViaCache:"none"});
+    const { ScramjetController } = await import("/scramjet/engine/scramjet.js?v=3");
+    const controller = new ScramjetController({
+      prefix:"/scramjet/service/",
+      files:{
+        wasm:"/scramjet/engine/scramjet.wasm",
+        all:"/scramjet/engine/scramjet-all.js",
+        sync:"/scramjet/engine/scramjet-sync.js"
+      }
+    });
+    await controller.init();
+    const reg = await navigator.serviceWorker.register("/scramjet/sw.js?v=3", {scope:"/scramjet/", updateViaCache:"none"});
     const worker = reg.installing || reg.waiting || reg.active;
     if (!worker) throw new Error("Scramjet worker unavailable.");
     if (worker.state !== "activated") await new Promise((resolve, reject) => {
@@ -1185,15 +1194,7 @@ function ensureScramjet() {
       worker.addEventListener("statechange", check);
       check();
     });
-    const controller = new ScramjetController({
-      prefix:"/scramjet/service/",
-      files:{
-        wasm:"/scramjet/engine/scramjet.wasm",
-        all:"/scramjet/engine/scramjet-all.js",
-        sync:"/scramjet/engine/scramjet-sync.js"
-      }
-    });
-    await controller.init();
+
     scramjetController = controller;
     return controller;
   })().catch(error => { scramjetReady = null; throw error; });
@@ -1206,7 +1207,7 @@ async function setScramjetTransport(url) {
   if (!scramjetMuxReady) scramjetMuxReady = (async () => {
     if (!globalThis._geekedScramjetMux) await new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = "/scramjet/bare-mux/bare-mux.js";
+      script.src = "/scramjet/bare-mux/bare-mux.js?v=3";
       script.onload = resolve;
       script.onerror = () => reject(new Error("Could not load Scramjet transport."));
       document.head.appendChild(script);
