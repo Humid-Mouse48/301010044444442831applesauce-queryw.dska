@@ -1833,7 +1833,7 @@ function frameLooksBroken(tab) {
   try {
     const d = tab.iframe.contentDocument;
     const text = (d.title || "") + " " + (d.body ? d.body.innerText.slice(0, 500) : "");
-    return /Error processing your request/i.test(text);
+    return /Error processing your request|Scramjet worker error:/i.test(text);
   } catch (e) { return false; }
 }
 
@@ -1845,8 +1845,9 @@ function reportProxyError(tab) {
   try {
     const box = tab.iframe.contentDocument.getElementById("errorTrace");
     if (box) trace = box.value;
+    else if (tab.iframe.contentDocument?.body) trace = tab.iframe.contentDocument.body.innerText.slice(0, 3000);
   } catch (e) {}
-  const msg = "Proxy error for " + tab.url + "\nActive server: " + (activeWispURL || "none") + "\n\n" + trace;
+  const msg = "Proxy error (" + tab.engine + ") for " + tab.url + "\nActive server: " + (activeWispURL || "none") + "\n\n" + trace;
   console.error(msg);
   alert(msg);
 }
@@ -1875,11 +1876,18 @@ function createNewTab() {
     if (tab.url && frameLooksBroken(tab)) {
       if (!tab.retried) {
         tab.retried = true;
-        rotateToNextWisp().then(async (ok) => {
-          if (!ok) { reportProxyError(tab); return; }
-          try { await transportReady; } catch (e) { reportProxyError(tab); return; }
-          tab.iframe.src = encodeProxyUrl(tab.url, tab.engine);
-        });
+        (async () => {
+          try {
+            const ok = await rotateToNextWisp();
+            if (!ok) { reportProxyError(tab); return; }
+            if (tab.engine === "scramjet") await setScramjetTransport(activeWispURL);
+            else await transportReady;
+            tab.iframe.src = encodeProxyUrl(tab.url, tab.engine);
+          } catch (error) {
+            console.error("Proxy retry failed:", error);
+            reportProxyError(tab);
+          }
+        })();
       } else {
         reportProxyError(tab);
       }
