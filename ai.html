@@ -521,7 +521,7 @@ body[data-season="iconic"] {
       if (onStatus) onStatus("Thinking with Claude...");
       const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method:"POST", headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json"},
-        body:JSON.stringify({model:"anthropic/claude-sonnet-5.5",messages}), signal:ctl.signal
+        body:JSON.stringify({model:"anthropic/claude-sonnet-5.5",max_tokens:1024,messages}), signal:ctl.signal
       });
       const data = await res.json();
       if (!res.ok) {
