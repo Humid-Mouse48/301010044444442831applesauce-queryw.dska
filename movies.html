@@ -755,11 +755,15 @@ select:hover,.search-extras select:hover,#cat:hover,#stype:hover{border-color:rg
 })();
 </script>
 <style id="geeked-browser-style">
-html[data-season] { background-color:var(--season-bg,#010206); background-image:radial-gradient(ellipse 60% 45% at 10% 0%,rgba(var(--season-accent-rgb,0,255,153),.22),transparent 70%),radial-gradient(ellipse 50% 40% at 92% 8%,rgba(var(--season-accent-rgb,0,255,153),.14),transparent 70%),radial-gradient(ellipse 70% 40% at 50% 105%,rgba(var(--season-accent-rgb,0,255,153),.12),transparent 70%);background-attachment:fixed }
-html[data-season] body { background-color:transparent }
-html[data-season] :focus-visible { outline:2px solid var(--season-accent);outline-offset:2px }
-html[data-season] :is(input,textarea,select):not([type=range]):not([type=checkbox]):not([type=radio]):focus { border-color:var(--season-accent);box-shadow:0 0 0 2px rgba(var(--season-accent-rgb),.18) }
-html[data-season] :is(button,a):hover { border-color:var(--season-border) }
+:root{--browser-bg:#010206;--browser-panel:#0f172a;--browser-field:#1e293b;--browser-line:#334155}
+html[data-season]{background:var(--browser-bg)}
+html[data-season] body{background:transparent;color:var(--season-text,#fff)}
+html[data-season] :focus-visible{outline:2px solid var(--season-accent);outline-offset:2px}
+html[data-season] :is(.side-menu,.settings-panel,.dropdown-menu,.settings-modal,.modal-content){background:var(--browser-panel);border-color:var(--browser-line)}
+html[data-season] :is(.setting-input,#game-search,.suggestions-body,.close-game-btn,.search,.box){background:var(--browser-field);border-color:var(--browser-line)}
+html[data-season] :is(.menu-header,.settings-header,.suggestions-header,.announcement-header,.card,.chip,.editor){border-color:var(--browser-line)}
+html[data-season] :is(.menu-item-btn,.item,.chat-entry):hover{background:rgba(var(--season-accent-rgb),.10);color:var(--season-accent)}
+html[data-season] :is(.menu-item-btn,.item,.chat-entry).active{background:rgba(var(--season-accent-rgb),.13);color:var(--season-accent)}
 </style>
 </head>
 <body data-season="november-brown">
