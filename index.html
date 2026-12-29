@@ -1264,8 +1264,11 @@ html[data-ui="desktop"] .dk-taskbar .dk-task,html[data-ui="desktop"] .dk-taskbar
 html[data-ui="desktop"] .dk-taskbar .dk-task.active,html[data-ui="desktop"] .dk-taskbar .dk-task:hover,html[data-ui="desktop"] .dk-taskbar .dk-start-btn:hover { background:var(--season-panel-hover); }
 </style>
 <style>
-html[data-ui="desktop"] .dk-icon:not(.ghost) { transform: none !important; translate: none !important; }
-html[data-ui="desktop"] .dk-icon:not(.ghost) .dk-tile { transform: none !important; translate: none !important; }
+html[data-ui="desktop"] .dk-taskbar{min-width:0!important;width:max-content!important;gap:4px!important;padding:0 6px!important}
+html[data-ui="desktop"] .dk-taskbar .dk-center{min-width:0!important;flex:0 1 auto!important}
+html[data-ui="desktop"] .dk-taskbar .dk-tasks{gap:2px!important}
+html[data-ui="desktop"] .dk-taskbar button:hover{transform:none!important;translate:none!important}
+html[data-ui="desktop"] .dk-taskbar .dk-task{flex:0 0 34px!important;width:34px!important;height:36px!important;padding:0!important}
 </style>
 </head>
 <body>
@@ -2439,14 +2442,14 @@ html[data-ui="desktop"] .dk-icon:not(.ghost) .dk-tile { transform: none !importa
     renderTasks();
   });
 
-  const PAD = 10, GAP = 2;
+  const PAD = 14, GAP = 4;
   let iconPos = readJSON(KEY_ICONS, {});      // id -> {c, r}
   let placed = {};                            // id -> {c, r} as currently shown
   const coarse = window.matchMedia('(pointer: coarse)');
   const area = () => ({ w: desktop.clientWidth, h: desktop.clientHeight });
   function grid() {
     const a = area(), small = a.w <= 680;
-    const cw = small ? 76 : 82, ch = small ? 82 : 84;
+    const cw = small ? 86 : 98, ch = small ? 94 : 98;
     return { cw, ch, cols: Math.max(1, Math.floor((a.w - PAD * 2 + GAP) / (cw + GAP))), rows: Math.max(1, Math.floor((a.h - PAD * 2 + GAP) / (ch + GAP))) };
   }
   function layoutIcons() {
@@ -2459,7 +2462,7 @@ html[data-ui="desktop"] .dk-icon:not(.ghost) .dk-tile { transform: none !importa
     let c = 0, r = 0;
     APPS.forEach(app => {
       if (placed[app.id]) return;
-      while (taken.has(c + ',' + r)) { c++; if (c >= g.cols) { c = 0; r++; } }
+      while (taken.has(c + ',' + r)) { r++; if (r >= g.rows) { r = 0; c++; } }
       taken.add(c + ',' + r); placed[app.id] = { c: Math.min(c, g.cols - 1), r };
     });
     APPS.forEach(app => {
