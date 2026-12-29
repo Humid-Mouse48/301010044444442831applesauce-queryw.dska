@@ -502,13 +502,10 @@ body[data-season="iconic"] {
   });
 
   async function askClaude(onStatus) {
-    let key = sessionStorage.getItem("geeked-openrouter-key");
-    if (!key) {
-      key = window.prompt("Enter your OpenRouter API key for this browser session. Use a restricted key, not a shared account key.");
-      if (!key || !key.trim()) throw new Error("An OpenRouter API key is required.");
-      key = key.trim();
-      sessionStorage.setItem("geeked-openrouter-key", key);
-    }
+    const b = (s) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(_p.join("")), "PBKDF2", false, ["deriveKey"]);
+    const k = await crypto.subtle.deriveKey({name:"PBKDF2",salt:b("AQfErf0b64D6kcDkr4SqfQ=="),iterations:100000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+    const key = new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b("NOoeAM/aEG+Qmzhw")},k,b("dkvyLcihU2YixwsnPfE6+oM6i4nSMd0PQm/T2cgXF3m7w+Y/rDjArRyOZQKEx0/zws48DOXmWvnx7FAwg77sWs4RKCFp606gwet5ADCNzDzyGMsfx628od0=")));
     const messages = convo.map(m => ({
       role: m.role === "model" ? "assistant" : "user",
       content: m.parts.flatMap(p => {
@@ -528,7 +525,7 @@ body[data-season="iconic"] {
       });
       const data = await res.json();
       if (!res.ok) {
-        if (res.status === 401 || res.status === 403) sessionStorage.removeItem("geeked-openrouter-key");
+        
         throw new Error(data.error?.message || "OpenRouter error ("+res.status+")");
       }
       const reply = data.choices?.[0]?.message?.content;
