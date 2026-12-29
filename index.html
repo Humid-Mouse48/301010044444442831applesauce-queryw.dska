@@ -1098,13 +1098,42 @@ html[data-ui="desktop"] .dk-taskbar {
 }
 html[data-ui="desktop"] .dk-start-btn:hover, html[data-ui="desktop"] .dk-task:hover, html[data-ui="desktop"] .dk-clock:hover { background: rgba(255,255,255,.11); }
 html[data-ui="desktop"] .dk-task.active, html[data-ui="desktop"] .dk-start-btn[aria-expanded="true"] { background: rgba(255,255,255,.15); }
-html[data-ui="desktop"] .dk-start, html[data-ui="desktop"] .dk-ctx {
+html[data-ui="desktop"] .dk-start {
   background:
     linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)),
     linear-gradient(180deg, rgba(var(--season-accent-rgb), .08), transparent),
     color-mix(in srgb, var(--season-panel-2) 92%, transparent);
   border-color: rgba(255,255,255,.16);
 }
+html[data-ui="desktop"] .dk-ctx {
+  min-width: 190px;
+  padding: 4px;
+  gap: 1px;
+  border-radius: 8px;
+  background: var(--season-panel);
+  color: var(--season-text);
+  border: 1px solid var(--season-border);
+  box-shadow: 0 5px 16px rgba(0,0,0,.32);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-ui="desktop"] .dk-ctx button {
+  padding: 8px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--season-text);
+  gap: 9px;
+}
+html[data-ui="desktop"] .dk-ctx button:hover,
+html[data-ui="desktop"] .dk-ctx button:focus-visible {
+  background: var(--season-panel-hover);
+  color: var(--season-text);
+}
+html[data-ui="desktop"] .dk-ctx button svg { color: var(--season-muted); }
+html[data-ui="desktop"] .dk-ctx button:hover svg,
+html[data-ui="desktop"] .dk-ctx button:focus-visible svg { color: var(--season-text); }
+html[data-ui="desktop"] .dk-ctx-sep { background: var(--season-border); margin: 4px 6px; }
 html[data-ui="desktop"] .dk-start-foot { background: rgba(255,255,255,.05); }
 html[data-ui="desktop"] .dk-search { background: rgba(255,255,255,.07); }
 html[data-ui="desktop"] .dk-win .dk-tb { background: color-mix(in srgb, var(--season-panel) 94%, white); }
