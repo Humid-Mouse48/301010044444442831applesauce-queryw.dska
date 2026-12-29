@@ -1794,6 +1794,12 @@ html[data-season] :is(.menu-header,.settings-header,.suggestions-header,.announc
 html[data-season] :is(.menu-item-btn,.item,.chat-entry):hover{background:rgba(var(--season-accent-rgb),.10);color:var(--season-accent)}
 html[data-season] :is(.menu-item-btn,.item,.chat-entry).active{background:rgba(var(--season-accent-rgb),.13);color:var(--season-accent)}
 </style>
+<style id="game-source-style">
+.game-source-switch{display:flex;justify-content:center;gap:8px;margin:12px auto 0;max-width:500px}
+.game-source-switch button{padding:9px 22px;border-radius:12px;border:1px solid var(--season-border, #334155);color:var(--text-main,#fff);background:var(--season-panel,#172033);cursor:pointer;font:inherit;font-weight:600}
+.game-source-switch button[aria-pressed="true"]{background:var(--season-accent,#00ff99)!important;color:var(--season-accent-contrast,#07120d)!important}
+#gn-status{grid-column:1/-1;text-align:center;color:var(--text-main,#fff);padding:18px}
+</style>
 </head>
 <body>
 
@@ -1917,6 +1923,10 @@ html[data-season] :is(.menu-item-btn,.item,.chat-entry).active{background:rgba(v
         <button id="clear-search" onclick="clearSearch()" aria-label="Clear search">
           <svg class="icon-svg" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
+      </div>
+      <div class="game-source-switch" aria-label="Game library">
+        <button type="button" id="source-geeked" aria-pressed="true" onclick="switchGameSource('geeked')">Geeked</button>
+        <button type="button" id="source-gn" aria-pressed="false" onclick="switchGameSource('gn')">GN-Math</button>
       </div>
     </div>
   </header>
@@ -3088,6 +3098,115 @@ html[data-season] :is(.menu-item-btn,.item,.chat-entry).active{background:rgba(v
 
   <script>
     let activeCategory = 'All';
+let gameSource = 'geeked';
+let gnLoaded = false;
+let gnLoading = false;
+const gnCoverURL = 'https://cdn.jsdelivr.net/gh/freebuisness/covers@main';
+const gnHtmlURL = 'https://cdn.jsdelivr.net/gh/freebuisness/html@main';
+const gnLists = [
+  'https://cdn.jsdelivr.net/gh/freebuisness/assets@main/zones.json',
+  'https://cdn.jsdelivr.net/gh/freebuisness/assets@latest/zones.json',
+  'https://cdn.jsdelivr.net/gh/freebuisness/assets@master/zones.json',
+  'https://cdn.jsdelivr.net/gh/freebuisness/assets/zones.json'
+];
+const geekedCards = Array.from(document.querySelectorAll('#game-container .game-card'));
+const gnContainer = document.createElement('div');
+gnContainer.id = 'gn-games';
+gnContainer.style.display = 'none';
+gnContainer.style.gridColumn = '1 / -1';
+gnContainer.style.display = 'none';
+const gnGrid = document.createElement('div');
+gnGrid.className = 'game-grid';
+gnContainer.appendChild(gnGrid);
+document.getElementById('game-container').appendChild(gnContainer);
+function gnUrl(value) {
+  return String(value || '').replaceAll('{COVER_URL}', gnCoverURL).replaceAll('{HTML_URL}', gnHtmlURL);
+}
+async function switchGameSource(source) {
+  gameSource = source;
+  document.getElementById('source-geeked').setAttribute('aria-pressed', String(source === 'geeked'));
+  document.getElementById('source-gn').setAttribute('aria-pressed', String(source === 'gn'));
+  geekedCards.forEach(card => card.style.display = source === 'geeked' ? '' : 'none');
+  gnContainer.style.display = source === 'gn' ? 'block' : 'none';
+  if (source === 'gn' && !gnLoaded && !gnLoading) await loadGnGames();
+  filterGames();
+}
+async function loadGnGames() {
+  gnLoading = true;
+  gnGrid.textContent = 'Loading GN-Math games...';
+  try {
+    let data;
+    for (const endpoint of gnLists) {
+      try {
+        const response = await fetch(endpoint);
+        if (!response.ok) continue;
+        const json = await response.json();
+        if (Array.isArray(json)) { data = json; break; }
+      } catch (error) {}
+    }
+    if (!data) throw new Error('Unable to load GN-Math');
+    gnGrid.replaceChildren();
+    for (const zone of data) {
+      if (!zone.name || !zone.url || zone.id === -1) continue;
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'game-card';
+      const image = document.createElement('img');
+      image.className = 'card-bg-image';
+      image.loading = 'lazy';
+      image.alt = zone.name;
+      image.src = gnUrl(zone.cover);
+      const content = document.createElement('div');
+      content.className = 'card-content';
+      const title = document.createElement('span');
+      title.className = 'card-title';
+      title.textContent = zone.name;
+      content.appendChild(title);
+      card.append(image, content);
+      card.onclick = () => openGnGame(zone);
+      gnGrid.appendChild(card);
+    }
+    gnLoaded = true;
+  } catch (error) {
+    gnGrid.replaceChildren();
+    const retry = document.createElement('button');
+    retry.textContent = 'Could not load GN-Math. Retry';
+    retry.onclick = () => loadGnGames();
+    gnGrid.appendChild(retry);
+  } finally {
+    gnLoading = false;
+    filterGames();
+  }
+}
+async function openGnGame(zone) {
+  const url = gnUrl(zone.url);
+  if (!url) return;
+  if (url.startsWith('http') && !url.startsWith(gnHtmlURL)) {
+    window.open(url, '_blank', 'noopener');
+    return;
+  }
+  const frame = document.createElement('iframe');
+  frame.title = zone.name;
+  frame.allow = 'fullscreen; xr-spatial-tracking; accelerometer; gyroscope';
+  frame.style.cssText = 'width:100%;height:100%;border:none';
+  frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-popups allow-modals allow-downloads');
+  document.getElementById('game-frame-container').replaceChildren(frame);
+  document.getElementById('game-screen-wrapper').style.display = 'block';
+  document.body.classList.add('game-active');
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('Game unavailable');
+    const html = await response.text();
+    const base = '<base href="' + new URL('.', url).href.replace(/"/g, '%22') + '">';
+    frame.srcdoc = html.replace(/<head[^>]*>/i, match => match + base);
+    if (!/<head[^>]*>/i.test(html)) frame.srcdoc = base + html;
+  } catch (error) {
+    frame.remove();
+    if (document.getElementById('game-frame-container').children.length === 0) closeGame();
+    alert('Could not load this GN-Math game.');
+  }
+}
+
 
     function toggleMenu() {
       const menu = document.getElementById('sideMenu');
@@ -3285,10 +3404,10 @@ html[data-season] :is(.menu-item-btn,.item,.chat-entry).active{background:rgba(v
         const cardCategory = cards[i].getAttribute('data-category');
 
         const matchesSearch = title.toLowerCase().indexOf(filter) > -1;
-        const matchesCategory = (activeCategory === 'All') || (cardCategory === activeCategory);
+        const matchesCategory = card.closest('#gn-games') ? gameSource === 'gn' : gameSource === 'geeked' && ((activeCategory === 'All') || (cardCategory === activeCategory));
 
         if (matchesSearch && matchesCategory) {
-          cards[i].style.display = "flex";
+          cards[i].style.display = "";
           matchCount++;
         } else {
           cards[i].style.display = "none";
