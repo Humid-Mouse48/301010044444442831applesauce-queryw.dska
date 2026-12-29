@@ -1268,10 +1268,7 @@ html[data-ui="desktop"] .dk-taskbar .dk-task.active,html[data-ui="desktop"] .dk-
       </section>
       <section class="theme-block cat-default">
         <div class="theme-cat">Custom theme color</div>
-        <div class="color-picker-2d" id="colorPicker2d" role="group" aria-label="Custom theme color picker">
-          <div class="color-sv-area" id="colorSvArea" tabindex="0" role="slider" aria-label="Color saturation and brightness" aria-valuemin="0" aria-valuemax="100"><span class="color-sv-pointer" id="colorSvPointer"></span></div>
-          <div class="color-hue-row"><span class="color-preview" id="colorPreview"></span><input class="hue-slider color-hue-slider" id="colorHueSlider" type="range" min="0" max="360" step="1" value="150" aria-label="Color hue"></div>
-        </div>
+        <div class="color-hue-row"><span class="color-preview" id="hueOrb"></span><input class="hue-slider color-hue-slider" id="hueSlider" type="range" min="0" max="360" step="1" value="150" aria-label="Custom theme color"></div>
       </section>
       <section class="theme-block cat-default">
         <div class="theme-cat">Background image</div>
@@ -1512,56 +1509,44 @@ html[data-ui="desktop"] .dk-taskbar .dk-task.active,html[data-ui="desktop"] .dk-
   }
   function customPalette(h, saturation = 100, accentLightness = 62) {
     h = ((Number(h) || 0) % 360 + 360) % 360;
-    const s = Math.max(0, Math.min(100, Number(saturation) || 0));
-    const l = Math.max(0, Math.min(100, Number(accentLightness) || 0));
-    const rgb = (hh, ss, ll) => {
-      const a = ss * Math.min(ll, 1 - ll);
-      const f = n => { const k = (n + hh / 30) % 12; return Math.round(255 * (ll - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
-      return [f(0), f(8), f(4)];
+    const sat = Math.max(0, Math.min(100, Number(saturation) || 0));
+    const light = Math.max(0, Math.min(100, Number(accentLightness) || 0));
+    const base = THEME_PALETTES.iconic;
+    const shift = hex => {
+      const rgb = hex.match(/[a-f\d]{2}/gi).map(x => parseInt(x,16)/255);
+      const max = Math.max(...rgb), min = Math.min(...rgb), d = max-min, l = (max+min)/2;
+      const originalS = d ? d/(1-Math.abs(2*l-1)) : 0;
+      let originalH = 0;
+      if (d) originalH = max === rgb[0] ? ((rgb[1]-rgb[2])/d)%6 : max === rgb[1] ? (rgb[2]-rgb[0])/d+2 : (rgb[0]-rgb[1])/d+4;
+      originalH = (originalH*60+360)%360;
+      const hue = (originalH+h-156+720)%360;
+      return 'hsl('+hue+' '+(originalS*sat)+'% '+(l*100)+'%)';
     };
-    const c = rgb(h, s / 100, l / 100);
-    const lin = x => { x /= 255; return x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); };
-    const lum = .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2]);
-    const tint = s;
-    const grayWeight = Math.max(0, 1 - s / 35);
-    const shade = Math.max(0, Math.min(1, l / 100));
-    const blend = shade * shade * (3 - 2 * shade) * grayWeight;
-    const dark = Math.max(0, Math.min(1, l / 35));
-    const base = 1 + 11 * dark;
-    const bg = Math.round(base + (92 - base) * blend);
-    const panel = Math.round(base + 4 + (86 - base - 4) * blend);
-    const panel2 = Math.round(base + 7 + (80 - base - 7) * blend);
-    const hover = Math.round(base + 11 + (74 - base - 11) * blend);
-    const card = Math.round(base + 3 + (89 - base - 3) * blend);
-    const light = panel2 >= 53;
-    const fg = light ? '#17191d' : '#f5f7fa';
-    const muted = light ? '#535963' : '#a9b1bd';
-    const accent = 'hsl(' + h + ', ' + s + '%, ' + l + '%)';
-    const surface = v => {
-      if (s === 0) return 'hsl(' + h + ', 0%, ' + v + '%)';
-      const amount = Math.min(1, s / 100);
-      const strength = Math.max(0, Math.min(1, v / 100));
-      const neutral = 255 * strength;
-      const pure = rgb(h, 1, .5);
-      const vivid = Math.min(1, strength * 2);
-      return 'rgb(' + pure.map(channel => Math.round(neutral * (1 - amount) + channel * vivid * amount)).join(',') + ')';
-    };
-    const rgba = a => 'rgba(' + c.join(',') + ',' + a + ')';
-    const readable = c;
-    return {
-      '--season-bg':surface(bg),'--season-bg-glow':rgba(.10),
-      '--season-panel':surface(panel),'--season-panel-2':surface(panel2),'--season-panel-hover':surface(hover),'--season-card':surface(card),
-      '--season-text':fg,'--season-muted':muted,'--season-accent':accent,'--season-accent-rgb':c.join(','),
-      '--season-accent-contrast':lum > .179 ? '#080b0d' : '#ffffff','--season-accent-readable':'rgb('+readable.join(',')+')',
-      '--season-border':rgba(.38),'--season-border-soft':light?'rgba(25,30,38,.16)':'rgba(220,230,245,.15)',
-      '--season-shadow':rgba(.14),'--season-overlay':'rgba(0,0,0,.84)','--season-accent-border':rgba(.48),'--season-accent-soft':rgba(.15),
-      '--secondary-color':accent,'--primary-color':surface(panel2),'--bg-dark':surface(bg),'--text-main':fg,'--text-muted':muted,
-      '--nav-bg':'linear-gradient(135deg,'+surface(panel2)+','+surface(panel)+')',
-      '--panel-bg':'linear-gradient(135deg,'+surface(panel2)+','+surface(panel)+' 58%,'+surface(bg)+')','--card-bg':surface(card),
-      '--logo-filter':'hue-rotate('+Math.round(h-153)+'deg) saturate('+s/100+')','--logo-boost':light?'1':'1.35'
-    };
+    const c = hslToRgb(h,sat/100,light/100), rgb = c.join(',');
+    const pal = {};
+    for (const [key,value] of Object.entries(base)) {
+      if (value.startsWith('#')) pal[key] = shift(value);
+      else if (value.startsWith('rgba(')) {
+        const alpha = value.match(/,([.\d]+)\)$/);
+        pal[key] = key === '--season-border-soft' ? value : 'rgba('+rgb+','+(alpha ? alpha[1] : '.15')+')';
+      } else pal[key] = value;
+    }
+    pal['--season-accent'] = 'rgb('+rgb+')';
+    pal['--season-accent-rgb'] = rgb;
+    pal['--season-accent-readable'] = 'rgb('+rgb+')';
+    pal['--season-accent-contrast'] = (.2126*c[0]+.7152*c[1]+.0722*c[2])>150?'#080b0d':'#ffffff';
+    pal['--secondary-color'] = pal['--season-accent'];
+    pal['--primary-color'] = pal['--season-panel-2'];
+    pal['--bg-dark'] = pal['--season-bg'];
+    pal['--text-main'] = pal['--season-text'];
+    pal['--text-muted'] = pal['--season-muted'];
+    pal['--nav-bg'] = 'linear-gradient(135deg,'+pal['--season-panel-2']+','+pal['--season-panel']+')';
+    pal['--panel-bg'] = 'linear-gradient(135deg,'+pal['--season-panel-2']+','+pal['--season-panel']+' 58%,'+pal['--season-bg']+')';
+    pal['--card-bg'] = pal['--season-card'];
+    pal['--logo-filter'] = 'hue-rotate('+Math.round(h-153)+'deg) saturate('+sat/100+')';
+    pal['--logo-boost'] = '1.35';
+    return pal;
   }
-
   const THEME_PALETTES = {
     iconic: {
       '--season-bg':'#011d1a','--season-bg-glow':'rgba(0,255,153,.12)','--season-panel':'#0a2a1e','--season-panel-2':'#0e362c','--season-panel-hover':'#154937','--season-card':'#0e2923','--season-text':'#f4fff9','--season-muted':'#9bb8ad','--season-accent':'#00ff99','--season-accent-rgb':'0,255,153','--season-border':'rgba(0,255,153,.30)','--season-border-soft':'rgba(190,220,230,.15)','--season-shadow':'rgba(0,255,153,.14)','--logo-filter':'brightness(1)'
@@ -1625,9 +1610,6 @@ html[data-ui="desktop"] .dk-taskbar .dk-task.active,html[data-ui="desktop"] .dk-
     currentHue = hue;
     currentSaturation = saturation;
     currentAccentLightness = lightness;
-    const l = lightness / 100, sat = saturation / 100;
-    pickerValue = Math.max(0, Math.min(1, l + sat * Math.min(l, 1-l)));
-    pickerSaturation = pickerValue ? Math.max(0, Math.min(1, 2 * (1-l/pickerValue))) : 0;
     currentTheme = 'custom';
     write(KEY_THEME, 'custom');
     write(KEY_HUE, String(currentHue));
@@ -1644,45 +1626,7 @@ html[data-ui="desktop"] .dk-taskbar .dk-task.active,html[data-ui="desktop"] .dk-
     const v = options[button.dataset.neutral];
     setCustomThemeColor(v[0], v[1], v[2]);
   }));
-  const colorSvArea = document.getElementById('colorSvArea');
-  const colorSvPointer = document.getElementById('colorSvPointer');
-  const colorHueSlider = document.getElementById('colorHueSlider');
-  const colorPreview = document.getElementById('colorPreview');
-  let pickerSaturation = 1, pickerValue = 1;
-  function hsvToHsl(h, s, v) {
-    const l = v * (1 - s / 2);
-    const sl = l === 0 || l === 1 ? 0 : (v - l) / Math.min(l, 1 - l);
-    return [h, sl * 100, l * 100];
-  }
-  function sync2dPicker(apply = false) {
-    if (!colorSvArea) return;
-    colorSvArea.style.backgroundColor = `hsl(${currentHue},100%,50%)`;
-    if (colorSvPointer) { colorSvPointer.style.left = `${pickerSaturation * 100}%`; colorSvPointer.style.top = `${(1-pickerValue) * 100}%`; }
-    if (colorHueSlider) colorHueSlider.value = String(currentHue);
-    const rgb = hslToRgb(...hsvToHsl(currentHue, pickerSaturation, pickerValue).map((v,i)=>i===0?v:v/100));
-    if (colorPreview) colorPreview.style.background = `rgb(${rgb.join(',')})`;
-    if (apply) { const [h, sat, light] = hsvToHsl(currentHue, pickerSaturation, pickerValue); setCustomThemeColor(h, Math.round(sat), Math.max(0,Math.min(100,light))); }
-  }
-  function updateSvFromPointer(event) {
-    const rect = colorSvArea.getBoundingClientRect();
-    pickerSaturation = Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
-    pickerValue = 1-Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height));
-    sync2dPicker(true);
-  }
-  if (colorSvArea) {
-    colorSvArea.addEventListener('pointerdown', event => { colorSvArea.setPointerCapture(event.pointerId); updateSvFromPointer(event); });
-    colorSvArea.addEventListener('pointermove', event => { if (event.buttons || event.pressure > 0) updateSvFromPointer(event); });
-    colorSvArea.addEventListener('keydown', event => {
-      const step = event.shiftKey ? .05 : .01;
-      if (event.key === 'ArrowLeft') pickerSaturation=Math.max(0,pickerSaturation-step);
-      else if (event.key === 'ArrowRight') pickerSaturation=Math.min(1,pickerSaturation+step);
-      else if (event.key === 'ArrowUp') pickerValue=Math.min(1,pickerValue+step);
-      else if (event.key === 'ArrowDown') pickerValue=Math.max(0,pickerValue-step);
-      else return; event.preventDefault(); sync2dPicker(true);
-    });
-  }
-  if (colorHueSlider) colorHueSlider.addEventListener('input', () => { currentHue=Number(colorHueSlider.value); sync2dPicker(true); });
-  sync2dPicker(false);
+  function sync2dPicker() {}
   const LAYOUT_VALUES = { menuSize: ['small', 'default', 'large'], navLabels: ['both', 'icons', 'text'], menuPos: ['top', 'bottom', 'left', 'right'] };
   const LAYOUT_ATTR = { menuSize: 'data-menu-size', navLabels: 'data-nav-labels', menuPos: 'data-menu-pos' };
   const layout = { menuSize: 'default', navLabels: 'both', menuPos: 'top' };
@@ -1788,6 +1732,10 @@ html[data-ui="desktop"] .dk-taskbar .dk-task.active,html[data-ui="desktop"] .dk-
   if (hueSlider) hueSlider.addEventListener('input', () => {
     currentHue = Math.max(0, Math.min(360, parseInt(hueSlider.value, 10) || 0));
     currentTheme = 'custom';
+    currentSaturation = 100;
+    currentAccentLightness = 62;
+    write('siteThemeSaturation', '100');
+    write('siteThemeLightness', '62');
     write(KEY_THEME, 'custom');
     write(KEY_HUE, String(currentHue));
     render();
@@ -1869,13 +1817,6 @@ html[data-ui="desktop"] .dk-taskbar .dk-task.active,html[data-ui="desktop"] .dk-
     write(KEY_THEME, today);
   }
   if (savedHue >= 0 && savedHue <= 360) currentHue = savedHue;
-  if (hasCustom) {
-    const ss = Math.max(0,Math.min(100,Number(read('siteThemeSaturation') ?? 100))) / 100;
-    const ll = Math.max(0,Math.min(100,Number(read('siteThemeLightness') ?? 62))) / 100;
-    const vv = ll + ss * Math.min(ll,1-ll);
-    pickerValue = Math.max(0,Math.min(1,vv));
-    pickerSaturation = pickerValue ? Math.max(0,Math.min(1,2*(1-ll/pickerValue))) : 0;
-  }
   const savedSat = parseInt(read('siteThemeSaturation'), 10);
   const savedLight = parseFloat(read('siteThemeLightness'));
   if (savedSat >= 0 && savedSat <= 100) currentSaturation = savedSat;
