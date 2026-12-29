@@ -1065,6 +1065,7 @@ html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dar
       <label for="backend_server_select">Backend server</label>
       <select id="backend_server_select" class="engine-select" style="width:100%;margin:8px 0">
         <option value="">Automatic (fastest)</option>
+        <option value="__powerful__">Most powerful (experimental)</option>
       </select>
       <p>Choose a Wisp server manually if a site fails. Reload the page after switching. A fast connection does not guarantee YouTube support.</p>
       <textarea id="wisp_pool_input" class="wisp-pool-input"
@@ -1382,9 +1383,18 @@ function renderBackendChoices() {
     const suffix = result ? (result.ok ? " · " + result.latency + "ms" : " · No response") : "";
     backendSelect.add(new Option(url + suffix, url));
   }
-  backendSelect.value = selectedBackend;
+  let powerful = false;
+  try { powerful = localStorage.getItem("geekedBackendMode") === "powerful"; } catch (_) {}
+  backendSelect.value = powerful ? "__powerful__" : selectedBackend;
 }
 if (backendSelect) backendSelect.addEventListener("change", () => {
+  if (backendSelect.value === "__powerful__") {
+    try { localStorage.setItem("geekedBackendMode", "powerful"); localStorage.removeItem(backendKey); } catch (_) {}
+    selectedBackend = "";
+    testAndApplyWispPool();
+    return;
+  }
+  try { localStorage.removeItem("geekedBackendMode"); } catch (_) {}
   selectedBackend = normalizeWispURL(backendSelect.value) || "";
   try { if (selectedBackend) localStorage.setItem(backendKey, selectedBackend); else localStorage.removeItem(backendKey); } catch (_) {}
   if (selectedBackend) {
@@ -1531,9 +1541,13 @@ function testWispEndpoint(url, timeoutMs = 5000) {
 }
 
 function sortWispResults(results) {
+  let powerful = false;
+  try { powerful = localStorage.getItem("geekedBackendMode") === "powerful"; } catch (_) {}
   return results
     .filter((r) => r.ok)
-    .sort((a, b) => a.latency - b.latency);
+    .sort((a, b) => powerful
+      ? (a.latency + (a.url.includes("mercurywork.shop") ? 0 : 150)) - (b.latency + (b.url.includes("mercurywork.shop") ? 0 : 150))
+      : a.latency - b.latency);
 }
 
 async function testAndApplyWispPool() {
