@@ -1,18 +1,378 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gilla | Geeked Browser</title>
-<style>html,body{height:100%;margin:0;background:#010206;color:white;font-family:system-ui}body{display:grid;place-items:center}a{color:white}</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gilla</title>
+
+
+<script src="./uv/uv.bundle.js"></script>
+<script src="./uv/uv.config.js"></script>
+<script src="./bare-mux/dist/index.js"></script>
+
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #05080c; color: #e8f1f5;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  iframe#frame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+  #media-switch { position: fixed; z-index: 8; top: 78px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 5px; padding: 5px; border: 1px solid rgba(255,255,255,.13);
+    border-radius: 999px; background: rgba(8,13,19,.82); backdrop-filter: blur(18px);
+    box-shadow: 0 8px 28px rgba(0,0,0,.25); }
+  #media-switch button { display: inline-flex; align-items: center; gap: 7px; border: 0; border-radius: 999px;
+    padding: 7px 13px; color: #b9c6cf; background: transparent; font: 600 12px/1 system-ui,sans-serif;
+    cursor: pointer; transition: .18s ease; }
+  #media-switch button.active { color: #06130e; background: #00ff99; }
+  #media-switch button:hover:not(.active) { color: #fff; background: rgba(255,255,255,.09); }
+  .switch-icon { width: 17px; height: 17px; flex: 0 0 17px; display: inline-flex; align-items: center;
+    justify-content: center; }
+  .switch-icon { width: 17px; height: 17px; flex: 0 0 17px; display: inline-block; vertical-align: middle;
+    fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .books-icon { width: 19px; height: 17px; flex: 0 0 19px; display: inline-block;
+    overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.55;
+    stroke-linecap: round; stroke-linejoin: round; }
+  .manga-icon { width: 19px; height: 17px; flex: 0 0 19px; display: inline-block;
+    overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.55;
+    stroke-linecap: round; stroke-linejoin: round; }
+  .manga-cover-mark { fill: currentColor; stroke: none; font: 700 7px/1 "Noto Sans JP", sans-serif; }
+  #overlay { color-scheme: dark; position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center;
+    background: radial-gradient(circle at 50% 35%, #0d1a24, #05080c 70%);
+    transition: opacity .35s ease; }
+  #overlay.done { opacity: 0; pointer-events: none; }
+  .spinner { width: 38px; height: 38px; border-radius: 50%; border: 3px solid rgba(255,255,255,.15);
+    border-top-color: #00ff99; animation: spin .9s linear infinite; }
+  #overlay.failed .spinner { display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #status { margin: 0; font-size: 15px; opacity: .9; max-width: 520px; }
+  #detail { margin: 0; max-width: 560px; max-height: 140px; overflow: auto; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace;
+    white-space: pre-wrap; opacity: .65; }
+  button#retry { padding: 9px 20px; border-radius: 999px; border: 1px solid rgba(0,255,153,.5);
+    background: rgba(0,255,153,.12); color: #00ff99; font-size: 14px; cursor: pointer; }
+  button#retry:hover { background: rgba(0,255,153,.22); }
+  [hidden] { display: none !important; }
+  @media (max-width: 680px) { #media-switch { top: 66px; } }\n  @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } #overlay { transition: none; } }
+</style>
+<style>
+#media-switch{background:var(--season-panel,rgba(8,13,19,.82));border-color:var(--season-border-soft,rgba(255,255,255,.13))}
+#media-switch button{color:var(--season-muted,#b9c6cf)}
+#media-switch button.active{background:var(--season-accent,#00ff99);color:#07110e}
+#overlay{background:radial-gradient(circle at 50% 35%,var(--season-panel-2,#0d1a24),var(--season-bg,#05080c) 70%);color:var(--season-text,#e8f1f5)}
+.spinner{border-top-color:var(--season-accent,#00ff99)}
+button#retry{color:var(--season-accent,#00ff99);border-color:var(--season-border,rgba(0,255,153,.5));background:var(--season-accent-soft,rgba(0,255,153,.12))}
+</style>
 </head>
 <body>
-<p>Opening Gilla in Geeked Browser… <a id="open">Open browser</a></p>
+
+
+
+<iframe id="frame" title="Gilla"
+        allowfullscreen
+        allow="fullscreen; autoplay; encrypted-media; clipboard-read; clipboard-write; gamepad; microphone; camera"></iframe>
+
+<div id="overlay">
+  <div class="spinner"></div>
+  <p id="status">Starting…</p>
+  <p id="detail" hidden></p>
+  <button id="retry" type="button" hidden>Try again</button>
+</div>
+
 <script>
-const target="https://xyio32xi1r64s5f59thm.c.websim.com/?v=55&__websim_origin=https%3A%2F%2Fwebsim.com&__websim_route=%7B%22type%22%3A%22slug%22%2C%22params%22%3A%7B%22username%22%3A%22oakgilla%22%2C%22slug%22%3A%22gilla%22%7D%7D";
-const destination="reading.html#"+encodeURIComponent(target);
-document.getElementById("open").href=destination;
-location.replace(destination);
+(() => {
+  /* ===== settings ===== */
+  let TARGET = "https://xyio32xi1r64s5f59thm.c.websim.com/?v=55&__websim_origin=https%3A%2F%2Fwebsim.com&__websim_route=%7B%22type%22%3A%22slug%22%2C%22params%22%3A%7B%22username%22%3A%22oakgilla%22%2C%22slug%22%3A%22gilla%22%7D%7D";
+  const TRANSPORT = "epoxy";                              // "epoxy" or "libcurl"
+  const TRANSPORT_PATHS = { epoxy: "/epoxy-transport/dist/index.mjs", libcurl: "/libcurl-transport/dist/index.mjs" };
+  const BARE_TRANSPORT_PATH = "/bare-as-module3/dist/index.mjs";   // only used if no Wisp server works
+  const BARE_SERVERS = ["https://tomp.app/"];
+  const MAX_ATTEMPTS = 4;                                  // how many servers to try before giving up
+
+  /* ===== public Wisp servers (same list as the main page) ===== */
+  const PUBLIC_WISP_LIST_URL = "https://cdn.jsdelivr.net/gh/virtuan4-max/ghostlinkhub@main/proxy/wisps.html";
+const DEFAULT_PUBLIC_WISPS = [
+  // Your Render server — always kept in the pool.
+  "wss://wisp-server-python-1-nljh.onrender.com/",
+
+  // Public Wisp endpoints published by community proxy projects.
+  "wss://glseries.net/wisp/",
+  "wss://wispserver.dev/wisp/",
+  "wss://seminar.drama.english.assignment.literature.homebrewer.org/wisp/",
+  "wss://admin.proxy.hydrovolter.com/scramjet/wisp/",
+  "wss://scram.owoellen.rocks/wisp/",
+  "wss://q13x.com/",
+
+  // Official MercuryWorkshop public Wisp server.
+  "wss://wisp.mercurywork.shop/",
+
+  // Public servers used by the Talon proxy site.
+  "wss://anura.mercurywork.shop/",
+  "wss://incog.works/wisp/",
+
+  // Additional public endpoints supplied for the pool.
+  "wss://mages.io/",
+  "wss://lichology.com/",
+  "wss://definitelyscience.com/",
+  "wss://motor-cycle-part.org/",
+  "wss://wisp.terbiumon.top/",
+  "wss://anura.pro/",
+  "wss://invisiproxy.com/",
+  "wss://nebulaproxy.io/",
+  "wss://area.forwardersoft.com/",
+  "wss://truf.the-nest.at/",
+  "wss://thoughts.forwardersoft.com/",
+  "wss://english.algebra.teacher.vocabulary.homework.forwardersoft.com/"
+];
+
+  const frame = document.getElementById("frame");
+  const overlay = document.getElementById("overlay");
+  const statusEl = document.getElementById("status");
+  const detailEl = document.getElementById("detail");
+  const retryBtn = document.getElementById("retry");
+  const setStatus = (t) => { statusEl.textContent = t; };
+  const withTimeout = (p, ms, label) => Promise.race([
+    p, new Promise((_, rej) => setTimeout(() => rej(new Error(label + " timed out")), ms))
+  ]);
+
+  /* ===== Ultraviolet service worker ===== */
+  async function registerSW() {
+    if (!("serviceWorker" in navigator)) throw new Error("Service workers are not supported in this browser.");
+    const reg = await navigator.serviceWorker.register("/uv-sw.js", { scope: __uv$config.prefix, updateViaCache: "none" });
+    // wait for THIS registration to activate (navigator.serviceWorker.ready would never resolve: scope is /service/)
+    const worker = reg.installing || reg.waiting || reg.active;
+    if (worker && worker.state !== "activated") {
+      await new Promise((resolve, reject) => {
+        const check = () => {
+          if (worker.state === "activated") resolve();
+          else if (worker.state === "redundant") reject(new Error("Service worker became redundant"));
+        };
+        worker.addEventListener("statechange", check);
+        check();
+      });
+    }
+  }
+
+  /* ===== transport (Wisp via BareMux, or Bare as a last resort) ===== */
+  let conn = null;
+  async function setTransport(url) {
+    if (typeof BareMux === "undefined") throw new Error("BareMux not loaded (check /bare-mux/dist/index.js)");
+    conn = conn || new BareMux.BareMuxConnection("/bare-mux/dist/worker.js");
+    if (/^wss?:\/\//i.test(url)) {
+      const options = TRANSPORT === "libcurl" ? [{ websocket: url }] : [{ wisp: url }];
+      await conn.setTransport(TRANSPORT_PATHS[TRANSPORT], options);
+    } else {
+      await conn.setTransport(BARE_TRANSPORT_PATH, [url]);
+    }
+  }
+
+  /* ===== server pool ===== */
+  const normalizeWisp = (v) => {
+    try { const u = new URL((v || "").trim()); if (u.protocol !== "ws:" && u.protocol !== "wss:") return null; u.hash = ""; return u.href; }
+    catch (e) { return null; }
+  };
+
+  async function fetchWispList() {
+    const builtIn = DEFAULT_PUBLIC_WISPS.map(normalizeWisp).filter(Boolean);
+    try {
+      const c = new AbortController();
+      const t = setTimeout(() => c.abort(), 6000);
+      const res = await fetch(PUBLIC_WISP_LIST_URL + "?t=" + Date.now(), { cache: "no-store", signal: c.signal });
+      clearTimeout(t);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const text = await res.text();
+      const remote = [];
+      const re = /url\s*:\s*["'](wss?:\/\/[^"']+)["']/gi;
+      let m;
+      while ((m = re.exec(text))) { const u = normalizeWisp(m[1]); if (u) remote.push(u); }
+      return [...new Set([...builtIn, ...remote])];
+    } catch (e) {
+      return builtIn;
+    }
+  }
+
+  function testWisp(url, timeoutMs = 5000) {
+    return new Promise((resolve) => {
+      let socket = null, settled = false;
+      const started = performance.now();
+      const finish = (ok) => {
+        if (settled) return; settled = true;
+        try { socket && socket.close(); } catch (e) {}
+        resolve({ url, ok, latency: ok ? Math.round(performance.now() - started) : null });
+      };
+      try {
+        socket = new WebSocket(url);
+        const timer = setTimeout(() => finish(false), timeoutMs);
+        socket.onopen = () => { clearTimeout(timer); finish(true); };
+        socket.onerror = () => { clearTimeout(timer); finish(false); };
+      } catch (e) { finish(false); }
+    });
+  }
+
+  async function testBare(url) {
+    const started = performance.now();
+    const c = new AbortController();
+    const t = setTimeout(() => c.abort(), 6000);
+    try {
+      const res = await fetch(url, { cache: "no-store", signal: c.signal });
+      clearTimeout(t);
+      const info = res.ok ? await res.json().catch(() => null) : null;
+      return { url, ok: !!(info && info.versions), latency: Math.round(performance.now() - started) };
+    } catch (e) { clearTimeout(t); return { url, ok: false, latency: null }; }
+  }
+
+  // Fastest working Wisp servers first, working Bare servers after them
+  async function buildCandidates() {
+    const wisps = await fetchWispList();
+    const results = await Promise.all(wisps.map((u) => testWisp(u)));
+    const list = results.filter((r) => r.ok).sort((a, b) => a.latency - b.latency).map((r) => r.url);
+    if (!list.length) {
+      const bare = await Promise.all(BARE_SERVERS.map(testBare));
+      bare.filter((r) => r.ok).sort((a, b) => a.latency - b.latency).forEach((r) => list.push(r.url));
+    }
+    return list;
+  }
+
+  /* ===== load the site ===== */
+  const frameLooksBroken = () => {
+    try {
+      const d = frame.contentDocument;
+      const text = (d.title || "") + " " + (d.body ? d.body.innerText.slice(0, 500) : "");
+      return /Error processing your request/i.test(text);
+    } catch (e) { return false; }
+  };
+  const frameErrorText = () => {
+    try { const b = frame.contentDocument.getElementById("errorTrace"); return b ? b.value : ""; } catch (e) { return ""; }
+  };
+
+  function loadSite() {
+    return new Promise((resolve) => {
+      const target = __uv$config.prefix + __uv$config.encodeUrl(TARGET);
+      let done = false, firstSeen = 0;
+      let oldDoc = null;
+      try { oldDoc = frame.contentDocument; } catch (e) {}
+
+      const finish = (v) => { if (done) return; done = true; clearInterval(poll); clearTimeout(timer); resolve(v); };
+
+      // The site counts as loaded once its own page has started rendering. Waiting for the frame's
+      // "load" event would wait for every image and audio file, which can take very long on games.
+      const poll = setInterval(() => {
+        let href = "", doc = null;
+        try { href = frame.contentWindow.location.href; doc = frame.contentDocument; } catch (e) { return; }
+        if (!doc || doc === oldDoc || !href || href === "about:blank") return;   // still the old/blank page
+        if (!firstSeen) firstSeen = Date.now();
+        if (frameLooksBroken()) { finish("broken"); return; }
+        const started = doc.readyState !== "loading" || (doc.body && doc.body.children.length > 0);
+        if (started && Date.now() - firstSeen > 1500) finish("ok");
+      }, 400);
+
+      // Never covers a working page with an error: only fail if nothing but a blank/error page is there
+      const timer = setTimeout(() => {
+        let href = "", doc = null;
+        try { href = frame.contentWindow.location.href; doc = frame.contentDocument; } catch (e) {}
+        const hasPage = doc && doc !== oldDoc && href && href !== "about:blank";
+        finish(hasPage && !frameLooksBroken() ? "ok" : "timeout");
+      }, 45000);
+
+      frame.src = target;
+    });
+  }
+
+  function showFailure(message, detail) {
+    overlay.classList.add("failed");
+    statusEl.textContent = message;
+    if (detail) { detailEl.textContent = detail; detailEl.hidden = false; } else { detailEl.hidden = true; }
+    retryBtn.hidden = false;
+  }
+
+  let running = false;
+  async function start() {
+    if (running) return;
+    running = true;
+    overlay.classList.remove("done", "failed");
+    retryBtn.hidden = true;
+    detailEl.hidden = true;
+    let lastError = "";
+
+    try {
+      setStatus("Starting proxy…");
+      await registerSW();
+
+      setStatus("Finding a fast server…");
+      const candidates = await buildCandidates();
+      if (!candidates.length) { showFailure("No servers responded.", "Check your connection and try again."); return; }
+
+      const attempts = Math.min(MAX_ATTEMPTS, candidates.length);
+      for (let i = 0; i < attempts; i++) {
+        const url = candidates[i];
+        let host = url;
+        try { host = new URL(url).host; } catch (e) {}
+        setStatus("Connecting via " + host + "…");
+        try {
+          await withTimeout(setTransport(url), 15000, "Transport setup");
+        } catch (e) { lastError = String(e && e.message ? e.message : e); continue; }
+
+        setStatus("Loading Gilla…");
+        const result = await loadSite();
+        if (result === "ok") { overlay.classList.add("done"); return; }
+        lastError = frameErrorText() || ("Page did not load (" + result + ") via " + host);
+      }
+      showFailure("Couldn't load Gilla.", lastError);
+    } catch (e) {
+      showFailure("Couldn't start the proxy.", String(e && e.message ? e.message : e));
+    } finally {
+      running = false;
+    }
+  }
+
+  retryBtn.addEventListener("click", start);
+  start();
+})();
+</script>
+<script id="geeked-theme-sync">
+(()=>{
+  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+  function palette(h, saturation = 100, accentLightness = 62) {
+    h = ((Number(h) || 0) % 360 + 360) % 360;
+    const s = Math.max(0, Math.min(100, Number(saturation) || 0));
+    const l = Math.max(0, Math.min(100, Number(accentLightness) || 0));
+    const rgb = (hh, ss, ll) => {
+      const a = ss * Math.min(ll, 1 - ll);
+      const f = n => { const k = (n + hh / 30) % 12; return Math.round(255 * (ll - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
+      return [f(0), f(8), f(4)];
+    };
+    const c = rgb(h, s / 100, l / 100);
+    const lin = x => { x /= 255; return x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); };
+    const lum = .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2]);
+    const light = l >= 90 && s < 15;
+    const tint = Math.min(s * .18, 16);
+    const bg = light ? 94 : 5;
+    const panel = light ? 90 : 10;
+    const panel2 = light ? 86 : 15;
+    const hover = light ? 81 : 21;
+    const card = light ? 92 : 8;
+    const fg = light ? '#17191d' : '#f5f7fa';
+    const muted = light ? '#535963' : '#a9b1bd';
+    const accent = 'hsl(' + h + ', ' + s + '%, ' + l + '%)';
+    const surface = v => 'hsl(' + h + ', ' + tint + '%, ' + v + '%)';
+    const rgba = a => 'rgba(' + c.join(',') + ',' + a + ')';
+    const readable = rgb(h, s / 100, (light ? Math.min(l, 32) : Math.max(l, 76)) / 100);
+    return {
+      '--season-bg':surface(bg),'--season-bg-glow':rgba(.10),
+      '--season-panel':surface(panel),'--season-panel-2':surface(panel2),'--season-panel-hover':surface(hover),'--season-card':surface(card),
+      '--season-text':fg,'--season-muted':muted,'--season-accent':accent,'--season-accent-rgb':c.join(','),
+      '--season-accent-contrast':lum > .179 ? '#080b0d' : '#ffffff','--season-accent-readable':'rgb('+readable.join(',')+')',
+      '--season-border':rgba(.38),'--season-border-soft':light?'rgba(25,30,38,.16)':'rgba(220,230,245,.15)',
+      '--season-shadow':rgba(.14),'--season-overlay':'rgba(0,0,0,.84)','--season-accent-border':rgba(.48),'--season-accent-soft':rgba(.15),
+      '--secondary-color':accent,'--primary-color':surface(panel2),'--bg-dark':surface(bg),'--text-main':fg,'--text-muted':muted,
+      '--nav-bg':'linear-gradient(135deg,'+surface(panel2)+','+surface(panel)+')',
+      '--panel-bg':'linear-gradient(135deg,'+surface(panel2)+','+surface(panel)+' 58%,'+surface(bg)+')','--card-bg':surface(card),
+      '--logo-filter':'hue-rotate('+Math.round(h-153)+'deg) saturate('+s/100+')','--logo-boost':light?'1':'1.35'
+    };
+  }
+  let applied=[];
+  function apply(d){if(!d||typeof d.theme!=='string')return;const theme=d.theme,h=Number.isFinite(Number(d.hue))?Number(d.hue):150,sat=Number.isFinite(Number(d.saturation))?clamp(Number(d.saturation),0,100):100,light=Number.isFinite(Number(d.lightness))?clamp(Number(d.lightness),1,99):62,p=theme==='custom'?palette(h,sat,light):null,els=[document.documentElement,document.body].filter(Boolean);els.forEach(el=>{el.dataset.season=theme;el.dataset.mode=d.mode||'dark';applied.forEach(k=>{if(!p||!(k in p))el.style.removeProperty(k);});if(p)Object.entries(p).forEach(([k,v])=>el.style.setProperty(k,v));});applied=p?Object.keys(p):[];}
+  function saved(){try{apply({theme:localStorage.getItem('siteTheme'),mode:localStorage.getItem('siteMode')||'dark',hue:Number(localStorage.getItem('siteHue')??150),saturation:Number(localStorage.getItem('siteThemeSaturation')??100),lightness:Number(localStorage.getItem('siteThemeLightness')??62)});}catch(e){}}
+  window.addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.data.siteTheme)apply(e.data.siteTheme);});window.addEventListener('storage',saved);saved();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',saved,{once:true});
+})();
 </script>
 </body>
 </html>
