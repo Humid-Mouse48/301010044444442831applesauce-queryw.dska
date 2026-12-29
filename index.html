@@ -1134,6 +1134,7 @@ html[data-ui="desktop"] .dk-ctx button svg { color: var(--season-muted); }
 html[data-ui="desktop"] .dk-ctx button:hover svg,
 html[data-ui="desktop"] .dk-ctx button:focus-visible svg { color: var(--season-text); }
 html[data-ui="desktop"] .dk-ctx-sep { background: var(--season-border); margin: 4px 6px; }
+html[data-ui="desktop"] .dk-tray .theme-wrap { border-left: 1px solid var(--season-border-soft) !important; padding-left: 8px !important; margin-left: 4px; }
 html[data-ui="desktop"] .dk-start-foot { background: rgba(255,255,255,.05); }
 html[data-ui="desktop"] .dk-search { background: rgba(255,255,255,.07); }
 html[data-ui="desktop"] .dk-win .dk-tb { background: color-mix(in srgb, var(--season-panel) 94%, white); }
@@ -1541,6 +1542,7 @@ html[data-ui="desktop"] .dk-taskbar .dk-task.active,html[data-ui="desktop"] .dk-
     const sat = Math.max(0, Math.min(100, Number(saturation) || 0));
     const light = Math.max(0, Math.min(100, Number(accentLightness) || 0));
     const base = THEME_PALETTES.iconic;
+    const wallpaper = read('siteWallpaperColor') === 'true';
     const shift = hex => {
       const rgb = hex.match(/[a-f\d]{2}/gi).map(x => parseInt(x,16)/255);
       const max = Math.max(...rgb), min = Math.min(...rgb), d = max-min, l = (max+min)/2;
@@ -1559,6 +1561,17 @@ html[data-ui="desktop"] .dk-taskbar .dk-task.active,html[data-ui="desktop"] .dk-
         const alpha = value.match(/,([.\d]+)\)$/);
         pal[key] = key === '--season-border-soft' ? value : 'rgba('+rgb+','+(alpha ? alpha[1] : '.15')+')';
       } else pal[key] = value;
+    }
+    if (wallpaper) {
+      const tone = (l, strength = 1) => 'hsl('+h+' '+(sat*strength)+'% '+l+'%)';
+      const neutral = sat < 5;
+      pal['--season-bg'] = tone(neutral ? 5 : 7, .55);
+      pal['--season-panel'] = tone(neutral ? 10 : 13, .65);
+      pal['--season-panel-2'] = tone(neutral ? 15 : 19, .7);
+      pal['--season-panel-hover'] = tone(neutral ? 21 : 25, .75);
+      pal['--season-card'] = tone(neutral ? 12 : 15, .65);
+      pal['--season-text'] = '#f5f5f5';
+      pal['--season-muted'] = tone(72, .25);
     }
     pal['--season-accent'] = 'rgb('+rgb+')';
     pal['--season-accent-rgb'] = rgb;
@@ -1647,6 +1660,7 @@ html[data-ui="desktop"] .dk-taskbar .dk-task.active,html[data-ui="desktop"] .dk-
     render();
   }
   window.addEventListener('site-wallpaper-theme', event => {
+    write('siteWallpaperColor', 'true');
     const d = event.detail || {};
     setCustomThemeColor(Number(d.hue) || 0, Number(d.saturation) || 0, Number.isFinite(Number(d.lightness)) ? Number(d.lightness) : 62);
   });
@@ -1761,6 +1775,7 @@ html[data-ui="desktop"] .dk-taskbar .dk-task.active,html[data-ui="desktop"] .dk-
   if (hueSlider) hueSlider.addEventListener('input', () => {
     currentHue = Math.max(0, Math.min(360, parseInt(hueSlider.value, 10) || 0));
     currentTheme = 'custom';
+    write('siteWallpaperColor', 'false');
     currentSaturation = 100;
     currentAccentLightness = 62;
     write('siteThemeSaturation', '100');
@@ -2325,13 +2340,13 @@ html[data-ui="desktop"] .dk-taskbar .dk-task.active,html[data-ui="desktop"] .dk-
     desktop.style.backgroundImage = desktopWallpaperLayers(key);
     desktop.querySelectorAll('.dk-wallpaper-choice').forEach(b => b.classList.toggle('active', b.dataset.dkWallpaper === key));
   }
-  const DK_THEME_COLORS = { goldendust: [0, 0, 0], tan: [30, 23, 42], miles: [350, 85, 40], phantom: [30, 23, 85], kingdom: [0, 0, 100], sapphire: [220, 100, 38] };
+  const DK_THEME_COLORS = { goldendust: [0, 0, 18], tan: [30, 35, 55], miles: [350, 85, 40], phantom: [34, 32, 72], kingdom: [0, 0, 88], sapphire: [220, 100, 48] };
   const wallpaperChoices = document.querySelectorAll('.dk-wallpaper-choice');
   wallpaperChoices.forEach(b => b.addEventListener('click', () => {
     const key = b.dataset.dkWallpaper;
     try { localStorage.setItem(DK_WALLPAPER_KEY, key); } catch (e) {}
     applyDesktopWallpaper();
-    const color = DK_THEME_COLORS[key];
+    const color = DK_THEME_COLORS[key] || [150, 100, 62];
     if (color) window.dispatchEvent(new CustomEvent('site-wallpaper-theme', { detail: { hue: color[0], saturation: color[1], lightness: color[2] } }));
   }));
   applyDesktopWallpaper();
@@ -2872,7 +2887,7 @@ html[data-ui="desktop"] .dk-taskbar .dk-task.active,html[data-ui="desktop"] .dk-
     if (next === 'desktop') {
       root.setAttribute('data-ui', 'desktop');
       try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
-      tray.insertBefore(themeWrap, clock);
+      tray.appendChild(themeWrap);
       const cur = frame.getAttribute('src');
       if (cur && cur !== 'about:blank') classicSrc = cur;
       frame.src = 'about:blank';
@@ -3084,7 +3099,12 @@ html[data-ui="desktop"] .dk-taskbar{background:var(--season-panel)!important;col
     const b = document.createElement("button"); b.type = "button"; b.className = "dk-wallpaper-choice"; b.dataset.cine = file;
     const pic = document.createElement("img"); pic.className = "dk-wallpaper-preview"; pic.loading = "lazy"; pic.src = thumb; pic.alt = "";
     const label = document.createElement("span"); label.textContent = name;
-    b.append(pic, label); b.onclick = () => { save(file); apply(file); };
+    b.append(pic, label); b.onclick = () => {
+      save(file); apply(file);
+      const colors = [[210,35,48],[145,65,40],[28,70,45],[275,60,45],[45,75,55],[190,45,55],[25,40,42],[35,80,50],[270,65,48],[25,55,38],[205,65,48],[120,55,42],[200,65,55],[30,50,45],[0,0,30],[200,45,65],[220,70,45],[5,85,42],[25,45,55],[210,55,42],[265,65,45],[260,65,32],[280,60,42],[200,60,45]];
+      const color = colors[LIST.findIndex(w => w[1] === file)] || [150,100,62];
+      window.dispatchEvent(new CustomEvent('site-wallpaper-theme', {detail:{hue:color[0],saturation:color[1],lightness:color[2]}}));
+    };
     grid.append(b);
   }
   grid.querySelectorAll("[data-dk-wallpaper]").forEach((b) => b.addEventListener("click", () => { save(""); apply(""); }));
