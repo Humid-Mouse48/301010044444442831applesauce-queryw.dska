@@ -1203,14 +1203,14 @@ let scramjetMuxReady = null;
 async function setScramjetTransport(url) {
   if (!/^wss?:\/\//i.test(url || "")) throw new Error("Scramjet requires a Wisp server.");
   if (!scramjetMuxReady) scramjetMuxReady = (async () => {
-    if (!globalThis.BareMux) await new Promise((resolve, reject) => {
+    if (!globalThis._0zzl94) await new Promise((resolve, reject) => {
       const script = document.createElement("script");
       script.src = "/scramjet/bare-mux/bare-mux.js";
       script.onload = resolve;
       script.onerror = () => reject(new Error("Could not load Scramjet transport."));
       document.head.appendChild(script);
     });
-    scramjetMux = new globalThis.BareMux.BareMuxConnection("/scramjet/bare-mux/bare-mux-worker.js");
+    scramjetMux = new globalThis._0zzl94._ak44v7("/scramjet/bare-mux/bare-mux-worker.js");
   })().catch(error => { scramjetMuxReady = null; throw error; });
   await scramjetMuxReady;
   await scramjetMux.setTransport(new URL("/scramjet/transport/libcurl.mjs", location.href).href, [{wisp:url}]);
