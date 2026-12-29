@@ -1045,19 +1045,32 @@ body[data-season="iconic"] {
     const c = rgb(h, s / 100, l / 100);
     const lin = x => { x /= 255; return x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); };
     const lum = .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2]);
-    const light = l >= 90 && s < 15;
-    const tint = Math.min(s * .18, 16);
-    const bg = light ? 94 : 5;
-    const panel = light ? 90 : 10;
-    const panel2 = light ? 86 : 15;
-    const hover = light ? 81 : 21;
-    const card = light ? 92 : 8;
+    const tint = s;
+    const grayWeight = Math.max(0, 1 - s / 35);
+    const shade = Math.max(0, Math.min(1, l / 100));
+    const blend = shade * shade * (3 - 2 * shade) * grayWeight;
+    const dark = Math.max(0, Math.min(1, l / 35));
+    const base = 1 + 11 * dark;
+    const bg = Math.round(base + (92 - base) * blend);
+    const panel = Math.round(base + 4 + (86 - base - 4) * blend);
+    const panel2 = Math.round(base + 7 + (80 - base - 7) * blend);
+    const hover = Math.round(base + 11 + (74 - base - 11) * blend);
+    const card = Math.round(base + 3 + (89 - base - 3) * blend);
+    const light = panel2 >= 53;
     const fg = light ? '#17191d' : '#f5f7fa';
     const muted = light ? '#535963' : '#a9b1bd';
     const accent = 'hsl(' + h + ', ' + s + '%, ' + l + '%)';
-    const surface = v => 'hsl(' + h + ', ' + tint + '%, ' + v + '%)';
+    const surface = v => {
+      if (s === 0) return 'hsl(' + h + ', 0%, ' + v + '%)';
+      const amount = Math.min(1, s / 100);
+      const strength = Math.max(0, Math.min(1, v / 100));
+      const neutral = 255 * strength;
+      const pure = rgb(h, 1, .5);
+      const vivid = Math.min(1, strength * 2);
+      return 'rgb(' + pure.map(channel => Math.round(neutral * (1 - amount) + channel * vivid * amount)).join(',') + ')';
+    };
     const rgba = a => 'rgba(' + c.join(',') + ',' + a + ')';
-    const readable = rgb(h, s / 100, (light ? Math.min(l, 32) : Math.max(l, 76)) / 100);
+    const readable = c;
     return {
       '--season-bg':surface(bg),'--season-bg-glow':rgba(.10),
       '--season-panel':surface(panel),'--season-panel-2':surface(panel2),'--season-panel-hover':surface(hover),'--season-card':surface(card),
