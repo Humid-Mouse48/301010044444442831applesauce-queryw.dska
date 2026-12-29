@@ -2119,9 +2119,11 @@ async function diagnoseSW() {
 async function loadProxy(url) {
   const tab = activeTab();
   if (!tab) return;
+  const engine = proxyEngine;
+  const navigation = tab.navigation = (tab.navigation || 0) + 1;
 
   try {
-    if (proxyEngine === "scramjet") await ensureScramjet();
+    if (engine === "scramjet") await ensureScramjet();
     else await ensureSW();
   } catch (err) {
     console.error(err);
@@ -2131,7 +2133,7 @@ async function loadProxy(url) {
     return;
   }
 
-  if (proxyEngine === "ultraviolet") try {
+  if (engine === "ultraviolet") try {
     if (activeWispURL) await applyTransport(activeWispURL);
     else await transportReady;
   } catch (err) {
@@ -2141,11 +2143,12 @@ async function loadProxy(url) {
     try { await transportReady; } catch (e2) { alert("Wisp transport failed: " + e2.message); return; }
   }
 
-  if (proxyEngine === "scramjet") {
+  if (engine === "scramjet") {
     try { await setScramjetTransport(activeWispURL); }
     catch (err) { alert("Scramjet transport failed: " + err.message); return; }
   }
-  tab.engine = proxyEngine;
+  if (tab.navigation !== navigation || !tabs.includes(tab)) return;
+  tab.engine = engine;
   tab.retried = false;
   tab.reported = false;
   tab.url = url;
@@ -2155,7 +2158,14 @@ async function loadProxy(url) {
 
   startPageEl.classList.remove("active");
   tab.iframe.style.display = "block";
-  tab.iframe.src = encodeProxyUrl(url, tab.engine);
+  const proxyUrl = encodeProxyUrl(url, engine);
+  const expectedPrefix = engine === "scramjet" ? "/scramjet/service/" : uvCfg().prefix;
+  const resolved = new URL(proxyUrl, location.href);
+  if (resolved.origin !== location.origin || !resolved.pathname.startsWith(expectedPrefix)) {
+    alert("Proxy engine routing failed: " + engine);
+    return;
+  }
+  tab.iframe.src = resolved.href;
   try { const host = new URL(url).hostname.toLowerCase(); if (window.parent !== window && host) window.parent.postMessage({type:'geeked-xp',kind:'site',key:host},location.origin); } catch (_) {}
 
   omniboxEl.value = url;
@@ -2165,6 +2175,7 @@ async function loadProxy(url) {
 function goHome() {
   const tab = activeTab();
   if (!tab) return;
+  tab.navigation = (tab.navigation || 0) + 1;
   tab.url = "";
   tab.title = "New Tab";
   tab.favicon = "https://www.google.com/favicon.ico";
