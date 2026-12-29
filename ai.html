@@ -415,7 +415,7 @@ body[data-season="iconic"] {
         <input type="file" id="file" multiple hidden accept="image/*,application/pdf,audio/*,text/*,.md,.csv,.tsv,.json,.js,.mjs,.ts,.tsx,.jsx,.py,.html,.css,.java,.c,.h,.cpp,.cs,.go,.rs,.php,.rb,.sql,.xml,.yaml,.yml,.toml,.sh,.log">
         <div class="box-bar">
           <div class="bar-left">
-            <select id="ai-model" aria-label="AI model" style="max-width:170px;background:var(--panel-bg);color:var(--text-main);border:1px solid var(--season-accent-border);border-radius:12px;padding:7px"><option value="gemini">Gemini 3.5</option><option value="claude">Claude Sonnet 5.5</option></select>
+            <select id="ai-model" aria-label="AI model" style="max-width:170px;background:var(--panel-bg);color:var(--text-main);border:1px solid var(--season-accent-border);border-radius:12px;padding:7px"><option value="gemini">Gemini 3.5</option><option value="claude">Claude Sonnet 5.5</option><option value="gpt4o">GPT-4o</option></select>
             <button type="button" id="attach" class="round" title="Attach files" aria-label="Attach files"><svg><use href="#i-plus"/></svg></button>
           </div>
           <button type="submit" id="send" class="round" title="Send" aria-label="Send" disabled><svg><use href="#i-up"/></svg></button>
@@ -496,12 +496,13 @@ body[data-season="iconic"] {
   }
 
   const modelSelect = document.getElementById("ai-model");
-  try { modelSelect.value = localStorage.getItem("geeked-ai-model") === "claude" ? "claude" : "gemini"; } catch(e) {}
+  try { modelSelect.value = ["claude","gpt4o"].includes(localStorage.getItem("geeked-ai-model")) ? localStorage.getItem("geeked-ai-model") : "gemini"; } catch(e) {}
   modelSelect.addEventListener("change", () => {
     try { localStorage.setItem("geeked-ai-model", modelSelect.value); } catch(e) {}
   });
 
-  async function askClaude(onStatus) {
+  async function askOpenRouter(onStatus) {
+    const isGpt = modelSelect.value === "gpt4o";
     const b = (s) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
     const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(_p.join("")), "PBKDF2", false, ["deriveKey"]);
     const k = await crypto.subtle.deriveKey({name:"PBKDF2",salt:b("AQfErf0b64D6kcDkr4SqfQ=="),iterations:100000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
@@ -518,10 +519,10 @@ body[data-season="iconic"] {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 60000);
     try {
-      if (onStatus) onStatus("Thinking with Claude...");
+      if (onStatus) onStatus(isGpt ? "Thinking with GPT-4o..." : "Thinking with Claude...");
       const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method:"POST", headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json"},
-        body:JSON.stringify({model:"anthropic/claude-sonnet-5.5",max_tokens:1024,messages}), signal:ctl.signal
+        body:JSON.stringify({model:isGpt ? "openai/gpt-4o" : "anthropic/claude-sonnet-5.5",max_tokens:1024,messages}), signal:ctl.signal
       });
       const data = await res.json();
       if (!res.ok) {
@@ -529,7 +530,7 @@ body[data-season="iconic"] {
         throw new Error(data.error?.message || "OpenRouter error ("+res.status+")");
       }
       const reply = data.choices?.[0]?.message?.content;
-      if (typeof reply !== "string" || !reply.trim()) throw new Error("Claude returned an empty reply.");
+      if (typeof reply !== "string" || !reply.trim()) throw new Error("The model returned an empty reply.");
       try {
         const parsed = JSON.parse(reply);
         if (typeof parsed.reply === "string" && parsed.reply.trim()) return {reply:parsed.reply.trim(),title:typeof parsed.title === "string" ? parsed.title.trim().slice(0,48) : ""};
@@ -1031,7 +1032,7 @@ body[data-season="iconic"] {
     convo.push({ role: "user", parts });
     saveCurrentChat();
     try {
-      const result = await (modelSelect.value === "claude" ? askClaude : askGemini)((s) => bot.thinking(s));
+      const result = await (["claude","gpt4o"].includes(modelSelect.value) ? askOpenRouter : askGemini)((s) => bot.thinking(s));
       const reply = result.reply;
       if (result.title && !currentChatTitle) currentChatTitle = result.title;
       convo.push({ role: "model", parts: [{ text: reply }] });
