@@ -1264,11 +1264,9 @@ html[data-ui="desktop"] .dk-taskbar .dk-task,html[data-ui="desktop"] .dk-taskbar
 html[data-ui="desktop"] .dk-taskbar .dk-task.active,html[data-ui="desktop"] .dk-taskbar .dk-task:hover,html[data-ui="desktop"] .dk-taskbar .dk-start-btn:hover { background:var(--season-panel-hover); }
 </style>
 <style>
-html[data-ui="desktop"] .dk-taskbar{min-width:0!important;width:max-content!important;gap:4px!important;padding:0 6px!important}
-html[data-ui="desktop"] .dk-taskbar .dk-center{min-width:0!important;flex:0 1 auto!important}
-html[data-ui="desktop"] .dk-taskbar .dk-tasks{gap:2px!important}
 html[data-ui="desktop"] .dk-taskbar button:hover{transform:none!important;translate:none!important}
-html[data-ui="desktop"] .dk-taskbar .dk-task{flex:0 0 34px!important;width:34px!important;height:36px!important;padding:0!important}
+html[data-ui="desktop"] .dk-taskbar .dk-task::after{content:none!important;display:none!important}
+html[data-ui="desktop"] .dk-taskbar .dk-clock small{display:none!important}
 </style>
 </head>
 <body>
