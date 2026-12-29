@@ -1378,6 +1378,7 @@ function renderBackendChoices() {
   if (!backendSelect) return;
   const urls = [...new Set([...DEFAULT_PUBLIC_WISPS.map(normalizeWispURL).filter(Boolean), ...wispPool, ...backendResults.map(r => r.url), ...(selectedBackend ? [selectedBackend] : [])])].filter(u => normalizeWispURL(u));
   backendSelect.replaceChildren(new Option("Automatic (fastest)", ""));
+  backendSelect.add(new Option("Most powerful (experimental)", "__powerful__"));
   for (const url of urls) {
     const result = backendResults.find(r => r.url === url);
     const suffix = result ? (result.ok ? " · " + result.latency + "ms" : " · No response") : "";
