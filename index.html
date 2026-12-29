@@ -2670,10 +2670,7 @@ html[data-ui="desktop"] .dk-show{border-left:0!important}
 
   function openApp(id, chosenLib) {
     const app = byId(id); if (!app) return;
-    if (id === 'games' && !chosenLib) {
-      if (desktopGamesChooser) desktopGamesChooser.classList.add('show');
-      return;
-    }
+    if (id === 'games') chosenLib = null;
     let w = wins.find(x => x.app === app);
     if (w) {
       if (app.libs && chosenLib && w.lib !== chosenLib) {
