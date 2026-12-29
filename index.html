@@ -1532,7 +1532,15 @@ html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dar
     const fg = light ? '#17191d' : '#f5f7fa';
     const muted = light ? '#535963' : '#a9b1bd';
     const accent = 'hsl(' + h + ', ' + s + '%, ' + l + '%)';
-    const surface = v => 'hsl(' + h + ', ' + tint + '%, ' + v + '%)';
+    const surface = v => {
+      if (s === 0) return 'hsl(' + h + ', 0%, ' + v + '%)';
+      const amount = Math.min(1, s / 100);
+      const strength = Math.max(0, Math.min(1, v / 100));
+      const neutral = 255 * strength;
+      const pure = rgb(h, 1, .5);
+      const vivid = Math.min(1, strength * 2);
+      return 'rgb(' + pure.map(channel => Math.round(neutral * (1 - amount) + channel * vivid * amount)).join(',') + ')';
+    };
     const rgba = a => 'rgba(' + c.join(',') + ',' + a + ')';
     const readable = c;
     return {
