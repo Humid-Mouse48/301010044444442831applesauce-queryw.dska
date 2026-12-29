@@ -415,6 +415,7 @@ body[data-season="iconic"] {
         <input type="file" id="file" multiple hidden accept="image/*,application/pdf,audio/*,text/*,.md,.csv,.tsv,.json,.js,.mjs,.ts,.tsx,.jsx,.py,.html,.css,.java,.c,.h,.cpp,.cs,.go,.rs,.php,.rb,.sql,.xml,.yaml,.yml,.toml,.sh,.log">
         <div class="box-bar">
           <div class="bar-left">
+            <select id="ai-model" aria-label="AI model" style="max-width:170px;background:var(--panel-bg);color:var(--text-main);border:1px solid var(--season-accent-border);border-radius:12px;padding:7px"><option value="gemini">Gemini 3.5</option><option value="claude">Claude Sonnet 5.5</option></select>
             <button type="button" id="attach" class="round" title="Attach files" aria-label="Attach files"><svg><use href="#i-plus"/></svg></button>
           </div>
           <button type="submit" id="send" class="round" title="Send" aria-label="Send" disabled><svg><use href="#i-up"/></svg></button>
@@ -492,6 +493,52 @@ body[data-season="iconic"] {
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  const modelSelect = document.getElementById("ai-model");
+  try { modelSelect.value = localStorage.getItem("geeked-ai-model") === "claude" ? "claude" : "gemini"; } catch(e) {}
+  modelSelect.addEventListener("change", () => {
+    try { localStorage.setItem("geeked-ai-model", modelSelect.value); } catch(e) {}
+  });
+
+  async function askClaude(onStatus) {
+    let key = sessionStorage.getItem("geeked-openrouter-key");
+    if (!key) {
+      key = window.prompt("Enter your OpenRouter API key for this browser session. Use a restricted key, not a shared account key.");
+      if (!key || !key.trim()) throw new Error("An OpenRouter API key is required.");
+      key = key.trim();
+      sessionStorage.setItem("geeked-openrouter-key", key);
+    }
+    const messages = convo.map(m => ({
+      role: m.role === "model" ? "assistant" : "user",
+      content: m.parts.flatMap(p => {
+        if (p.text) return [{type:"text",text:p.text}];
+        if (p.inlineData && p.inlineData.mimeType.startsWith("image/")) return [{type:"image_url",image_url:{url:"data:"+p.inlineData.mimeType+";base64,"+p.inlineData.data}}];
+        return [];
+      })
+    }));
+    messages.push({role:"user",content:"Reply naturally to the conversation. Return only JSON with a short title and a reply: {\"title\":\"Topic title\",\"reply\":\"Your complete response\"}."});
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 60000);
+    try {
+      if (onStatus) onStatus("Thinking with Claude...");
+      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method:"POST", headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json"},
+        body:JSON.stringify({model:"anthropic/claude-sonnet-5.5",messages}), signal:ctl.signal
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) sessionStorage.removeItem("geeked-openrouter-key");
+        throw new Error(data.error?.message || "OpenRouter error ("+res.status+")");
+      }
+      const reply = data.choices?.[0]?.message?.content;
+      if (typeof reply !== "string" || !reply.trim()) throw new Error("Claude returned an empty reply.");
+      try {
+        const parsed = JSON.parse(reply);
+        if (typeof parsed.reply === "string" && parsed.reply.trim()) return {reply:parsed.reply.trim(),title:typeof parsed.title === "string" ? parsed.title.trim().slice(0,48) : ""};
+      } catch(e) {}
+      return {reply:reply.trim(),title:""};
+    } finally { clearTimeout(timer); }
   }
 
   async function askGemini(onStatus) {
@@ -987,7 +1034,7 @@ body[data-season="iconic"] {
     convo.push({ role: "user", parts });
     saveCurrentChat();
     try {
-      const result = await askGemini((s) => bot.thinking(s));
+      const result = await (modelSelect.value === "claude" ? askClaude : askGemini)((s) => bot.thinking(s));
       const reply = result.reply;
       if (result.title && !currentChatTitle) currentChatTitle = result.title;
       convo.push({ role: "model", parts: [{ text: reply }] });
