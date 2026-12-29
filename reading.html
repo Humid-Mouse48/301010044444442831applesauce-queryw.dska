@@ -930,6 +930,12 @@ html[data-ui="desktop"] .dk-task[data-app="chat"]{--app-light:#43b980;--app-dark
 html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dark:#41469d}
 </style>
 
+<style id="start-polish">
+.start-search .start-engine-select{width:132px}.start-search .start-divider{left:160px}html[data-season] .start-search input{padding-left:174px}
+.start-status{margin:12px 0 0;font-size:13px;opacity:.75}
+.start-status[data-state="ok"]::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:rgb(var(--season-accent-rgb,0,255,153))}
+.start-status[data-state="error"]{opacity:1;color:#ff8a8a}
+</style>
 </head>
 
 <body>
@@ -1051,8 +1057,9 @@ html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dar
     <div class="wisp-pool-panel">
       <div class="wisp-pool-heading"><div><strong>Proxy engine</strong><p>Choose the engine for new navigation.</p></div></div>
       <select id="proxy_engine" class="opt-btn" aria-label="Proxy engine">
+        <option value="scramjet">Scramjet v1</option>
+        <option value="scramjet2">Scramjet v2 (beta)</option>
         <option value="ultraviolet">Ultraviolet</option>
-        <option value="scramjet">Scramjet</option>
       </select>
     </div>
     <div class="wisp-pool-panel">
@@ -1121,6 +1128,8 @@ html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dar
         >
       </div>
 
+      <p id="start-status" class="start-status" role="status">Connecting…</p>
+
       <div class="discord-btn" title="Join the Discord" onclick="loadProxy('https://discord.gg/QnhwBv4V8c')">
         <svg viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.445.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.058a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.094-.838-9.61-3.549-13.6a.061.061 0 0 0-.031-.03zM8.02 15.331c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"></path></svg>
       </div>
@@ -1147,13 +1156,13 @@ const engineStartEl = $gid("engine-select-start");
 const optionsDivEl = $gid("options_div");
 let scramjetController = null;
 let scramjetReady = null;
-let proxyEngine = "ultraviolet";
-try { if (localStorage.getItem("geekedProxyEngine") === "scramjet") proxyEngine = "scramjet"; } catch (_) {}
+let proxyEngine = "scramjet";
+try { const saved = localStorage.getItem("geekedProxyEngine"); if (saved === "ultraviolet" || saved === "scramjet2") proxyEngine = saved; } catch (_) {}
 const proxyEngineSelect = $gid("proxy_engine");
 if (proxyEngineSelect) {
   proxyEngineSelect.value = proxyEngine;
   proxyEngineSelect.addEventListener("change", () => {
-    proxyEngine = proxyEngineSelect.value === "scramjet" ? "scramjet" : "ultraviolet";
+    proxyEngine = proxyEngineSelect.value;
     try { localStorage.setItem("geekedProxyEngine", proxyEngine); } catch (_) {}
     if (proxyEngine === "ultraviolet" && activeWispURL) applyTransport(activeWispURL);
   });
@@ -1210,6 +1219,7 @@ function ensureScramjet() {
 }
 let scramjetMux = null;
 let scramjetMuxReady = null;
+let scramjetTransportURL = "";
 async function setScramjetTransport(url) {
   if (!/^wss?:\/\//i.test(url || "")) throw new Error("Scramjet requires a Wisp server.");
   if (!scramjetMuxReady) scramjetMuxReady = (async () => {
@@ -1223,8 +1233,52 @@ async function setScramjetTransport(url) {
     scramjetMux = new globalThis._geekedScramjetMux._ak44v7("/scramjet/bare-mux/bare-mux-worker.js");
   })().catch(error => { scramjetMuxReady = null; throw error; });
   await scramjetMuxReady;
+  if (url === scramjetTransportURL) return;
   await scramjetMux.setTransport(new URL("/scramjet/transport/libcurl.mjs", location.href).href, [{wisp:url}]);
+  scramjetTransportURL = url;
 }
+/* ---------- Scramjet v2 (files are installed on the server by setup-oracle.sh) ---------- */
+let sj2Ready = null;
+let sj2WispURL = "";
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const el = document.createElement("script");
+    el.src = src;
+    el.onload = resolve;
+    el.onerror = () => reject(new Error("Scramjet v2 is not installed on this server (" + src + ")"));
+    document.head.appendChild(el);
+  });
+}
+function ensureScramjet2() {
+  if (sj2Ready) return sj2Ready;
+  sj2Ready = (async () => {
+    await loadScript("/sj2/scramjet/scramjet.js");
+    await loadScript("/sj2/controller/controller.api.js");
+    await loadScript("/sj2/libcurl/index.js");
+    const reg = await navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" });
+    await navigator.serviceWorker.ready;
+    const worker = navigator.serviceWorker.controller || reg.active;
+    sj2WispURL = activeWispURL;
+    const controller = new $scramjetController.Controller({
+      serviceworker: worker,
+      transport: new LibcurlTransport.LibcurlClient({ wisp: sj2WispURL }),
+      config: { scramjetPath: "/sj2/scramjet/scramjet.js", wasmPath: "/sj2/scramjet/scramjet.wasm", injectPath: "/sj2/controller/controller.inject.js" }
+    });
+    await controller.wait();
+    return controller;
+  })().catch((error) => { sj2Ready = null; throw error; });
+  return sj2Ready;
+}
+async function openScramjet2(tab, url) {
+  const controller = await ensureScramjet2();
+  if (sj2WispURL !== activeWispURL) {
+    sj2WispURL = activeWispURL;
+    controller.setTransport(new LibcurlTransport.LibcurlClient({ wisp: sj2WispURL }));
+  }
+  if (!tab.sj2Frame) tab.sj2Frame = controller.createFrame(tab.iframe);
+  tab.sj2Frame.go(url);
+}
+
 function encodeProxyUrl(url, engine = proxyEngine) {
   if (engine === "scramjet") {
     if (!scramjetController) throw new Error("Scramjet is not ready.");
@@ -1352,7 +1406,7 @@ async function testBareEndpoint(url, timeoutMs = 6000) {
 
 /* Last resort: switch the transport to the fastest working Bare server */
 async function fallbackToBare(priorResults = [], skipUrl = "") {
-  if (selectedBackend || proxyEngine === "scramjet") return false;
+  if (selectedBackend || proxyEngine !== "ultraviolet") return false;
   const list = BARE_SERVERS.map(normalizeBareURL).filter((u) => u && u !== skipUrl);
   if (!list.length) return false;
 
@@ -1428,6 +1482,11 @@ function setWispPoolStatus(text, state = "") {
   if (!wispPoolStatusEl) return;
   wispPoolStatusEl.textContent = text;
   wispPoolStatusEl.dataset.state = state;
+  const start = document.getElementById("start-status");
+  if (start) {
+    start.textContent = state === "ok" ? "Connected" : state === "error" ? "Can’t connect. Pick another server in settings." : "Connecting…";
+    start.dataset.state = state;
+  }
 }
 
 function setActiveWisp(url) {
@@ -1482,7 +1541,7 @@ async function fetchPublicWispList() {
 
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 7000);
+    const timeout = setTimeout(() => controller.abort(), 2500);
     const response = await fetch(`${PUBLIC_WISP_LIST_URL}?t=${Date.now()}`, {
       cache: "no-store",
       signal: controller.signal
@@ -1559,6 +1618,18 @@ async function testAndApplyWispPool() {
   setWispPoolStatus("Fetching public list…", "testing");
 
   try {
+    // Your own server (set up by setup-oracle.sh) wins; public servers are the backup.
+    const own = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/wisp/";
+    if (!selectedBackend) {
+      const mine = await testWispEndpoint(own, 2000);
+      if (mine.ok) {
+        wispPool = [own, ...DEFAULT_PUBLIC_WISPS.map(normalizeWispURL).filter(Boolean)];
+        setActiveWisp(own);
+        renderWispPool([mine]);
+        setWispPoolStatus(`Your server • ${mine.latency}ms`, "ok");
+        return true;
+      }
+    }
     const pool = await fetchPublicWispList();
     if (!pool.length) {
       wispPool = [];
@@ -1571,7 +1642,15 @@ async function testAndApplyWispPool() {
     renderWispPool();
     setWispPoolStatus(`Testing ${pool.length} servers…`, "testing");
 
-    const results = await Promise.all(pool.map((url) => testWispEndpoint(url)));
+    let picked = false;
+    const results = await Promise.all(pool.map((url) => testWispEndpoint(url).then((res) => {
+      if (res.ok && !picked && !selectedBackend) {
+        picked = true;
+        setActiveWisp(res.url);
+        setWispPoolStatus(`Connected • ${res.latency}ms, checking the rest…`, "ok");
+      }
+      return res;
+    })));
     const working = sortWispResults(results);
 
     renderWispPool(results);
@@ -1593,6 +1672,7 @@ async function testAndApplyWispPool() {
     );
 
     setActiveWisp(working[0].url);
+    try { localStorage.setItem("geekedLastWisp", working[0].url); } catch (_) {}
     renderWispPool(results);
     setWispPoolStatus(`${working.length}/${pool.length} working • ${working[0].latency}ms`, "ok");
     return true;
@@ -1832,18 +1912,26 @@ for (let i = 0; i < numDots; i++) {
   });
 }
 
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const pointer = { x: -999, y: -999 };
+window.addEventListener("pointermove", (e) => { pointer.x = e.clientX; pointer.y = e.clientY; });
 function animateDots() {
+  if (document.hidden || !document.getElementById("start-page").classList.contains("active")) { requestAnimationFrame(animateDots); return; }
+  // flowing lines that bend away from the pointer
   ctx.clearRect(0, 0, width, height);
-  dots.forEach(dot => {
-    dot.x += dot.vx;
-    dot.y += dot.vy;
-    if (dot.x < 0 || dot.x > width) dot.vx *= -1;
-    if (dot.y < 0 || dot.y > height) dot.vy *= -1;
+  const t = reducedMotion.matches ? 0 : performance.now() / 6000;
+  ctx.strokeStyle = `rgba(${window.__accentRgb || "150,150,210"}, .32)`;
+  ctx.lineWidth = 1;
+  for (let x0 = -80; x0 < width + 80; x0 += 24) {
     ctx.beginPath();
-    ctx.arc(dot.x, dot.y, dot.radius, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(${window.__accentRgb || "0, 255, 153"}, ${dot.opacity})`;
-    ctx.fill();
-  });
+    for (let y = -20; y <= height + 20; y += 20) {
+      let x = x0 + Math.sin(y / 170 + x0 / 210 + t) * 34 + Math.sin(y / 90 - x0 / 330 - t * 1.4) * 12;
+      const dx = x - pointer.x, dy = y - pointer.y;
+      x += dx * 0.6 * Math.exp(-(dx * dx + dy * dy) / 16000);
+      ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
   requestAnimationFrame(animateDots);
 }
 animateDots();
@@ -1935,7 +2023,7 @@ function createNewTab() {
 
   iframe.addEventListener("load", () => {
     syncTabFromFrame(tab);
-    if (tab.url && frameLooksBroken(tab)) {
+    if (tab.url && tab.engine !== "scramjet2" && frameLooksBroken(tab)) {
       if (!tab.retried) {
         tab.retried = true;
         (async () => {
@@ -2119,11 +2207,14 @@ async function diagnoseSW() {
 async function loadProxy(url) {
   const tab = activeTab();
   if (!tab) return;
-  const engine = proxyEngine;
+  let engine = proxyEngine;
   const navigation = tab.navigation = (tab.navigation || 0) + 1;
 
   try {
-    if (engine === "scramjet") await ensureScramjet();
+    if (engine === "scramjet") {
+      try { await ensureScramjet(); }
+      catch (e) { console.warn("Scramjet failed, using Ultraviolet:", e); engine = "ultraviolet"; await ensureSW(); }
+    } else if (engine === "scramjet2") await ensureScramjet2();
     else await ensureSW();
   } catch (err) {
     console.error(err);
@@ -2145,7 +2236,12 @@ async function loadProxy(url) {
 
   if (engine === "scramjet") {
     try { await setScramjetTransport(activeWispURL); }
-    catch (err) { alert("Scramjet transport failed: " + err.message); return; }
+    catch (err) {
+      try {
+        if (!(await rotateToNextWisp())) throw err;
+        await setScramjetTransport(activeWispURL);
+      } catch (e) { alert("Scramjet transport failed: " + e.message); return; }
+    }
   }
   if (tab.navigation !== navigation || !tabs.includes(tab)) return;
   tab.engine = engine;
@@ -2158,6 +2254,13 @@ async function loadProxy(url) {
 
   startPageEl.classList.remove("active");
   tab.iframe.style.display = "block";
+  if (engine === "scramjet2") {
+    try { await openScramjet2(tab, url); }
+    catch (err) { alert("Scramjet v2 failed: " + err.message); return; }
+    omniboxEl.value = url;
+    if (tab.id === activeTabId) updateBookmarkStar();
+    return;
+  }
   const proxyUrl = encodeProxyUrl(url, engine);
   const expectedPrefix = engine === "scramjet" ? "/scramjet/service/" : uvCfg().prefix;
   const resolved = new URL(proxyUrl, location.href);
@@ -2238,7 +2341,9 @@ globalThis.toggleCurrentBookmark = toggleCurrentBookmark;
       renderWispPool();
     } else {
       wispPool = DEFAULT_PUBLIC_WISPS.map(normalizeWispURL).filter(Boolean);
-      setActiveWisp(wispPool[0]);
+      let last = "";
+      try { last = localStorage.getItem("geekedLastWisp") || ""; } catch (_) {}
+      setActiveWisp(last || wispPool[0]);
       renderWispPool();
       setWispPoolStatus("Finding fastest public Wisp…", "testing");
       testAndApplyWispPool();
@@ -2275,7 +2380,7 @@ globalThis.toggleCurrentBookmark = toggleCurrentBookmark;
 
   renderSavedBookmarks();
   createNewTab();
-  if (proxyEngine === "ultraviolet") ensureSW().catch((e) => console.warn("Service worker not ready yet:", e));
+  (proxyEngine === "scramjet" ? ensureScramjet() : proxyEngine === "ultraviolet" ? ensureSW() : Promise.resolve()).catch((e) => console.warn("Service worker not ready yet:", e));
 
   if (location.hash.length > 1) loadProxy(decodeURIComponent(location.hash.substring(1)));
 })();
@@ -2442,6 +2547,101 @@ window.addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.dat
 document.getElementById('open-nextensions').addEventListener('click', () => {
   if (window.geekedOpenNextensions) window.geekedOpenNextensions();
 });
+</script>
+<style id="home-ui">
+#bg-canvas{opacity:1}
+body.on-home #bookmarks-bar{display:none}
+#start-page.active{justify-content:center;background:radial-gradient(60% 55% at 50% 22%,rgba(var(--season-accent-rgb,110,120,255),.14),transparent)}
+#start-page .start-logo,#start-page .discord-btn{display:none}
+.home-clock{position:absolute;top:28px;left:50%;transform:translateX(-50%);padding:7px 14px;border-radius:30px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.12);font-size:13px;white-space:nowrap}
+.home-clock b{margin-right:8px}
+.home-title{margin:0 0 6px}
+.home-title img{display:block;width:360px;max-width:80vw;height:auto}
+#start-page .start-status{margin:0 0 18px;padding:5px 12px;border-radius:30px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.45)}
+.home-apps{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:28px;max-width:600px}
+.home-app{width:64px;display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;padding:0;color:inherit;font:11px inherit;cursor:pointer}
+.home-app i{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:rgba(18,18,24,.85);border:1px solid rgba(255,255,255,.12);font-style:normal;font-size:18px;font-weight:700;transition:transform .15s,border-color .15s}
+.home-app span{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-app:hover i,.home-app:focus-visible i{transform:translateY(-4px) scale(1.08);border-color:rgb(var(--season-accent-rgb,110,120,255))}
+#start-page .start-search{box-shadow:none!important;border:0;border-radius:30px}
+#start-page .start-search input{background:rgba(16,18,28,.82);border:1px solid rgba(255,255,255,.16)!important;outline:0!important;box-shadow:0 10px 30px rgba(0,0,0,.35)!important}
+#start-page .start-search input:focus{border-color:rgb(var(--season-accent-rgb,110,120,255))!important;box-shadow:0 0 0 3px rgba(var(--season-accent-rgb,110,120,255),.28),0 10px 30px rgba(0,0,0,.35)!important}
+.home-rail{position:absolute;left:0;top:0;bottom:0;width:52px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0;background:rgba(0,0,0,.85)}
+.home-rail button{width:36px;height:36px;border:0;border-radius:50%;background:none;color:#b9bbc6;cursor:pointer;font-size:17px;transition:background .15s,color .15s}
+.home-rail button:hover,.home-rail button:focus-visible,.home-rail button[aria-current]{background:#1d1d25;color:#fff}
+.home-rail .push{margin-top:auto}
+</style>
+<script id="home-ui-js">
+(() => {
+  const page = document.getElementById("start-page");
+  if (!page) return;
+  const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const search = page.querySelector(".start-search");
+
+  const clock = make("div", "home-clock"), time = make("b"), date = make("span");
+  clock.append(time, date);
+  const tick = () => { const n = new Date();
+    time.textContent = n.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    date.textContent = n.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }); };
+  tick(); setInterval(tick, 1000);
+  const title = make("h1", "home-title"), art = new Image();
+  art.src = "geeked-logo.png"; art.alt = "Geeked Proxy"; title.append(art);
+  search.before(title, document.getElementById("start-status"));
+
+  const apps = make("div", "home-apps");
+  const defaults = [["YouTube","https://youtube.com"],["Roblox","https://roblox.com"],["Spotify","https://open.spotify.com"],["Twitch","https://twitch.tv"],["TikTok","https://tiktok.com"]];
+  let mine = [];
+  try { mine = JSON.parse(localStorage.getItem("geekedApps")) || []; } catch (_) {}
+  function tile(name, mark, onclick, url) {
+    const b = make("button", "home-app"); b.type = "button"; b.title = name;
+    const icon = make("i", "", mark);
+    if (url) {
+      const img = new Image();
+      img.width = img.height = 24; img.alt = "";
+      img.onload = () => icon.replaceChildren(img);
+      img.src = "https://www.google.com/s2/favicons?sz=64&domain=" + new URL(url).hostname;
+    }
+    b.append(icon, make("span", "", name)); b.onclick = onclick; return b;
+  }
+  function draw() {
+    apps.replaceChildren(...[...defaults, ...mine].map(([name, url], i) => {
+      const b = tile(name, name[0].toUpperCase(), () => loadProxy(url), url);
+      if (i >= defaults.length) {
+        b.title = name + " (right-click to remove)";
+        b.oncontextmenu = (e) => { e.preventDefault(); mine.splice(i - defaults.length, 1); save(); };
+      }
+      return b;
+    }), tile("Add app", "+", () => {
+      let url = (prompt("Website address") || "").trim();
+      if (!url) return;
+      if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+      try { mine.push([new URL(url).hostname.replace(/^www\./, ""), url]); save(); } catch (_) { alert("That address doesn't look right."); }
+    }));
+  }
+  function save() { try { localStorage.setItem("geekedApps", JSON.stringify(mine)); } catch (_) {} draw(); }
+  draw();
+  search.after(apps);
+
+  const rail = make("nav", "home-rail");
+  const item = (icon, label, fn, cls) => { const b = make("button", cls); b.innerHTML = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icon}"/></svg>`; b.type = "button"; b.title = label; b.setAttribute("aria-label", label); b.onclick = fn; rail.append(b); return b; };
+  item("M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l4 4", "Search", () => document.getElementById("center-search").focus());
+  item("M4 11l8-7 8 7v9h-5v-6H9v6H4z", "Home", () => {}).setAttribute("aria-current", "page");
+  item("M7 8h10a4 4 0 014 4v1a3 3 0 01-5 2H8a3 3 0 01-5-2v-1a4 4 0 014-4zM8 10v4M6 12h4M16 12h.01", "Games", () => { location.href = "ognmath.html"; });
+  item("M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z", "AI", () => { location.href = "ai.html"; });
+  item("M4 5h16v11H9l-5 4z", "Chat", () => { location.href = "chat.html"; });
+  item("M9 18V6l10-2v12M9 18a3 3 0 11-6 0 3 3 0 016 0zM19 16a3 3 0 11-6 0 3 3 0 016 0z", "Music", () => { location.href = "music.html"; });
+  item("M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4", "Settings", () => toggleOptions(), "push");
+  // the main site already has its own menu when this page is inside it
+  if (window.parent === window) page.append(rail);
+  page.append(clock);
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "/" && page.classList.contains("active") && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); document.getElementById("center-search").focus(); }
+  });
+  const sync = () => document.body.classList.toggle("on-home", page.classList.contains("active"));
+  new MutationObserver(sync).observe(page, { attributes: true, attributeFilter: ["class"] });
+  sync();
+})();
 </script>
 </body>
 </html>
