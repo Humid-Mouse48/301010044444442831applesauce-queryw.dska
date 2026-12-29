@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gilla | Geeked Browser</title>
+<style>html,body{height:100%;margin:0;background:#010206;color:white;font-family:system-ui}body{display:grid;place-items:center}a{color:white}</style>
+</head>
+<body>
+<p>Opening Gilla in Geeked Browser… <a id="open">Open browser</a></p>
+<script>
+const target="https://xyio32xi1r64s5f59thm.c.websim.com/?v=55&__websim_origin=https%3A%2F%2Fwebsim.com&__websim_route=%7B%22type%22%3A%22slug%22%2C%22params%22%3A%7B%22username%22%3A%22oakgilla%22%2C%22slug%22%3A%22gilla%22%7D%7D";
+const destination="reading.html#"+encodeURIComponent(target);
+document.getElementById("open").href=destination;
+location.replace(destination);
+</script>
+</body>
+</html>
