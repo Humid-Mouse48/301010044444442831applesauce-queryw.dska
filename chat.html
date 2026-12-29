@@ -620,7 +620,7 @@ function showProfile(uid, fresh) {
   $("pbanbtn").onclick = () => setBan(uid, true);
   $("pbanclear").onclick = () => setBan(uid, false);
   /* ---- reset username: mods and the owner ---- */
-  $("prstrow").style.display = (canMod || mine) ? "flex" : "none";
+  $("prstrow").style.display = canMod ? "flex" : "none";
   $("prstbtn").onclick = () => resetUsername(uid);
   $("prprbtn").onclick = () => resetProfile(uid);
   $("profile").style.display = "flex";
@@ -668,25 +668,15 @@ async function setBan(uid, on) {
 /* ---------- reset picture, banner and bio (mods + owner) ---------- */
 async function resetProfile(uid) {
   if (!confirm(`Reset ${nameOf(uid)}'s profile picture, banner and bio?`)) return;
-  let result;
-  if (uid === me.id) {
-    result = await sb.from("profiles").update({ avatar_url: null, banner_url: null, bio: null }).eq("id", uid);
-    if (result.error && /banner_url/i.test(result.error.message)) result = await sb.from("profiles").update({ avatar_url: null, bio: null }).eq("id", uid);
-  } else result = await sb.rpc("reset_profile", { target: uid });
-  if (result.error) return alert("Could not reset the profile: " + result.error.message);
+  const { error } = await sb.rpc("reset_profile", { target: uid });
+  if (error) return alert("Could not reset the profile: " + error.message + (/does not exist|schema cache/i.test(error.message) ? "\n\nRun ban-fix.sql in Supabase's SQL Editor." : ""));
   Object.assign(profiles[uid], { avatar_url: null, banner_url: null, bio: null });
   await loadProfiles(); renderMembers(); showProfile(uid, true);
 }
 /* ---------- reset username (mods + owner) ---------- */
 async function resetUsername(uid) {
   if (!confirm(`Reset ${nameOf(uid)}'s username to a random name?`)) return;
-  let result;
-  if (uid === me.id) {
-    const name = "User_" + crypto.randomUUID().replace(/-/g, "").slice(0, 10);
-    result = await sb.from("profiles").update({ username: name }).eq("id", uid).select("username").single();
-    if (!result.error) result.data = result.data?.username;
-  } else result = await sb.rpc("reset_username", { target: uid });
-  const { data, error } = result;
+  const { data, error } = await sb.rpc("reset_username", { target: uid });
   if (error) return alert("Could not reset username: " + error.message + (/does not exist|schema cache/i.test(error.message) ? "\n\nRun ban-and-reset.sql in Supabase's SQL Editor." : ""));
   if (data) profiles[uid] = { ...profiles[uid], username: data };
   await loadProfiles(); renderMembers(); showProfile(uid, true);
