@@ -3404,7 +3404,7 @@ async function openGnGame(zone) {
         const cardCategory = cards[i].getAttribute('data-category');
 
         const matchesSearch = title.toLowerCase().indexOf(filter) > -1;
-        const matchesCategory = card.closest('#gn-games') ? gameSource === 'gn' : gameSource === 'geeked' && ((activeCategory === 'All') || (cardCategory === activeCategory));
+        const matchesCategory = cards[i].closest('#gn-games') ? gameSource === 'gn' : gameSource === 'geeked' && ((activeCategory === 'All') || (cardCategory === activeCategory));
 
         if (matchesSearch && matchesCategory) {
           cards[i].style.display = "";
