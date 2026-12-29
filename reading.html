@@ -1062,6 +1062,11 @@ html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dar
         <span id="wisp_pool_status" class="wisp-pool-status">Loading…</span>
       </div>
 
+      <label for="backend_server_select">Backend server</label>
+      <select id="backend_server_select" class="engine-select" style="width:100%;margin:8px 0">
+        <option value="">Automatic (fastest)</option>
+      </select>
+      <p>Choose a Wisp server manually if a site fails. Reload the page after switching. A fast connection does not guarantee YouTube support.</p>
       <textarea id="wisp_pool_input" class="wisp-pool-input"
         spellcheck="false" readonly
         aria-label="Public Wisp server list"></textarea>
@@ -1344,6 +1349,7 @@ async function testBareEndpoint(url, timeoutMs = 6000) {
 
 /* Last resort: switch the transport to the fastest working Bare server */
 async function fallbackToBare(priorResults = [], skipUrl = "") {
+  if (selectedBackend || proxyEngine === "scramjet") return false;
   const list = BARE_SERVERS.map(normalizeBareURL).filter((u) => u && u !== skipUrl);
   if (!list.length) return false;
 
@@ -1362,6 +1368,33 @@ async function fallbackToBare(priorResults = [], skipUrl = "") {
 let wispPool = [];
 let activeWispURL = "";
 let wispPoolBusy = false;
+const backendSelect = document.getElementById("backend_server_select");
+const backendKey = "geekedProxyBackend";
+let selectedBackend = "";
+try { selectedBackend = normalizeWispURL(localStorage.getItem(backendKey)) || ""; } catch (_) {}
+let backendResults = [];
+function renderBackendChoices() {
+  if (!backendSelect) return;
+  const urls = [...new Set([...DEFAULT_PUBLIC_WISPS.map(normalizeWispURL).filter(Boolean), ...wispPool, ...backendResults.map(r => r.url), ...(selectedBackend ? [selectedBackend] : [])])].filter(u => normalizeWispURL(u));
+  backendSelect.replaceChildren(new Option("Automatic (fastest)", ""));
+  for (const url of urls) {
+    const result = backendResults.find(r => r.url === url);
+    const suffix = result ? (result.ok ? " · " + result.latency + "ms" : " · No response") : "";
+    backendSelect.add(new Option(url + suffix, url));
+  }
+  backendSelect.value = selectedBackend;
+}
+if (backendSelect) backendSelect.addEventListener("change", () => {
+  selectedBackend = normalizeWispURL(backendSelect.value) || "";
+  try { if (selectedBackend) localStorage.setItem(backendKey, selectedBackend); else localStorage.removeItem(backendKey); } catch (_) {}
+  if (selectedBackend) {
+    setActiveWisp(selectedBackend);
+    setWispPoolStatus("Manual server selected", "ok");
+  } else {
+    setWispPoolStatus("Finding fastest public Wisp…", "testing");
+    testAndApplyWispPool();
+  }
+});
 
 function normalizeWispURL(value) {
   const url = (value || "").trim();
@@ -1385,12 +1418,15 @@ function setWispPoolStatus(text, state = "") {
 }
 
 function setActiveWisp(url) {
+  if (selectedBackend) url = selectedBackend;
   activeWispURL = url || "";
   if (activeWispUrlEl) activeWispUrlEl.textContent = activeWispURL || "—";
   if (url && proxyEngine === "ultraviolet") applyTransport(url);
 }
 
 function renderWispPool(results = null) {
+  if (results) backendResults = results;
+  renderBackendChoices();
   if (!wispPoolInputEl) return;
   if (!results) {
     wispPoolInputEl.value = wispPool.join("\n");
@@ -1522,6 +1558,11 @@ async function testAndApplyWispPool() {
     const working = sortWispResults(results);
 
     renderWispPool(results);
+    if (selectedBackend) {
+      setActiveWisp(selectedBackend);
+      setWispPoolStatus("Manual server selected", "ok");
+      return true;
+    }
 
     if (!working.length) {
       const bareOk = await fallbackToBare(results);
@@ -1549,6 +1590,10 @@ async function testAndApplyWispPool() {
  * fallback chain instead of trusting the old server order.
  */
 async function rotateToNextWisp() {
+  if (selectedBackend) {
+    setWispPoolStatus("Manual server selected; choose another server to retry", "error");
+    return false;
+  }
   // Refresh the public list so a newly-added server can become the fallback.
   try {
     const latest = await fetchPublicWispList();
@@ -2148,7 +2193,12 @@ globalThis.toggleCurrentBookmark = toggleCurrentBookmark;
     const params = new URLSearchParams(location.search);
     const queryWisp = normalizeWispURL(params.get("wisp"));
 
-    if (queryWisp) {
+    if (selectedBackend) {
+      wispPool = [...new Set([selectedBackend, ...DEFAULT_PUBLIC_WISPS.map(normalizeWispURL).filter(Boolean)])];
+      setActiveWisp(selectedBackend);
+      renderWispPool();
+      setWispPoolStatus("Manual server selected", "ok");
+    } else if (queryWisp) {
       wispPool = [queryWisp];
       setActiveWisp(queryWisp);
       renderWispPool();
