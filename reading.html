@@ -1172,15 +1172,7 @@ function ensureScramjet() {
   if (scramjetReady) return scramjetReady;
   scramjetReady = (async () => {
     if (!("serviceWorker" in navigator)) throw new Error("Service workers are unavailable.");
-    if (typeof globalThis.$scramjetLoadController !== "function") {
-      await new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = "/scramjet/engine/scramjet.js";
-        script.onload = resolve;
-        script.onerror = () => reject(new Error("Could not load Scramjet."));
-        document.head.appendChild(script);
-      });
-    }
+    const { ScramjetController } = await import("/scramjet/engine/scramjet.js");
     const reg = await navigator.serviceWorker.register("/scramjet/sw.js", {scope:"/scramjet/", updateViaCache:"none"});
     const worker = reg.installing || reg.waiting || reg.active;
     if (!worker) throw new Error("Scramjet worker unavailable.");
@@ -1192,7 +1184,6 @@ function ensureScramjet() {
       worker.addEventListener("statechange", check);
       check();
     });
-    const { ScramjetController } = globalThis.$scramjetLoadController();
     const controller = new ScramjetController({
       prefix:"/scramjet/service/",
       files:{
