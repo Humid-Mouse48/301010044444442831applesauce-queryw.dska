@@ -1542,5 +1542,13 @@ new MutationObserver(queue).observe(document.body,{attributes:true,attributeFilt
 queue();
 })();
 </script>
+<style id="chat-final-theme">
+html[data-season] body #side,html[data-season] body #rail,html[data-season] body #chat,html[data-season] body #mem{background:var(--panel-bg);border-color:var(--season-border-soft)}
+html[data-season] body .item{background:transparent}
+html[data-season] body .item:hover{background:var(--season-panel-hover)}
+html[data-season] body .item.act{background:linear-gradient(135deg,rgba(var(--season-accent-rgb),.17),rgba(var(--season-accent-rgb),.045));border-color:var(--season-border)}
+html[data-season] body #field,html[data-season] body .box,html[data-season] body #gifq{background:var(--season-panel-2);border-color:var(--season-border-soft)}
+html[data-season] body #field #txt{background:transparent}
+</style>
 </body>
 </html>
