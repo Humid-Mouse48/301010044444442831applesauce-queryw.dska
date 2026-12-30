@@ -1583,6 +1583,13 @@ html[data-ui="desktop"] .dk-show{border-left:0!important}
       pal['--season-text'] = '#f5f5f5';
       pal['--season-muted'] = tone(72, .25);
     }
+    const luminance = (.2126*c[0]+.7152*c[1]+.0722*c[2])/255;
+    const darkness = 1-luminance;
+    const neutral = sat < 2;
+    if (light < 45) {
+      pal['--season-text'] = '#ffffff';
+      pal['--season-muted'] = 'rgb('+Math.round(190+55*darkness)+','+Math.round(190+55*darkness)+','+Math.round(190+55*darkness)+')';
+    }
     pal['--season-accent'] = 'rgb('+rgb+')';
     pal['--season-accent-rgb'] = rgb;
     pal['--season-accent-readable'] = 'rgb('+rgb+')';
@@ -1597,10 +1604,8 @@ html[data-ui="desktop"] .dk-show{border-left:0!important}
     pal['--card-bg'] = pal['--season-card'];
     pal['--logo-filter'] = 'hue-rotate('+Math.round(h-153)+'deg) saturate('+Math.max(.45,sat/100)+')';
     pal['--logo-boost'] = '1.65';
-    const luminance = (.2126*c[0]+.7152*c[1]+.0722*c[2])/255;
-    const darkness = 1-luminance;
-    pal['--logo-boost-filter'] = 'saturate('+(.8-.35*darkness)+') brightness('+(1.25+.65*darkness)+') drop-shadow(0 0 '+(2+5*darkness)+'px rgba(235,242,255,'+(.12+.48*darkness)+'))';
-    pal['--season-bg-glow'] = 'rgba('+rgb+','+(.12+.18*darkness)+')';
+    pal['--logo-boost-filter'] = 'grayscale('+Math.min(1, Math.max(0, 1-sat/100, darkness*darkness))+') saturate('+(.8-.35*darkness)+') brightness('+(1.25+.65*darkness)+') drop-shadow(0 0 '+(2+5*darkness)+'px rgba(255,255,255,'+(.12+.65*darkness)+'))';
+    pal['--season-bg-glow'] = 'rgba('+Math.round(c[0]+(255-c[0])*darkness)+','+Math.round(c[1]+(255-c[1])*darkness)+','+Math.round(c[2]+(255-c[2])*darkness)+','+(.12+.18*darkness)+')';
     return pal;
   }
   const THEME_PALETTES = {
