@@ -1716,6 +1716,13 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
     render();
   }
   window.addEventListener('site-wallpaper-theme', event => {
+    if (event.detail && event.detail.preset === 'winter-blue') {
+      write('siteWallpaperColor', 'false');
+      currentTheme = 'winter-blue';
+      write(KEY_THEME, currentTheme);
+      render();
+      return;
+    }
     write('siteWallpaperColor', 'true');
     const d = event.detail || {};
     setCustomThemeColor(Number(d.hue) || 0, Number(d.saturation) || 0, Number.isFinite(Number(d.lightness)) ? Number(d.lightness) : 62);
@@ -3160,7 +3167,7 @@ html[data-ui="desktop"] .dk-taskbar{background:var(--season-panel)!important;col
       const video = /\.mp4(?:$|\?)/i.test(file);
       media = document.createElement(video ? "video" : "img");
       media.className = "dk-cine-video";
-      if (item[0] === "The Fountain") { media.style.width = "98%"; media.style.height = "98%"; media.style.inset = "1%"; media.style.objectFit = "cover"; }
+      if (item[0] === "The Fountain") { media.style.width = "100%"; media.style.height = "100%"; media.style.inset = "0"; media.style.objectFit = "cover"; }
       if (skello) media.style.opacity = "1";
       if (video) { media.muted = true; media.loop = true; media.playsInline = true; }
       else media.alt = "";
@@ -3179,7 +3186,12 @@ html[data-ui="desktop"] .dk-taskbar{background:var(--season-panel)!important;col
     const label = document.createElement("span"); label.textContent = name;
     b.append(pic, label); b.onclick = () => {
       save(file); apply(file);
+      const itemName = name;
       const colors = [[215,35,48],[145,65,46],[28,70,49],[275,60,52],[45,75,60],[190,45,60],[25,40,48],[35,80,56],[270,65,55],[25,55,44],[205,65,55],[120,55,48],[200,65,62],[30,50,51],[0,0,0],[200,45,70],[220,70,52],[5,85,48],[25,45,61],[210,55,49],[265,65,52],[260,65,40],[280,60,49],[200,60,52],[190,85,55]];
+      if (itemName === "The Fountain") {
+        window.dispatchEvent(new CustomEvent('site-wallpaper-theme', {detail:{preset:'winter-blue'}}));
+        return;
+      }
       const color = colors[LIST.findIndex(w => w[1] === file)] || [150,100,62];
       window.dispatchEvent(new CustomEvent('site-wallpaper-theme', {detail:{hue:color[0],saturation:color[1],lightness:color[2]}}));
     };
@@ -3192,9 +3204,9 @@ html[data-ui="desktop"] .dk-taskbar{background:var(--season-panel)!important;col
   const fountain = LIST.find(w => w[0] === "The Fountain");
   if (fountain && saved() === fountain[1]) {
     try {
-      if (!localStorage.getItem("siteFountainPaletteV2")) {
-        window.dispatchEvent(new CustomEvent("site-wallpaper-theme", {detail:{hue:190,saturation:85,lightness:55}}));
-        localStorage.setItem("siteFountainPaletteV2","1");
+      if (!localStorage.getItem("siteFountainWinterV1")) {
+        window.dispatchEvent(new CustomEvent("site-wallpaper-theme", {detail:{preset:"winter-blue"}}));
+        localStorage.setItem("siteFountainWinterV1","1");
       }
     } catch (_) {}
   }
