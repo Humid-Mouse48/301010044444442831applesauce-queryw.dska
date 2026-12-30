@@ -1304,6 +1304,10 @@ html[data-ui="desktop"] .dk-show{border-left:0!important}
   text-shadow:none !important;
 }
 </style>
+<style id="maximized-taskbar-overlap">
+html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) { bottom: 0; z-index: 10001; }
+html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.max.active:not(.min) { border-radius: 0; }
+</style>
 </head>
 <body>
 
