@@ -1308,6 +1308,72 @@ html[data-ui="desktop"] .dk-show{border-left:0!important}
 html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) { bottom: 0; z-index: 10001; }
 html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.max.active:not(.min) { border-radius: 0; }
 </style>
+<style id="settings-responsive">
+#themeMenu {
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 20px)) !important;
+  max-width: calc(100vw - 20px);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 14px;
+  gap: 12px;
+}
+#themeMenu .set-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  flex: 0 0 auto;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--season-panel);
+}
+#themeMenu .set-tab {
+  min-width: 0;
+  padding: 9px 4px;
+  white-space: normal;
+}
+#themeMenu .set-panel {
+  min-width: 0;
+  min-height: 0;
+}
+#themeMenu .theme-block {
+  min-width: 0;
+  box-sizing: border-box;
+}
+#themeMenu .seg {
+  flex-wrap: wrap;
+}
+#themeMenu .seg-btn {
+  min-width: 0;
+  white-space: normal;
+}
+#themeMenu .dk-wallpaper-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#themeMenu .dk-wallpaper-choice {
+  min-width: 0;
+}
+#themeMenu .theme-chips {
+  flex-wrap: wrap !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+}
+#themeMenu .acct-input, #themeMenu .acct-btn {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#themeMenu #poolList, #themeMenu #poolResult, #themeMenu .acct-email {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+@media (max-width: 380px) {
+  #themeMenu { padding: 8px; }
+  #themeMenu .set-tab { font-size: 11px; }
+}
+</style>
 </head>
 <body>
 
