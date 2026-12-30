@@ -1613,7 +1613,8 @@ html[data-ui="desktop"] .dk-show{border-left:0!important}
     }
     pal['--season-accent'] = 'rgb('+rgb+')';
     pal['--season-accent-rgb'] = rgb;
-    pal['--season-accent-readable'] = 'rgb('+rgb+')';
+    const readable = sat < 5 ? c.map(v=>Math.round(v+(235-v)*Math.max(0,Math.min(1,(165-v)/165)))).join(',') : rgb;
+    pal['--season-accent-readable'] = 'rgb('+readable+')';
     pal['--season-accent-contrast'] = (.2126*c[0]+.7152*c[1]+.0722*c[2])>150?'#080b0d':'#ffffff';
     pal['--secondary-color'] = pal['--season-accent'];
     pal['--primary-color'] = pal['--season-panel-2'];
