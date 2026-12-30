@@ -823,6 +823,7 @@ html[data-season] :is(.menu-header,.settings-header,.suggestions-header,.announc
 html[data-season] :is(.menu-item-btn,.item,.chat-entry):hover{background:rgba(var(--season-accent-rgb),.10);color:var(--season-accent)}
 html[data-season] :is(.menu-item-btn,.item,.chat-entry).active{background:rgba(var(--season-accent-rgb),.13);color:var(--season-accent)}
 </style>
+<style id="geeked-wave-layer">html:root body{background:transparent!important;isolation:isolate}#geeked-ambient{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1!important}</style>
 </head>
 <body data-season="november-brown">
 
@@ -1957,6 +1958,9 @@ let used=[];function apply(d){if(!d||typeof d.theme!=='string')return;const h=Nu
 function saved(){try{apply({theme:localStorage.getItem('siteTheme'),mode:localStorage.getItem('siteMode')||'dark',hue:Number(localStorage.getItem('siteHue')??150),saturation:Number(localStorage.getItem('siteThemeSaturation')??100),lightness:Number(localStorage.getItem('siteThemeLightness')??62)});}catch(e){}}
 window.addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.data.siteTheme)apply(e.data.siteTheme);});window.addEventListener('storage',saved);saved();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',saved,{once:true});
 })();
+</script>
+<script id="geeked-ambient-script">
+(()=>{const c=document.createElement('canvas');c.id='geeked-ambient';c.setAttribute('aria-hidden','true');const ctx=c.getContext('2d');if(!ctx)return;const reduced=matchMedia('(prefers-reduced-motion: reduce)');let w,h;const pointer={x:-999,y:-999};function size(){w=c.width=innerWidth;h=c.height=innerHeight}function move(e){pointer.x=e.clientX;pointer.y=e.clientY}function leave(){pointer.x=pointer.y=-999}function draw(){if(!document.hidden){ctx.clearRect(0,0,w,h);const t=reduced.matches?0:performance.now()/6000;const rgb=getComputedStyle(document.documentElement).getPropertyValue('--season-accent-rgb').trim()||'150,150,210';ctx.strokeStyle='rgba('+rgb+', .32)';ctx.lineWidth=1;for(let x0=-80;x0<w+80;x0+=24){ctx.beginPath();for(let y=-20;y<=h+20;y+=20){let x=x0+Math.sin(y/170+x0/210+t)*34+Math.sin(y/90-x0/330-t*1.4)*12;const dx=x-pointer.x,dy=y-pointer.y;x+=dx*.6*Math.exp(-(dx*dx+dy*dy)/16000);if(y===-20)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke()}}requestAnimationFrame(draw)}function start(){document.body.prepend(c);size();addEventListener('resize',size);addEventListener('pointermove',move);document.documentElement.addEventListener('pointerleave',leave);requestAnimationFrame(draw)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start()})();
 </script>
 </body>
 </html>
