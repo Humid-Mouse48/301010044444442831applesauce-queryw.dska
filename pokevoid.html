@@ -6,9 +6,8 @@
 <title>Pokevoid</title>
 
 
-<script src="./uv/uv.bundle.js"></script>
-<script src="./uv/uv.config.js"></script>
-<script src="./bare-mux/dist/index.js"></script>
+<script src="/scramjet/engine/scramjet-all.js"></script>
+<script src="/scramjet/bare-mux/bare-mux.js"></script>
 
 <style>
   * { box-sizing: border-box; }
@@ -62,13 +61,6 @@ html[data-season] :is(.menu-item-btn,.item,.chat-entry).active{background:rgba(v
 (() => {
   /* ===== settings ===== */
   const TARGET = "https://pokevoid.com/";
-  const TRANSPORT = "epoxy";                              // "epoxy" or "libcurl"
-  const TRANSPORT_PATHS = { epoxy: "/epoxy-transport/dist/index.mjs", libcurl: "/libcurl-transport/dist/index.mjs" };
-  const BARE_TRANSPORT_PATH = "/bare-as-module3/dist/index.mjs";   // only used if no Wisp server works
-  const BARE_SERVERS = ["https://tomp.app/"];
-  const MAX_ATTEMPTS = 4;                                  // how many servers to try before giving up
-
-  /* ===== public Wisp servers (same list as the main page) ===== */
   const PUBLIC_WISP_LIST_URL = "https://cdn.jsdelivr.net/gh/virtuan4-max/ghostlinkhub@main/proxy/wisps.html";
 const DEFAULT_PUBLIC_WISPS = [
   // Your Render server — always kept in the pool.
@@ -115,38 +107,29 @@ const DEFAULT_PUBLIC_WISPS = [
     p, new Promise((_, rej) => setTimeout(() => rej(new Error(label + " timed out")), ms))
   ]);
 
-  /* ===== Ultraviolet service worker ===== */
+  let controller = null;
+  let conn = null;
   async function registerSW() {
-    if (!("serviceWorker" in navigator)) throw new Error("Service workers are not supported in this browser.");
-    const reg = await navigator.serviceWorker.register("/uv-sw.js", { scope: __uv$config.prefix, updateViaCache: "none" });
-    // wait for THIS registration to activate (navigator.serviceWorker.ready would never resolve: scope is /service/)
+    if (!("serviceWorker" in navigator)) throw new Error("Service workers are not supported.");
+    const reg = await navigator.serviceWorker.register("/scramjet/sw.js", {scope:"/scramjet/", updateViaCache:"none"});
     const worker = reg.installing || reg.waiting || reg.active;
     if (worker && worker.state !== "activated") {
-      await new Promise((resolve, reject) => {
-        const check = () => {
-          if (worker.state === "activated") resolve();
-          else if (worker.state === "redundant") reject(new Error("Service worker became redundant"));
-        };
-        worker.addEventListener("statechange", check);
-        check();
+      await new Promise((resolve,reject) => {
+        const check=()=>{if(worker.state==="activated")resolve();else if(worker.state==="redundant")reject(new Error("Scramjet worker failed."));};
+        worker.addEventListener("statechange",check); check();
       });
     }
-  }
-
-  /* ===== transport (Wisp via BareMux, or Bare as a last resort) ===== */
-  let conn = null;
-  async function setTransport(url) {
-    if (typeof BareMux === "undefined") throw new Error("BareMux not loaded (check /bare-mux/dist/index.js)");
-    conn = conn || new BareMux.BareMuxConnection("/bare-mux/dist/worker.js");
-    if (/^wss?:\/\//i.test(url)) {
-      const options = TRANSPORT === "libcurl" ? [{ websocket: url }] : [{ wisp: url }];
-      await conn.setTransport(TRANSPORT_PATHS[TRANSPORT], options);
-    } else {
-      await conn.setTransport(BARE_TRANSPORT_PATH, [url]);
+    if (!controller) {
+      const {ScramjetController}=globalThis.$scramjetLoadController();
+      controller=new ScramjetController({prefix:"/scramjet/service/",files:{wasm:"/scramjet/engine/scramjet.wasm",all:"/scramjet/engine/scramjet-all.js",sync:"/scramjet/engine/scramjet-sync.js"}});
+      await controller.init();
     }
   }
-
-  /* ===== server pool ===== */
+  async function setTransport(url) {
+    if (!globalThis._geekedScramjetMux) throw new Error("Scramjet transport is unavailable.");
+    conn=conn||new globalThis._geekedScramjetMux._ak44v7("/scramjet/bare-mux/bare-mux-worker.js");
+    await conn.setTransport("/epoxy-transport/dist/index.mjs",[{wisp:url}]);
+  }
   const normalizeWisp = (v) => {
     try { const u = new URL((v || "").trim()); if (u.protocol !== "ws:" && u.protocol !== "wss:") return null; u.hash = ""; return u.href; }
     catch (e) { return null; }
@@ -189,31 +172,11 @@ const DEFAULT_PUBLIC_WISPS = [
     });
   }
 
-  async function testBare(url) {
-    const started = performance.now();
-    const c = new AbortController();
-    const t = setTimeout(() => c.abort(), 6000);
-    try {
-      const res = await fetch(url, { cache: "no-store", signal: c.signal });
-      clearTimeout(t);
-      const info = res.ok ? await res.json().catch(() => null) : null;
-      return { url, ok: !!(info && info.versions), latency: Math.round(performance.now() - started) };
-    } catch (e) { clearTimeout(t); return { url, ok: false, latency: null }; }
-  }
-
-  // Fastest working Wisp servers first, working Bare servers after them
   async function buildCandidates() {
-    const wisps = await fetchWispList();
-    const results = await Promise.all(wisps.map((u) => testWisp(u)));
-    const list = results.filter((r) => r.ok).sort((a, b) => a.latency - b.latency).map((r) => r.url);
-    if (!list.length) {
-      const bare = await Promise.all(BARE_SERVERS.map(testBare));
-      bare.filter((r) => r.ok).sort((a, b) => a.latency - b.latency).forEach((r) => list.push(r.url));
-    }
-    return list;
+    const wisps=await fetchWispList();
+    const results=await Promise.all(wisps.map(u=>testWisp(u)));
+    return results.filter(r=>r.ok).sort((a,b)=>a.latency-b.latency).map(r=>r.url);
   }
-
-  /* ===== load the site ===== */
   const frameLooksBroken = () => {
     try {
       const d = frame.contentDocument;
@@ -227,7 +190,7 @@ const DEFAULT_PUBLIC_WISPS = [
 
   function loadSite() {
     return new Promise((resolve) => {
-      const target = __uv$config.prefix + __uv$config.encodeUrl(TARGET);
+      const target = controller.encodeUrl(TARGET);
       let done = false, firstSeen = 0;
       let oldDoc = null;
       try { oldDoc = frame.contentDocument; } catch (e) {}
