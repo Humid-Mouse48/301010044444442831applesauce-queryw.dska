@@ -2316,12 +2316,34 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
     }
   }
   document.querySelector('.set-tab[data-tab="links"]').addEventListener('click', refreshPool);
+  let lastGeneratedLink = '';
   poolEl('poolGenerate').onclick = async () => {
-    await refreshPool();
-    if (!poolRows.length) return;
-    const url = poolRows[Math.floor(Math.random() * poolRows.length)].url;
-    if (!url.startsWith('https://') && !url.startsWith('http://')) return;
-    poolEl('poolUrl').href = url; poolEl('poolUrl').textContent = url; poolEl('poolResult').hidden = false;
+    const button = poolEl('poolGenerate');
+    button.disabled = true;
+    poolEl('poolMsg').textContent = '';
+    poolEl('poolResult').hidden = true;
+    try {
+      await refreshPool();
+      const valid = poolRows.filter(row => {
+        try { return ['https:', 'http:'].includes(new URL(row.url).protocol); }
+        catch { return false; }
+      });
+      if (!valid.length) {
+        poolEl('poolMsg').textContent = 'No links available.';
+        return;
+      }
+      const different = valid.filter(row => row.url !== lastGeneratedLink);
+      const choices = different.length ? different : valid;
+      const url = choices[Math.floor(Math.random() * choices.length)].url;
+      lastGeneratedLink = url;
+      poolEl('poolUrl').href = url;
+      poolEl('poolUrl').textContent = url;
+      poolEl('poolResult').hidden = false;
+    } catch {
+      poolEl('poolMsg').textContent = 'Could not generate a link. Try again.';
+    } finally {
+      button.disabled = !poolRows.length;
+    }
   };
   poolEl('poolCopy').onclick = async () => {
     try { await navigator.clipboard.writeText(poolEl('poolUrl').href); poolEl('poolMsg').textContent = 'Copied.'; }
