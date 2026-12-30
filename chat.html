@@ -180,7 +180,7 @@ body{--chat-glow-rgb:var(--season-accent-rgb)}
 .rb svg path[fill]:not([fill="none"]),.rb svg circle{fill:var(--season-accent)}
 .rb svg path[stroke]:not([stroke="none"]),.rb svg circle{stroke:var(--season-accent-readable,var(--season-accent))}
 .rb svg path[fill="none"]{stroke:var(--season-accent-contrast,#080b0d)}
-.pd.on{background:var(--season-accent)}
+.pd.on{background:#23a55a}
 .nb{background:var(--season-accent);color:var(--season-accent-contrast,#080b0d);border-color:var(--season-panel)}
 #rail,#side,#me,.mrow{--dot-ring:var(--season-panel)}
 #ptinfo,#pbaninfo,.err,#note.warn{color:var(--season-accent-readable,var(--season-accent))}
@@ -1510,7 +1510,7 @@ body{--chat-ink:var(--season-accent-readable,var(--season-accent));--chat-fill-i
 .ic,.mh b,.mt a,#emoBtn,#gifBtn,.sw.act,.item.act,.rb svg{color:var(--chat-ink)}
 .ic,.item.act,.sw.act,#field:focus-within{border-color:var(--chat-ink)}
 .item.act,.rxc.mine{background:color-mix(in srgb,var(--chat-ink) 17%,var(--season-panel))}
-.item.unread::after,.pd.on{background:var(--chat-ink)}
+.item.unread::after{background:var(--chat-ink)}
 #emoBtn svg,#gifBtn svg{filter:drop-shadow(0 0 4px var(--chat-ink))}
 #emoBtn,#gifBtn{box-shadow:0 0 12px color-mix(in srgb,var(--chat-ink) 35%,transparent)}
 .rb svg path[fill]:not([fill="none"]),.rb svg circle{fill:var(--chat-ink)}
@@ -1549,6 +1549,11 @@ html[data-season] body .item:hover{background:var(--season-panel-hover)}
 html[data-season] body .item.act{background:linear-gradient(135deg,rgba(var(--season-accent-rgb),.17),rgba(var(--season-accent-rgb),.045));border-color:var(--season-border)}
 html[data-season] body #field,html[data-season] body .box,html[data-season] body #gifq{background:var(--season-panel-2);border-color:var(--season-border-soft)}
 html[data-season] body #field #txt{background:transparent}
+</style>
+<style>
+.pd{background:#80848e;border-color:#1a1a1f;box-shadow:none}
+.pd.on{background:#23a55a}
+.pd:not(.on)::after{background:#1a1a1f}
 </style>
 </body>
 </html>
