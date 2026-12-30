@@ -3714,5 +3714,6 @@ document.querySelectorAll(sel).forEach(img=>{if(img.style.getPropertyValue('--lo
 function init(){update();document.addEventListener('load',e=>{if(e.target instanceof HTMLImageElement&&e.target.matches(sel))update()},true);new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['style','data-season','data-ui','data-mode']});new MutationObserver(update).observe(document.body,{childList:true,subtree:true})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();</script>
+undefined
 </body>
 </html>
