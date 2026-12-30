@@ -321,6 +321,11 @@
   .md-table table { border-collapse: collapse; width: 100%; }
   .md-table th,.md-table td { padding: 8px 12px; border: 1px solid var(--season-accent-border); text-align: left; }
   .md-table th { background: rgba(var(--season-accent-rgb), .12); }
+  .code-wrap { position: relative; margin: 0 0 14px; }
+  .code-wrap pre { margin: 0; padding-top: 42px; }
+  .code-copy { position: absolute; top: 8px; right: 10px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border: 1px solid var(--season-accent-border); border-radius: 8px; background: var(--season-panel); color: var(--text-main); font-size: .75rem; cursor: pointer; }
+  .code-copy:hover { background: var(--season-panel-hover); }
+  .code-copy svg { width: 14px; height: 14px; }
 </style>
 
 
@@ -1004,6 +1009,39 @@ html[data-season] :is(.menu-item-btn,.item,.chat-entry).active{background:rgba(v
       done(reply) {
         text.className = "bot-text";
         text.innerHTML = render(reply);
+        text.querySelectorAll("pre").forEach(pre => {
+          const wrap = document.createElement("div");
+          wrap.className = "code-wrap";
+          pre.replaceWith(wrap);
+          wrap.appendChild(pre);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "code-copy";
+          btn.innerHTML = '<svg><use href="#i-copy"/></svg><span>Copy code</span>';
+          btn.addEventListener("click", async () => {
+            const code = pre.querySelector("code");
+            const value = (code || pre).textContent;
+            try {
+              await navigator.clipboard.writeText(value);
+            } catch (e) {
+              const area = document.createElement("textarea");
+              area.value = value;
+              area.style.position = "fixed";
+              area.style.opacity = "0";
+              document.body.appendChild(area);
+              area.select();
+              let ok = false;
+              try { ok = document.execCommand("copy"); } catch (err) {}
+              area.remove();
+              btn.focus();
+              if (!ok) { btn.querySelector("span").textContent = "Copy failed"; return; }
+            }
+            btn.querySelector("span").textContent = "Copied!";
+            clearTimeout(btn._copyTimer);
+            btn._copyTimer = setTimeout(() => { btn.querySelector("span").textContent = "Copy code"; }, 1600);
+          });
+          wrap.appendChild(btn);
+        });
         const copy = document.createElement("button");
         copy.type = "button";
         copy.className = "act";
