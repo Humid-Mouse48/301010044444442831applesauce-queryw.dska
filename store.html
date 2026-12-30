@@ -69,54 +69,71 @@ preview();auth().then(()=>show('browse'));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function palette(h, saturation = 100, accentLightness = 62) {
     h = ((Number(h) || 0) % 360 + 360) % 360;
-    const s = Math.max(0, Math.min(100, Number(saturation) || 0));
-    const l = Math.max(0, Math.min(100, Number(accentLightness) || 0));
-    const rgb = (hh, ss, ll) => {
-      const a = ss * Math.min(ll, 1 - ll);
-      const f = n => { const k = (n + hh / 30) % 12; return Math.round(255 * (ll - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
-      return [f(0), f(8), f(4)];
+    const sat = Math.max(0, Math.min(100, Number(saturation) || 0));
+    const light = Math.max(0, Math.min(100, Number(accentLightness) || 0));
+    const base = {
+      '--season-bg':'#011d1a','--season-bg-glow':'rgba(0,255,153,.12)','--season-panel':'#0a2a1e','--season-panel-2':'#0e362c','--season-panel-hover':'#154937','--season-card':'#0e2923','--season-text':'#f4fff9','--season-muted':'#9bb8ad','--season-accent':'#00ff99','--season-accent-rgb':'0,255,153','--season-border':'rgba(0,255,153,.30)','--season-border-soft':'rgba(190,220,230,.15)','--season-shadow':'rgba(0,255,153,.14)','--logo-filter':'brightness(1)'
     };
-    const c = rgb(h, s / 100, l / 100);
-    const lin = x => { x /= 255; return x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); };
-    const lum = .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2]);
-    const tint = s;
-    const grayWeight = Math.max(0, 1 - s / 35);
-    const shade = Math.max(0, Math.min(1, l / 100));
-    const blend = shade * shade * (3 - 2 * shade) * grayWeight;
-    const dark = Math.max(0, Math.min(1, l / 35));
-    const base = 1 + 11 * dark;
-    const bg = Math.round(base + (92 - base) * blend);
-    const panel = Math.round(base + 4 + (86 - base - 4) * blend);
-    const panel2 = Math.round(base + 7 + (80 - base - 7) * blend);
-    const hover = Math.round(base + 11 + (74 - base - 11) * blend);
-    const card = Math.round(base + 3 + (89 - base - 3) * blend);
-    const light = panel2 >= 53;
-    const fg = light ? '#17191d' : '#f5f7fa';
-    const muted = light ? '#535963' : '#a9b1bd';
-    const accent = 'hsl(' + h + ', ' + s + '%, ' + l + '%)';
-    const surface = v => {
-      if (s === 0) return 'hsl(' + h + ', 0%, ' + v + '%)';
-      const amount = Math.min(0.28, s / 100);
-      const strength = Math.max(0, Math.min(1, v / 100));
-      const neutral = 255 * strength;
-      const pure = rgb(h, 1, .5);
-      const vivid = Math.min(1, strength * 2);
-      return 'rgb(' + pure.map(channel => Math.round(neutral * (1 - amount) + channel * vivid * amount)).join(',') + ')';
+    const wallpaper = false;
+    const shift = hex => {
+      const rgb = hex.match(/[a-f\d]{2}/gi).map(x => parseInt(x,16)/255);
+      const max = Math.max(...rgb), min = Math.min(...rgb), d = max-min, l = (max+min)/2;
+      const originalS = d ? d/(1-Math.abs(2*l-1)) : 0;
+      let originalH = 0;
+      if (d) originalH = max === rgb[0] ? ((rgb[1]-rgb[2])/d)%6 : max === rgb[1] ? (rgb[2]-rgb[0])/d+2 : (rgb[0]-rgb[1])/d+4;
+      originalH = (originalH*60+360)%360;
+      const hue = (originalH+h-156+720)%360;
+      const depth = Math.min(1, light / 45);
+      const shaded = l * (0.18 + 0.82 * depth);
+      return 'hsl('+hue+' '+(originalS*sat)+'% '+(shaded*100)+'%)';
     };
-    const rgba = a => 'rgba(' + c.join(',') + ',' + a + ')';
-    const readable = c;
-    return {
-      '--season-bg':surface(bg),'--season-bg-glow':rgba(.10),
-      '--season-panel':surface(panel),'--season-panel-2':surface(panel2),'--season-panel-hover':surface(hover),'--season-card':surface(card),
-      '--season-text':fg,'--season-muted':muted,'--season-accent':accent,'--season-accent-rgb':c.join(','),
-      '--season-accent-contrast':lum > .179 ? '#080b0d' : '#ffffff','--season-accent-readable':'rgb('+readable.join(',')+')',
-      '--season-border':rgba(.38),'--season-border-soft':light?'rgba(25,30,38,.16)':'rgba(220,230,245,.15)',
-      '--season-shadow':rgba(.14),'--season-overlay':'rgba(0,0,0,.84)','--season-accent-border':rgba(.48),'--season-accent-soft':rgba(.15),
-      '--secondary-color':accent,'--primary-color':surface(panel2),'--bg-dark':surface(bg),'--text-main':fg,'--text-muted':muted,
-      '--nav-bg':'linear-gradient(135deg,'+surface(panel2)+','+surface(panel)+')',
-      '--panel-bg':'linear-gradient(135deg,'+surface(panel2)+','+surface(panel)+' 58%,'+surface(bg)+')','--card-bg':surface(card),
-      '--logo-filter':'hue-rotate('+Math.round(h-153)+'deg) saturate('+s/100+')','--logo-boost':light?'1':'1.35'
-    };
+    const hslToRgb=(hh,ss,ll)=>{const aa=ss*Math.min(ll,1-ll);const f=n=>{const k=(n+hh/30)%12;return Math.round(255*(ll-aa*Math.max(-1,Math.min(k-3,9-k,1))));};return [f(0),f(8),f(4)];};
+    const c = hslToRgb(h,sat/100,light/100), rgb = c.join(',');
+    const pal = {};
+    for (const [key,value] of Object.entries(base)) {
+      if (value.startsWith('#')) pal[key] = shift(value);
+      else if (value.startsWith('rgba(')) {
+        const alpha = value.match(/,([.\d]+)\)$/);
+        pal[key] = key === '--season-border-soft' ? value : 'rgba('+rgb+','+(alpha ? alpha[1] : '.15')+')';
+      } else pal[key] = value;
+    }
+    if (wallpaper) {
+      const tone = (l, strength = 1) => 'hsl('+h+' '+(sat*strength)+'% '+l+'%)';
+      const neutral = sat < 5;
+      pal['--season-bg'] = tone(neutral ? 5 : 7, .55);
+      pal['--season-panel'] = tone(neutral ? 10 : 13, .65);
+      pal['--season-panel-2'] = tone(neutral ? 15 : 19, .7);
+      pal['--season-panel-hover'] = tone(neutral ? 21 : 25, .75);
+      pal['--season-card'] = tone(neutral ? 12 : 15, .65);
+      pal['--season-text'] = '#f5f5f5';
+      pal['--season-muted'] = tone(72, .25);
+    }
+    const luminance = (.2126*c[0]+.7152*c[1]+.0722*c[2])/255;
+    const darkness = 1-luminance;
+    const neutral = sat < 2;
+    if (light < 45) {
+      pal['--season-text'] = '#ffffff';
+      pal['--season-muted'] = 'rgb('+Math.round(190+55*darkness)+','+Math.round(190+55*darkness)+','+Math.round(190+55*darkness)+')';
+    }
+    pal['--season-accent'] = 'rgb('+rgb+')';
+    pal['--season-accent-rgb'] = rgb;
+    pal['--season-accent-readable'] = 'rgb('+rgb+')';
+    pal['--season-accent-contrast'] = (.2126*c[0]+.7152*c[1]+.0722*c[2])>150?'#080b0d':'#ffffff';
+    pal['--secondary-color'] = pal['--season-accent'];
+    pal['--primary-color'] = pal['--season-panel-2'];
+    pal['--bg-dark'] = pal['--season-bg'];
+    pal['--text-main'] = pal['--season-text'];
+    pal['--text-muted'] = pal['--season-muted'];
+    pal['--nav-bg'] = 'linear-gradient(135deg,'+pal['--season-panel-2']+','+pal['--season-panel']+')';
+    pal['--panel-bg'] = 'linear-gradient(135deg,'+pal['--season-panel-2']+','+pal['--season-panel']+' 58%,'+pal['--season-bg']+')';
+    pal['--card-bg'] = pal['--season-card'];
+    const whiteGlow = Math.max(0, Math.min(1, (0.55-luminance)/0.55));
+    pal['--logo-filter'] = 'hue-rotate('+Math.round(h-156)+'deg) saturate('+sat/100+')';
+    pal['--logo-boost'] = '1.65';
+    pal['--logo-boost-filter'] = 'brightness('+(1.25+.45*darkness)+') drop-shadow(0 0 '+(2+5*darkness)+'px rgba(255,255,255,'+(.25+.7*darkness)+'))';
+    pal['--season-bg-glow'] = 'rgba('+Math.round(c[0]+(255-c[0])*whiteGlow)+','+Math.round(c[1]+(255-c[1])*whiteGlow)+','+Math.round(c[2]+(255-c[2])*whiteGlow)+','+(.12+.35*whiteGlow)+')';
+    pal['--season-shadow'] = 'rgba('+Math.round(c[0]+(255-c[0])*whiteGlow)+','+Math.round(c[1]+(255-c[1])*whiteGlow)+','+Math.round(c[2]+(255-c[2])*whiteGlow)+','+(.20+.45*whiteGlow)+')';
+    return pal;
   }
 let used=[];function apply(d){if(!d||typeof d.theme!=='string')return;const h=Number.isFinite(+d.hue)?+d.hue:150,s=Number.isFinite(+d.saturation)?+d.saturation:100,l=Number.isFinite(+d.lightness)?+d.lightness:62,p=d.theme==='custom'?palette(h,s,l):null;[document.documentElement,document.body].filter(Boolean).forEach(el=>{el.dataset.season=d.theme;el.dataset.mode=d.mode||'dark';used.forEach(k=>{if(!p||!(k in p))el.style.removeProperty(k);});if(p)Object.entries(p).forEach(([k,v])=>el.style.setProperty(k,v));});used=p?Object.keys(p):[];}
 function saved(){try{apply({theme:localStorage.getItem('siteTheme'),mode:localStorage.getItem('siteMode')||'dark',hue:Number(localStorage.getItem('siteHue')??150),saturation:Number(localStorage.getItem('siteThemeSaturation')??100),lightness:Number(localStorage.getItem('siteThemeLightness')??62)});}catch(e){}}
