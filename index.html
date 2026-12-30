@@ -2357,10 +2357,11 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
   const startMenu = el('div', 'dk-start'); startMenu.setAttribute('role', 'menu'); startMenu.setAttribute('aria-label', 'Apps');
   startMenu.innerHTML = '<div class="dk-start-top"><input class="dk-search" type="search" placeholder="Search apps" aria-label="Search apps" autocomplete="off"></div>' +
     '<div class="dk-start-sec"><div class="dk-start-head">Pinned</div><div class="dk-start-grid"></div></div>' +
+    '<div class="dk-start-sec"><div class="dk-start-head">Links</div><button type="button" class="dk-start-app" data-app="link-generator" role="menuitem"><span class="dk-tile">' + iconHTML('link') + '</span><span>Generate link</span></button></div>' +
     '<div class="dk-start-foot"><span class="dk-brand"><img alt="" src="' + logoSrc + '">GeekedOS</span></div>';
   const searchBox = startMenu.querySelector('.dk-search');
   const startGrid = startMenu.querySelector('.dk-start-grid');
-  APPS.forEach(app => {
+  APPS.filter(app => app.id !== 'link-generator').forEach(app => {
     const b = el('button', 'dk-start-app',
       '<span class="dk-tile">' + iconHTML(app.icon) + '</span><span>' + esc(app.title) + '</span>');
     b.type = 'button'; b.dataset.app = app.id; b.setAttribute('role', 'menuitem');
