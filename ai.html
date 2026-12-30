@@ -513,7 +513,7 @@ html[data-season] :is(.menu-item-btn,.item,.chat-entry).active{background:rgba(v
         return [];
       })
     }));
-    messages.push({role:"user",content:"Reply naturally to the conversation. Return only JSON with a short title and a reply: {\"title\":\"Topic title\",\"reply\":\"Your complete response\"}."});
+    messages.push({role:"user",content:"You can use Markdown in your reply. The chat renders headings, bold, italic, strikethrough, bullet and numbered lists, blockquotes, tables, links, inline code and fenced code blocks. Use these naturally when helpful. Put Markdown inside the reply string, not outside the JSON. Reply naturally to the conversation. Return only JSON with a short title and a reply: {\"title\":\"Topic title\",\"reply\":\"Your complete response\"}."});
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 60000);
     try {
@@ -542,7 +542,7 @@ html[data-season] :is(.menu-item-btn,.item,.chat-entry).active{background:rgba(v
     const requestContents = convo.slice();
     requestContents.push({
       role: "user",
-      parts: [{ text: "Reply to the conversation naturally. Also choose a short, descriptive conversation title based on its overall topic (2-5 words, no quotes, no punctuation at the end). Return ONLY valid JSON in this exact shape: {\\\"title\\\":\\\"Topic title\\\",\\\"reply\\\":\\\"Your complete response\\\"}. Escape any quotes or newlines inside the reply as required by JSON." }]
+      parts: [{ text: "You can use Markdown in your reply. The chat renders headings, bold, italic, strikethrough, bullet and numbered lists, blockquotes, tables, links, inline code and fenced code blocks. Use these naturally when helpful. Put Markdown inside the reply string, not outside the JSON. Reply to the conversation naturally. Also choose a short, descriptive conversation title based on its overall topic (2-5 words, no quotes, no punctuation at the end). Return ONLY valid JSON in this exact shape: {\\\"title\\\":\\\"Topic title\\\",\\\"reply\\\":\\\"Your complete response\\\"}. Escape any quotes or newlines inside the reply as required by JSON." }]
     });
     const body = JSON.stringify({
       contents: requestContents,
