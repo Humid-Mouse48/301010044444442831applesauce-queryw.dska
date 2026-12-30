@@ -3113,6 +3113,9 @@ html[data-ui="desktop"] .dk-taskbar{background:var(--season-panel)!important;col
     if (covered) media.pause(); else media.play().catch(() => {});
   }
   function apply(file) {
+    const skello = file === "wallpapers/Skello.mp4";
+    desktop.style.backgroundImage = skello ? "none" : "";
+    desktop.style.backgroundColor = skello ? "#000000" : "";
     if (media) media.remove();
     media = null;
     const item = LIST.find((w) => w[1] === file);
@@ -3120,6 +3123,7 @@ html[data-ui="desktop"] .dk-taskbar{background:var(--season-panel)!important;col
       const video = /\.mp4$/i.test(file);
       media = document.createElement(video ? "video" : "img");
       media.className = "dk-cine-video";
+      if (skello) media.style.opacity = "1";
       if (video) { media.muted = true; media.loop = true; media.playsInline = true; }
       else media.alt = "";
       media.src = file;
