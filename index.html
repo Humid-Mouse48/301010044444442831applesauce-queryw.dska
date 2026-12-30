@@ -1582,7 +1582,7 @@ html[data-ui="desktop"] .dk-show{border-left:0!important}
       const hue = (originalH+h-156+720)%360;
       const depth = Math.min(1, light / 45);
       const shaded = l * (0.035 + 0.965 * depth);
-      return 'hsl('+hue+' '+(originalS*sat)+'% '+(shaded*100)+'%)';
+      return 'hsl('+hue+' '+(originalS*Math.min(sat,28))+'% '+(shaded*100)+'%)';
     };
     const c = hslToRgb(h,sat/100,light/100), rgb = c.join(',');
     const pal = {};
