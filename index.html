@@ -1478,7 +1478,7 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
             <div class="theme-cat">Owner link pool</div>
             <input class="acct-input" id="poolInput" type="url" placeholder="https://example.com">
             <button class="acct-btn" id="poolAdd" type="button">Add link</button>
-            <div id="poolList"></div>
+            
           </div>
           <p id="poolMsg" role="status"></p>
         </section>
@@ -2307,19 +2307,7 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
       poolEl('poolCount').textContent = rows.length + ' links available';
       poolEl('poolOwner').hidden = !owner;
       poolEl('poolGenerate').disabled = !rows.length;
-      const list = poolEl('poolList'); list.replaceChildren();
-      if (owner) rows.forEach(row => {
-        const line = document.createElement('div');
-        const label = document.createElement('span'); label.textContent = row.url; label.style.overflowWrap = 'anywhere';
-        const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'acct-btn acct-btn-ghost'; remove.textContent = 'Remove';
-        remove.onclick = async () => {
-          remove.disabled = true;
-          const { error } = await sb.from('geeked_link_pool').delete().eq('id', row.id);
-          poolEl('poolMsg').textContent = error ? error.message : 'Link removed.';
-          await refreshPool();
-        };
-        line.append(label, remove); list.append(line);
-      });
+
     } catch (e) {
       if (version !== poolVersion) return;
       poolRows = []; poolOwner = false; poolEl('poolOwner').hidden = true;
