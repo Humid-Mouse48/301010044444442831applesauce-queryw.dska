@@ -1473,7 +1473,7 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
           <div class="theme-cat">Geeked links</div>
           <p id="poolCount" role="status">Loading links…</p>
           <button class="acct-btn" id="poolGenerate" type="button">Generate link</button>
-          <div id="poolResult" hidden><a id="poolUrl" target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere"></a><button class="acct-btn" id="poolCopy" type="button">Copy link</button></div>
+          
           <div id="poolOwner" hidden>
             <div class="theme-cat">Owner link pool</div>
             <input class="acct-input" id="poolInput" type="url" placeholder="https://example.com">
@@ -2319,9 +2319,10 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
   let lastGeneratedLink = '';
   poolEl('poolGenerate').onclick = async () => {
     const button = poolEl('poolGenerate');
+    const tab = window.open('about:blank', '_blank');
+    if (tab) tab.opener = null;
     button.disabled = true;
     poolEl('poolMsg').textContent = '';
-    poolEl('poolResult').hidden = true;
     try {
       await refreshPool();
       const valid = poolRows.filter(row => {
@@ -2329,6 +2330,7 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
         catch { return false; }
       });
       if (!valid.length) {
+        if (tab) tab.close();
         poolEl('poolMsg').textContent = 'No links available.';
         return;
       }
@@ -2336,18 +2338,14 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
       const choices = different.length ? different : valid;
       const url = choices[Math.floor(Math.random() * choices.length)].url;
       lastGeneratedLink = url;
-      poolEl('poolUrl').href = url;
-      poolEl('poolUrl').textContent = url;
-      poolEl('poolResult').hidden = false;
+      if (tab && !tab.closed) tab.location.replace(url);
+      else window.location.assign(url);
     } catch {
-      poolEl('poolMsg').textContent = 'Could not generate a link. Try again.';
+      if (tab && !tab.closed) tab.close();
+      poolEl('poolMsg').textContent = 'Could not open a link. Try again.';
     } finally {
       button.disabled = !poolRows.length;
     }
-  };
-  poolEl('poolCopy').onclick = async () => {
-    try { await navigator.clipboard.writeText(poolEl('poolUrl').href); poolEl('poolMsg').textContent = 'Copied.'; }
-    catch { poolEl('poolMsg').textContent = 'Select the link to copy it.'; }
   };
   poolEl('poolAdd').onclick = async () => {
     if (!poolOwner) return;
