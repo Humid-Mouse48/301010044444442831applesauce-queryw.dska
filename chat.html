@@ -1498,5 +1498,49 @@ $("txt").addEventListener("blur", () => setTimeout(mentionClose, 120));
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',saved,{once:true});
 })();
 </script>
+<style id="chat-theme-contrast">
+body{--chat-ink:var(--season-accent-readable,var(--season-accent));--chat-fill-ink:var(--season-accent-contrast,#080b0d)}
+#rail,#side,#chat,#mem,.box,#gifp,#emo{border-color:var(--season-border-soft);background:var(--panel-bg)}
+#chat header,#me,.sh{background:var(--season-panel-2);border-color:var(--season-border-soft)}
+#field,#txt,#gifq{color:var(--season-text)}
+#field,#gifq,.setting-input,#ptsel{background-color:var(--season-panel-2);border-color:var(--season-border-soft)}
+#field #txt{background:transparent}
+#send:not(:disabled),.nb{background:var(--chat-ink);color:var(--chat-fill-ink)}
+#send:not(:disabled):hover{color:var(--chat-fill-ink)}
+.ic,.mh b,.mt a,#emoBtn,#gifBtn,.sw.act,.item.act,.rb svg{color:var(--chat-ink)}
+.ic,.item.act,.sw.act,#field:focus-within{border-color:var(--chat-ink)}
+.item.act,.rxc.mine{background:color-mix(in srgb,var(--chat-ink) 17%,var(--season-panel))}
+.item.unread::after,.pd.on{background:var(--chat-ink)}
+#emoBtn svg,#gifBtn svg{filter:drop-shadow(0 0 4px var(--chat-ink))}
+#emoBtn,#gifBtn{box-shadow:0 0 12px color-mix(in srgb,var(--chat-ink) 35%,transparent)}
+.rb svg path[fill]:not([fill="none"]),.rb svg circle{fill:var(--chat-ink)}
+</style>
+<script>
+(function(){
+function contrast(){
+const root=document.documentElement,body=document.body;
+if(!body)return;
+const cs=getComputedStyle(body),rgb=cs.getPropertyValue('--season-accent-rgb').trim().split(',').map(Number);
+if(rgb.length!==3||rgb.some(x=>!Number.isFinite(x)))return;
+const lum=(rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722);
+const panel=cs.getPropertyValue('--season-panel').trim();
+const t=document.createElement('span');t.style.color=panel;t.style.display='none';body.appendChild(t);
+const p=getComputedStyle(t).color.match(/[\d.]+/g);t.remove();
+const bg=p&&p.length>=3?(.2126*+p[0]+.7152*+p[1]+.0722*+p[2]):20;
+const target=bg<128?235:30;
+const mix=Math.abs(lum-bg)<110?Math.min(1,Math.abs((target-lum)/(target-lum||1))):0;
+const ink=rgb.map(v=>Math.round(v+(target-v)*mix));
+const val='rgb('+ink.join(',')+')';
+const fill=(.2126*ink[0]+.7152*ink[1]+.0722*ink[2])>145?'#080808':'#ffffff';
+if(body.style.getPropertyValue('--season-accent-readable')!==val)body.style.setProperty('--season-accent-readable',val);
+if(body.style.getPropertyValue('--season-accent-contrast')!==fill)body.style.setProperty('--season-accent-contrast',fill);
+}
+let pending=false;function queue(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;contrast()})}
+window.addEventListener('message',queue);window.addEventListener('storage',queue);
+new MutationObserver(queue).observe(document.documentElement,{attributes:true,attributeFilter:['style','data-season','data-mode']});
+new MutationObserver(queue).observe(document.body,{attributes:true,attributeFilter:['style','data-season','data-mode']});
+queue();
+})();
+</script>
 </body>
 </html>
