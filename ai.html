@@ -1093,7 +1093,7 @@ html[data-season] :is(.menu-item-btn,.item,.chat-entry).active{background:rgba(v
     const accent = 'hsl(' + h + ', ' + s + '%, ' + l + '%)';
     const surface = v => {
       if (s === 0) return 'hsl(' + h + ', 0%, ' + v + '%)';
-      const amount = Math.min(1, s / 100);
+      const amount = Math.min(0.28, s / 100);
       const strength = Math.max(0, Math.min(1, v / 100));
       const neutral = 255 * strength;
       const pure = rgb(h, 1, .5);
