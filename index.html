@@ -3165,7 +3165,7 @@ html[data-ui="desktop"] .dk-taskbar{background:var(--season-panel)!important;col
     const label = document.createElement("span"); label.textContent = name;
     b.append(pic, label); b.onclick = () => {
       save(file); apply(file);
-      const colors = [[210,35,48],[145,65,40],[28,70,45],[275,60,45],[45,75,55],[190,45,55],[25,40,42],[35,80,50],[270,65,48],[25,55,38],[205,65,48],[120,55,42],[200,65,55],[30,50,45],[0,0,30],[200,45,65],[220,70,45],[5,85,42],[25,45,55],[210,55,42],[265,65,45],[260,65,32],[280,60,42],[200,60,45]];
+      const colors = [[215,35,48],[145,65,46],[28,70,49],[275,60,52],[45,75,60],[190,45,60],[25,40,48],[35,80,56],[270,65,55],[25,55,44],[205,65,55],[120,55,48],[200,65,62],[30,50,51],[0,0,40],[200,45,70],[220,70,52],[5,85,48],[25,45,61],[210,55,49],[265,65,52],[260,65,40],[280,60,49],[200,60,52]];
       const color = colors[LIST.findIndex(w => w[1] === file)] || [150,100,62];
       window.dispatchEvent(new CustomEvent('site-wallpaper-theme', {detail:{hue:color[0],saturation:color[1],lightness:color[2]}}));
     };
@@ -3238,6 +3238,14 @@ html[data-ui="desktop"] :is(.dk-icon,.dk-start-app,.dk-task-ico,.dk-tb-ico) .dk-
 }
 html[data-ui="desktop"] .dk-icon .dk-tile {
   filter: drop-shadow(0 2px 4px rgba(0,0,0,.7)) drop-shadow(0 0 5px var(--season-shadow));
+}
+</style>
+<style id="desktop-all-theme-glows">
+html[data-ui="desktop"] .dk-icon .dk-tile,
+html[data-ui="desktop"] .dk-start-app .dk-tile,
+html[data-ui="desktop"] .dk-task-ico .dk-tile,
+html[data-ui="desktop"] .dk-tb-ico .dk-tile {
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,.65)) drop-shadow(0 0 4px var(--season-shadow)) drop-shadow(0 0 8px var(--season-shadow)) !important;
 }
 </style>
 </body>
