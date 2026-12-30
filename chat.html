@@ -177,9 +177,6 @@ body{--chat-glow-rgb:var(--season-accent-rgb)}
 #emoBtn,#gifBtn{color:var(--season-accent);box-shadow:0 0 12px var(--season-shadow),inset 0 0 8px var(--season-accent-soft)}
 #emoBtn svg,#gifBtn svg{filter:drop-shadow(0 0 4px var(--season-shadow))}
 .rb svg{color:var(--season-accent)}
-.rb svg path[fill]:not([fill="none"]),.rb svg circle{fill:var(--season-accent)}
-.rb svg path[stroke]:not([stroke="none"]),.rb svg circle{stroke:var(--season-accent-readable,var(--season-accent))}
-.rb svg path[fill="none"]{stroke:var(--season-accent-contrast,#080b0d)}
 .pd.on{background:#23a55a}
 .nb{background:var(--season-accent);color:var(--season-accent-contrast,#080b0d);border-color:var(--season-panel)}
 #rail,#side,#me,.mrow{--dot-ring:var(--season-panel)}
@@ -1513,7 +1510,6 @@ body{--chat-ink:var(--season-accent-readable,var(--season-accent));--chat-fill-i
 .item.unread::after{background:var(--chat-ink)}
 #emoBtn svg,#gifBtn svg{filter:drop-shadow(0 0 4px var(--chat-ink))}
 #emoBtn,#gifBtn{box-shadow:0 0 12px color-mix(in srgb,var(--chat-ink) 35%,transparent)}
-.rb svg path[fill]:not([fill="none"]),.rb svg circle{fill:var(--chat-ink)}
 </style>
 <script>
 (function(){
