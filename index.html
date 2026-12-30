@@ -2486,8 +2486,7 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
     { id: 'music',        title: 'Music',          src: 'music.html',   icon: 'music' },
     { id: 'online-games', title: 'Online Games',   src: 'science.html', icon: 'online-games' },
     { id: 'ai',           title: 'AI',             src: 'ai.html',      icon: 'ai' },
-    { id: 'chat',         title: 'Chat',           src: 'chat.html',    icon: 'chat' },
-    { id: 'link-generator', title: 'Link Generator', src: 'link-generator.html', icon: 'link' }
+    { id: 'chat',         title: 'Chat',           src: 'chat.html',    icon: 'chat' }
   ];
   const installedCommunity = (() => { try { const a = JSON.parse(localStorage.getItem('geekedInstalledApps') || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } })();
   const communityIcons = new Map();
@@ -2548,7 +2547,7 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
     '<div class="dk-start-foot"><span class="dk-brand"><img alt="" src="' + logoSrc + '">GeekedOS</span></div>';
   const searchBox = startMenu.querySelector('.dk-search');
   const startGrid = startMenu.querySelector('.dk-start-grid');
-  APPS.filter(app => app.id !== 'link-generator').forEach(app => {
+  APPS.forEach(app => {
     const b = el('button', 'dk-start-app',
       '<span class="dk-tile">' + iconHTML(app.icon) + '</span><span>' + esc(app.title) + '</span>');
     b.type = 'button'; b.dataset.app = app.id; b.setAttribute('role', 'menuitem');
