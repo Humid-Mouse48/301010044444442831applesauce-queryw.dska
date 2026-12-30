@@ -1295,6 +1295,15 @@ html[data-ui="desktop"] .dk-show{border-left:0!important}
 <style>
 .topbar .brand img,.dk-start-btn img,.dk-brand img{scale:.78}
 </style>
+<style id="app-icons-no-glow">
+:is(.dk-icon,.dk-start-app,.dk-task-ico,.dk-tb-ico) .dk-tile,
+:is(.dk-icon,.dk-start-app,.dk-task-ico,.dk-tb-ico) .dk-tile svg,
+:is(.dk-icon,.dk-start-app,.dk-task-ico,.dk-tb-ico) .dk-tile img {
+  filter:none !important;
+  box-shadow:none !important;
+  text-shadow:none !important;
+}
+</style>
 </head>
 <body>
 
@@ -3232,21 +3241,7 @@ html[data-ui="desktop"] .dk-clock{cursor:pointer}
   window.addEventListener("blur", () => toggle(false));
 })();
 </script>
-<style id="desktop-icon-visible-glow">
-html[data-ui="desktop"] :is(.dk-icon,.dk-start-app,.dk-task-ico,.dk-tb-ico) .dk-tile {
-  filter: drop-shadow(0 0 3px var(--season-shadow)) drop-shadow(0 0 7px var(--season-shadow));
-}
-html[data-ui="desktop"] .dk-icon .dk-tile {
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,.7)) drop-shadow(0 0 5px var(--season-shadow));
-}
-</style>
-<style id="desktop-all-theme-glows">
-html[data-ui="desktop"] .dk-icon .dk-tile,
-html[data-ui="desktop"] .dk-start-app .dk-tile,
-html[data-ui="desktop"] .dk-task-ico .dk-tile,
-html[data-ui="desktop"] .dk-tb-ico .dk-tile {
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,.65)) drop-shadow(0 0 4px var(--season-shadow)) drop-shadow(0 0 8px var(--season-shadow)) !important;
-}
-</style>
+
+
 </body>
 </html>
