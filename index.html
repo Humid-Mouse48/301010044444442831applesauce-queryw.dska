@@ -1559,7 +1559,9 @@ html[data-ui="desktop"] .dk-show{border-left:0!important}
       if (d) originalH = max === rgb[0] ? ((rgb[1]-rgb[2])/d)%6 : max === rgb[1] ? (rgb[2]-rgb[0])/d+2 : (rgb[0]-rgb[1])/d+4;
       originalH = (originalH*60+360)%360;
       const hue = (originalH+h-156+720)%360;
-      return 'hsl('+hue+' '+(originalS*sat)+'% '+(l*100)+'%)';
+      const depth = Math.min(1, light / 45);
+      const shaded = l * (0.035 + 0.965 * depth);
+      return 'hsl('+hue+' '+(originalS*sat)+'% '+(shaded*100)+'%)';
     };
     const c = hslToRgb(h,sat/100,light/100), rgb = c.join(',');
     const pal = {};
@@ -1595,7 +1597,10 @@ html[data-ui="desktop"] .dk-show{border-left:0!important}
     pal['--card-bg'] = pal['--season-card'];
     pal['--logo-filter'] = 'hue-rotate('+Math.round(h-153)+'deg) saturate('+Math.max(.45,sat/100)+')';
     pal['--logo-boost'] = '1.65';
-    pal['--logo-boost-filter'] = 'brightness(1.65)';
+    const luminance = (.2126*c[0]+.7152*c[1]+.0722*c[2])/255;
+    const darkness = 1-luminance;
+    pal['--logo-boost-filter'] = 'saturate('+(.8-.35*darkness)+') brightness('+(1.25+.65*darkness)+') drop-shadow(0 0 '+(2+5*darkness)+'px rgba(235,242,255,'+(.12+.48*darkness)+'))';
+    pal['--season-bg-glow'] = 'rgba('+rgb+','+(.12+.18*darkness)+')';
     return pal;
   }
   const THEME_PALETTES = {
