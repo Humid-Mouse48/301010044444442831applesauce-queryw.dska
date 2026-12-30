@@ -936,6 +936,14 @@ html[data-ui="desktop"] .dk-task[data-app="store"]{--app-light:#697ce0;--app-dar
 .start-status[data-state="ok"]::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:rgb(var(--season-accent-rgb,0,255,153))}
 .start-status[data-state="error"]{opacity:1;color:#ff8a8a}
 </style>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;pointer-events:none"><defs><filter id="geeked-logo-tint" color-interpolation-filters="sRGB"><feFlood flood-color="var(--season-accent, #00ff99)" result="tint"/><feBlend in="SourceGraphic" in2="tint" mode="color" result="colored"/><feComposite in="colored" in2="SourceAlpha" operator="in"/></filter></defs></svg>
+<style>
+#start-page .start-logo,#start-page .home-title img{filter:url(#geeked-logo-tint)!important}
+#start-page .home-title{margin:0 0 6px;padding:0;line-height:0}
+#start-page .home-title img{display:block;margin:0;padding:0}
+#start-page.active{justify-content:flex-start;padding-top:0}
+#start-page .home-clock{top:8px}
+</style>
 </head>
 
 <body>
