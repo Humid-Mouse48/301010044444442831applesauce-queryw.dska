@@ -2266,7 +2266,7 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
     await refreshPool();
     if (!poolRows.length) return;
     const url = poolRows[Math.floor(Math.random() * poolRows.length)].url;
-    if (!/^https?:\\/\\//i.test(url)) return;
+    if (!url.startsWith('https://') && !url.startsWith('http://')) return;
     poolEl('poolUrl').href = url; poolEl('poolUrl').textContent = url; poolEl('poolResult').hidden = false;
   };
   poolEl('poolCopy').onclick = async () => {
