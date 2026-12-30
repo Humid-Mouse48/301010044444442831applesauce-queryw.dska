@@ -1476,8 +1476,8 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
           
           <div id="poolOwner" hidden>
             <div class="theme-cat">Owner link pool</div>
-            <input class="acct-input" id="poolInput" type="url" placeholder="https://example.com">
-            <button class="acct-btn" id="poolAdd" type="button">Add link</button>
+            <textarea class="acct-input" id="poolInput" rows="5" placeholder="Paste links here, one per line" style="resize:vertical;width:100%;box-sizing:border-box"></textarea>
+            <button class="acct-btn" id="poolAdd" type="button">Add links</button>
             
           </div>
           <p id="poolMsg" role="status"></p>
@@ -2349,14 +2349,46 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
   };
   poolEl('poolAdd').onclick = async () => {
     if (!poolOwner) return;
-    const url = poolEl('poolInput').value.trim();
+    const button = poolEl('poolAdd'), input = poolEl('poolInput');
+    const lines = input.value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    if (!lines.length) { poolEl('poolMsg').textContent = 'Paste at least one link.'; return; }
+    button.disabled = true;
     try {
-      const parsed = new URL(url);
-      if (!['https:', 'http:'].includes(parsed.protocol)) throw new Error('Enter an HTTP or HTTPS link.');
-      const { error } = await sb.from('geeked_link_pool').insert({ url });
-      if (error) throw error;
-      poolEl('poolInput').value = ''; poolEl('poolMsg').textContent = 'Link added.'; await refreshPool();
-    } catch (e) { poolEl('poolMsg').textContent = e.message; }
+      await refreshPool();
+      if (!poolOwner) throw new Error('Owner access required.');
+      const normalize = value => {
+        try {
+          const u = new URL(value);
+          if (!['http:', 'https:'].includes(u.protocol) || u.href.length > 2048) return null;
+          return u.href;
+        } catch { return null; }
+      };
+      const existing = new Set(poolRows.map(row => normalize(row.url)).filter(Boolean));
+      const additions = [];
+      let duplicates = 0, invalid = 0;
+      for (const line of lines) {
+        const url = normalize(line);
+        if (!url) { invalid++; continue; }
+        if (existing.has(url)) { duplicates++; continue; }
+        existing.add(url);
+        additions.push({ url });
+      }
+      let added = 0;
+      for (let i = 0; i < additions.length; i += 100) {
+        const batch = additions.slice(i, i + 100);
+        const { data, error } = await sb.from('geeked_link_pool')
+          .upsert(batch, { onConflict: 'url', ignoreDuplicates: true }).select('id');
+        if (error) throw error;
+        added += (data || []).length;
+        duplicates += batch.length - (data || []).length;
+      }
+      input.value = '';
+      poolEl('poolMsg').textContent = added + ' added · ' + duplicates + ' duplicates skipped · ' + invalid + ' invalid.';
+      await refreshPool();
+    } catch (e) {
+      poolEl('poolMsg').textContent = e.message || 'Could not add links.';
+      await refreshPool();
+    } finally { button.disabled = false; }
   };
   const redirectTo = location.origin + location.pathname;
 
