@@ -1003,12 +1003,9 @@ html[data-ui="desktop"] .dk-wallpaper-block { display:block; }
 .dk-wallpaper-choice:hover,.dk-wallpaper-choice.active { border-color:var(--season-accent); background:var(--season-panel-hover); }
 .dk-wallpaper-preview { display:block; width:100%; aspect-ratio:16/9; border-radius:6px; background-size:cover; background-position:center; background-color:#17243a; }
  .dk-wallpaper-default { background-image:radial-gradient(ellipse at 72% 38%,rgba(var(--season-accent-rgb,0,255,153),.62) 0,rgba(var(--season-accent-rgb,0,255,153),.08) 38%,transparent 68%),radial-gradient(ellipse at 18% 90%,rgba(var(--season-accent-rgb,0,255,153),.22),transparent 48%),linear-gradient(135deg,var(--season-bg,#071323),var(--season-panel-2,#101b35) 55%,#070b16); }
-.dk-wallpaper-goldendust { background-image:url("https://cdn.jsdelivr.net/gh/Humid-Mouse48/301010044444442831applesauce-queryw.dska/goldendust.jpg"); }
-.dk-wallpaper-tan { background-image:url("https://cdn.jsdelivr.net/gh/Humid-Mouse48/301010044444442831applesauce-queryw.dska/tan.jpg"); }
 .dk-wallpaper-miles { background-image:url("https://cdn.jsdelivr.net/gh/Humid-Mouse48/301010044444442831applesauce-queryw.dska/Miles%20Morales.jpg"); }
 .dk-wallpaper-phantom { background-image:url("https://cdn.jsdelivr.net/gh/Humid-Mouse48/301010044444442831applesauce-queryw.dska/Phantom%20Blade%20Zero.jpg"); }
 .dk-wallpaper-kingdom { background-image:url("https://cdn.jsdelivr.net/gh/Humid-Mouse48/301010044444442831applesauce-queryw.dska/Kingdom%20Hearts.jpg"); }
-.dk-wallpaper-sapphire { background-image:url("https://cdn.jsdelivr.net/gh/Humid-Mouse48/301010044444442831applesauce-queryw.dska/sapphire.jpg"); }
 .dk-desktop { background-color:var(--season-bg,#071323); background-image:radial-gradient(ellipse at 72% 38%,rgba(var(--season-accent-rgb,0,255,153),.62) 0,rgba(var(--season-accent-rgb,0,255,153),.08) 38%,transparent 68%),radial-gradient(ellipse at 18% 90%,rgba(var(--season-accent-rgb,0,255,153),.22),transparent 48%),linear-gradient(135deg,var(--season-bg,#071323),var(--season-panel-2,#101b35) 55%,#070b16); background-size:cover; background-position:center; }
 </style>
 <style id="desktop-wallpaper-icons">
@@ -1324,12 +1321,9 @@ html[data-ui="desktop"] .dk-show{border-left:0!important}
         <div class="theme-cat">Desktop themes</div>
         <div class="dk-wallpaper-grid">
           <button type="button" class="dk-wallpaper-choice" data-dk-wallpaper="default"><span class="dk-wallpaper-preview dk-wallpaper-default"></span><span>Default</span></button>
-          <button type="button" class="dk-wallpaper-choice" data-dk-wallpaper="goldendust"><span class="dk-wallpaper-preview dk-wallpaper-goldendust"></span><span>Golden Dust</span></button>
-          <button type="button" class="dk-wallpaper-choice" data-dk-wallpaper="tan"><span class="dk-wallpaper-preview dk-wallpaper-tan"></span><span>Tan</span></button>
           <button type="button" class="dk-wallpaper-choice" data-dk-wallpaper="miles"><span class="dk-wallpaper-preview dk-wallpaper-miles"></span><span>Miles Morales</span></button>
           <button type="button" class="dk-wallpaper-choice" data-dk-wallpaper="phantom"><span class="dk-wallpaper-preview dk-wallpaper-phantom"></span><span>Phantom Blade Zero</span></button>
           <button type="button" class="dk-wallpaper-choice" data-dk-wallpaper="kingdom"><span class="dk-wallpaper-preview dk-wallpaper-kingdom"></span><span>Kingdom Hearts</span></button>
-          <button type="button" class="dk-wallpaper-choice" data-dk-wallpaper="sapphire"><span class="dk-wallpaper-preview dk-wallpaper-sapphire"></span><span>Sapphire</span></button>
         </div>
       </section>
       </div>
@@ -2328,18 +2322,15 @@ html[data-ui="desktop"] .dk-show{border-left:0!important}
   document.body.append(desktop, taskbar, startMenu, ctx);
 
   const DK_WALLPAPER_KEY = 'siteDesktopWallpaper';
-  const DK_WALLPAPERS = { default: 'default', goldendust: 'goldendust', tan: 'tan', sapphire: 'sapphire', miles: 'miles', phantom: 'phantom', kingdom: 'kingdom' };
+  const DK_WALLPAPERS = { default: 'default', miles: 'miles', phantom: 'phantom', kingdom: 'kingdom' };
   const DK_WALLPAPER_URLS = {
-    goldendust: 'https://cdn.jsdelivr.net/gh/Humid-Mouse48/301010044444442831applesauce-queryw.dska/goldendust.jpg',
-    tan: 'https://cdn.jsdelivr.net/gh/Humid-Mouse48/301010044444442831applesauce-queryw.dska/tan.jpg',
     miles: 'https://cdn.jsdelivr.net/gh/Humid-Mouse48/301010044444442831applesauce-queryw.dska/Miles%20Morales.jpg',
     phantom: 'https://cdn.jsdelivr.net/gh/Humid-Mouse48/301010044444442831applesauce-queryw.dska/Phantom%20Blade%20Zero.jpg',
     kingdom: 'https://cdn.jsdelivr.net/gh/Humid-Mouse48/301010044444442831applesauce-queryw.dska/Kingdom%20Hearts.jpg',
-    sapphire: 'https://cdn.jsdelivr.net/gh/Humid-Mouse48/301010044444442831applesauce-queryw.dska/sapphire.jpg'
   };
   function desktopWallpaperLayers(key) {
     const accent = 'radial-gradient(ellipse at 72% 34%,rgba(var(--season-accent-rgb,0,255,153),.24),transparent 58%),radial-gradient(ellipse at 15% 88%,rgba(var(--season-accent-rgb,0,255,153),.12),transparent 48%)';
-    const fallback = { default: 'linear-gradient(135deg,var(--season-bg,#071323),var(--season-panel-2,#101b35) 55%,#070b16)', goldendust: 'linear-gradient(135deg,#37270b,#99701c,#211607)', tan: 'linear-gradient(135deg,#38271b,#9a7657,#261a12)', miles: 'linear-gradient(135deg,#151522,#393943,#101016)', phantom: 'linear-gradient(135deg,#151522,#393943,#101016)', kingdom: 'linear-gradient(135deg,#151522,#393943,#101016)', sapphire: 'linear-gradient(135deg,#06152e,#194b98,#030b1d)' };
+    const fallback = { default: 'linear-gradient(135deg,var(--season-bg,#071323),var(--season-panel-2,#101b35) 55%,#070b16)', miles: 'linear-gradient(135deg,#151522,#393943,#101016)', phantom: 'linear-gradient(135deg,#151522,#393943,#101016)', kingdom: 'linear-gradient(135deg,#151522,#393943,#101016)' };
     const image = DK_WALLPAPER_URLS[key];
     return accent + ',' + (image ? 'url("' + image.replace(/"/g, '%22') + '")' : 'none') + ',' + (fallback[key] || fallback.default);
   }
@@ -2350,7 +2341,7 @@ html[data-ui="desktop"] .dk-show{border-left:0!important}
     desktop.style.backgroundImage = desktopWallpaperLayers(key);
     desktop.querySelectorAll('.dk-wallpaper-choice').forEach(b => b.classList.toggle('active', b.dataset.dkWallpaper === key));
   }
-  const DK_THEME_COLORS = { goldendust: [0, 0, 18], tan: [30, 35, 55], miles: [350, 85, 40], phantom: [34, 32, 72], kingdom: [0, 0, 88], sapphire: [220, 100, 48] };
+  const DK_THEME_COLORS = { miles: [350, 85, 40], phantom: [34, 32, 72], kingdom: [0, 0, 88] };
   const wallpaperChoices = document.querySelectorAll('.dk-wallpaper-choice');
   wallpaperChoices.forEach(b => b.addEventListener('click', () => {
     const key = b.dataset.dkWallpaper;
