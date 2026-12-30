@@ -1270,6 +1270,10 @@ html[data-ui="desktop"] .dk-taskbar .dk-task::after{content:none!important;displ
 html[data-ui="desktop"] .dk-show{border-left:0!important}
 
 </style>
+<style>
+.color-sv-area{background-image:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,transparent)!important}
+.topbar .brand img,.dk-start-btn img,.dk-brand img{filter:var(--logo-filter,brightness(1)) var(--logo-boost-filter,brightness(1.3)) drop-shadow(0 1px 2px rgba(0,0,0,.65))!important}
+</style>
 </head>
 <body>
 
@@ -1305,7 +1309,7 @@ html[data-ui="desktop"] .dk-show{border-left:0!important}
       </section>
       <section class="theme-block cat-default">
         <div class="theme-cat">Custom theme color</div>
-        <div class="color-hue-row"><span class="color-preview" id="hueOrb"></span><input class="hue-slider color-hue-slider" id="hueSlider" type="range" min="0" max="360" step="1" value="150" aria-label="Custom theme color"></div>
+        <div class="color-picker-2d"><div class="color-sv-area" id="colorSV" tabindex="0" role="slider" aria-label="Color saturation and brightness"><span class="color-sv-pointer" id="colorPointer"></span></div><div class="color-hue-row"><span class="color-preview" id="hueOrb"></span><input class="hue-slider color-hue-slider" id="hueSlider" type="range" min="0" max="360" step="1" value="150" aria-label="Custom theme color"></div></div>
       </section>
       <section class="theme-block cat-default">
         <div class="theme-cat">Background image</div>
@@ -1535,7 +1539,7 @@ html[data-ui="desktop"] .dk-show{border-left:0!important}
   }
   function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
   function write(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
-  const CUSTOM_VARS = ['--season-bg','--season-bg-glow','--season-panel','--season-panel-2','--season-panel-hover','--season-card','--season-text','--season-muted','--season-accent','--season-accent-contrast','--season-accent-readable','--season-accent-rgb','--season-border','--season-border-soft','--season-shadow','--season-overlay','--season-accent-border','--season-accent-soft','--secondary-color','--primary-color','--bg-dark','--text-main','--text-muted','--nav-bg','--panel-bg','--card-bg','--logo-filter','--logo-boost'];
+  const CUSTOM_VARS = ['--season-bg','--season-bg-glow','--season-panel','--season-panel-2','--season-panel-hover','--season-card','--season-text','--season-muted','--season-accent','--season-accent-contrast','--season-accent-readable','--season-accent-rgb','--season-border','--season-border-soft','--season-shadow','--season-overlay','--season-accent-border','--season-accent-soft','--secondary-color','--primary-color','--bg-dark','--text-main','--text-muted','--nav-bg','--panel-bg','--card-bg','--logo-filter','--logo-boost','--logo-boost-filter'];
   function hslToRgb(h, s, l) {
     const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
     const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
@@ -1589,8 +1593,9 @@ html[data-ui="desktop"] .dk-show{border-left:0!important}
     pal['--nav-bg'] = 'linear-gradient(135deg,'+pal['--season-panel-2']+','+pal['--season-panel']+')';
     pal['--panel-bg'] = 'linear-gradient(135deg,'+pal['--season-panel-2']+','+pal['--season-panel']+' 58%,'+pal['--season-bg']+')';
     pal['--card-bg'] = pal['--season-card'];
-    pal['--logo-filter'] = 'hue-rotate('+Math.round(h-153)+'deg) saturate('+sat/100+')';
-    pal['--logo-boost'] = '1.35';
+    pal['--logo-filter'] = 'hue-rotate('+Math.round(h-153)+'deg) saturate('+Math.max(.45,sat/100)+')';
+    pal['--logo-boost'] = '1.65';
+    pal['--logo-boost-filter'] = 'brightness(1.65)';
     return pal;
   }
   const THEME_PALETTES = {
@@ -1673,7 +1678,30 @@ html[data-ui="desktop"] .dk-show{border-left:0!important}
     const v = options[button.dataset.neutral];
     setCustomThemeColor(v[0], v[1], v[2]);
   }));
-  function sync2dPicker() {}
+  function sync2dPicker() {
+    const area = document.getElementById('colorSV'), pointer = document.getElementById('colorPointer');
+    if (!area || !pointer) return;
+    const l = currentAccentLightness / 100, s = currentSaturation / 100;
+    const v = l + s * Math.min(l, 1-l);
+    const hsvS = v ? 2*(1-l/v) : 0;
+    area.style.backgroundColor = 'hsl('+currentHue+',100%,50%)';
+    pointer.style.left = (hsvS*100)+'%';
+    pointer.style.top = ((1-v)*100)+'%';
+    area.setAttribute('aria-valuenow', String(Math.round(v*100)));
+  }
+  const svArea = document.getElementById('colorSV');
+  if (svArea) {
+    const pick = (x,y) => {
+      x = Math.max(0,Math.min(1,x)); y = Math.max(0,Math.min(1,y));
+      const v=1-y, l=v*(1-x/2), sat=(l===0||l===1)?0:(v-l)/Math.min(l,1-l);
+      write('siteWallpaperColor','false');
+      setCustomThemeColor(currentHue,Math.round(sat*100),Math.round(l*100));
+    };
+    const point = e => {const b=svArea.getBoundingClientRect();pick((e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height);};
+    svArea.addEventListener('pointerdown',e=>{svArea.setPointerCapture(e.pointerId);point(e);});
+    svArea.addEventListener('pointermove',e=>{if(svArea.hasPointerCapture(e.pointerId))point(e);});
+    svArea.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();const l=currentAccentLightness/100,s=currentSaturation/100,v=l+s*Math.min(l,1-l),x=v?2*(1-l/v):0;pick(x+(e.key==='ArrowRight'?.02:e.key==='ArrowLeft'?-.02:0),1-v+(e.key==='ArrowDown'?.02:e.key==='ArrowUp'?-.02:0));});
+  }
   const LAYOUT_VALUES = { menuSize: ['small', 'default', 'large'], navLabels: ['both', 'icons', 'text'], menuPos: ['top', 'bottom', 'left', 'right'] };
   const LAYOUT_ATTR = { menuSize: 'data-menu-size', navLabels: 'data-nav-labels', menuPos: 'data-menu-pos' };
   const layout = { menuSize: 'default', navLabels: 'both', menuPos: 'top' };
