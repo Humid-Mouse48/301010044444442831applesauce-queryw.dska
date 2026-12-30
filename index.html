@@ -1329,6 +1329,7 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
         <button class="set-tab active" type="button" role="tab" data-tab="theme" aria-selected="true">Theme</button>
         <button class="set-tab" type="button" role="tab" data-tab="layout" aria-selected="false">Layout</button>
         <button class="set-tab" type="button" role="tab" data-tab="account" aria-selected="false">Account</button>
+        <button class="set-tab" type="button" role="tab" data-tab="links" aria-selected="false">Links</button>
       </div>
       <div class="set-panel active" data-panel="theme">
       <section class="theme-block cat-default">
@@ -1401,6 +1402,21 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
           </div>
         </section>
     </div>
+      <div class="set-panel" data-panel="links">
+        <section class="theme-block cat-default">
+          <div class="theme-cat">Geeked links</div>
+          <p id="poolCount" role="status">Loading links…</p>
+          <button class="acct-btn" id="poolGenerate" type="button">Generate link</button>
+          <div id="poolResult" hidden><a id="poolUrl" target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere"></a><button class="acct-btn" id="poolCopy" type="button">Copy link</button></div>
+          <div id="poolOwner" hidden>
+            <div class="theme-cat">Owner link pool</div>
+            <input class="acct-input" id="poolInput" type="url" placeholder="https://example.com">
+            <button class="acct-btn" id="poolAdd" type="button">Add link</button>
+            <div id="poolList"></div>
+          </div>
+          <p id="poolMsg" role="status"></p>
+        </section>
+      </div>
       <div class="set-panel" data-panel="account">
         <section class="theme-block cat-default">
           <div class="theme-cat">Account</div>
@@ -2202,6 +2218,72 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
   }
 
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const poolEl = id => document.getElementById(id);
+  let poolRows = [], poolOwner = false, poolVersion = 0;
+  async function refreshPool() {
+    const version = ++poolVersion;
+    try {
+      const { data: { user } } = await sb.auth.getUser();
+      let owner = false;
+      if (user) {
+        const { data } = await sb.rpc('get_roles');
+        owner = (data || []).some(r => r.user_id === user.id && r.kind === 'owner');
+      }
+      const rows = [];
+      for (let i = 0; ; i += 1000) {
+        const { data, error } = await sb.from('geeked_link_pool').select('id,url').order('id').range(i, i + 999);
+        if (error) throw error;
+        rows.push(...data);
+        if (data.length < 1000) break;
+      }
+      if (version !== poolVersion) return;
+      poolRows = rows; poolOwner = owner;
+      poolEl('poolCount').textContent = rows.length + ' links available';
+      poolEl('poolOwner').hidden = !owner;
+      poolEl('poolGenerate').disabled = !rows.length;
+      const list = poolEl('poolList'); list.replaceChildren();
+      if (owner) rows.forEach(row => {
+        const line = document.createElement('div');
+        const label = document.createElement('span'); label.textContent = row.url; label.style.overflowWrap = 'anywhere';
+        const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'acct-btn acct-btn-ghost'; remove.textContent = 'Remove';
+        remove.onclick = async () => {
+          remove.disabled = true;
+          const { error } = await sb.from('geeked_link_pool').delete().eq('id', row.id);
+          poolEl('poolMsg').textContent = error ? error.message : 'Link removed.';
+          await refreshPool();
+        };
+        line.append(label, remove); list.append(line);
+      });
+    } catch (e) {
+      if (version !== poolVersion) return;
+      poolRows = []; poolOwner = false; poolEl('poolOwner').hidden = true;
+      poolEl('poolGenerate').disabled = true;
+      poolEl('poolCount').textContent = 'Could not load link pool.';
+    }
+  }
+  document.querySelector('.set-tab[data-tab="links"]').addEventListener('click', refreshPool);
+  poolEl('poolGenerate').onclick = async () => {
+    await refreshPool();
+    if (!poolRows.length) return;
+    const url = poolRows[Math.floor(Math.random() * poolRows.length)].url;
+    if (!/^https?:\\/\\//i.test(url)) return;
+    poolEl('poolUrl').href = url; poolEl('poolUrl').textContent = url; poolEl('poolResult').hidden = false;
+  };
+  poolEl('poolCopy').onclick = async () => {
+    try { await navigator.clipboard.writeText(poolEl('poolUrl').href); poolEl('poolMsg').textContent = 'Copied.'; }
+    catch { poolEl('poolMsg').textContent = 'Select the link to copy it.'; }
+  };
+  poolEl('poolAdd').onclick = async () => {
+    if (!poolOwner) return;
+    const url = poolEl('poolInput').value.trim();
+    try {
+      const parsed = new URL(url);
+      if (!['https:', 'http:'].includes(parsed.protocol)) throw new Error('Enter an HTTP or HTTPS link.');
+      const { error } = await sb.from('geeked_link_pool').insert({ url });
+      if (error) throw error;
+      poolEl('poolInput').value = ''; poolEl('poolMsg').textContent = 'Link added.'; await refreshPool();
+    } catch (e) { poolEl('poolMsg').textContent = e.message; }
+  };
   const redirectTo = location.origin + location.pathname;
 
   sb.auth.getSession().then(({ data }) => render(data.session));
@@ -2357,7 +2439,6 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
   const startMenu = el('div', 'dk-start'); startMenu.setAttribute('role', 'menu'); startMenu.setAttribute('aria-label', 'Apps');
   startMenu.innerHTML = '<div class="dk-start-top"><input class="dk-search" type="search" placeholder="Search apps" aria-label="Search apps" autocomplete="off"></div>' +
     '<div class="dk-start-sec"><div class="dk-start-head">Pinned</div><div class="dk-start-grid"></div></div>' +
-    '<div class="dk-start-sec"><div class="dk-start-head">Links</div><button type="button" class="dk-start-app" data-app="link-generator" role="menuitem"><span class="dk-tile">' + iconHTML('link') + '</span><span>Generate link</span></button><p id="dk-pool-count" style="padding:0 12px">Loading links…</p><div id="dk-pool-result" hidden style="padding:12px;overflow-wrap:anywhere"><a target="_blank" rel="noopener noreferrer"></a> <button type="button">Copy</button></div></div>' +
     '<div class="dk-start-foot"><span class="dk-brand"><img alt="" src="' + logoSrc + '">GeekedOS</span></div>';
   const searchBox = startMenu.querySelector('.dk-search');
   const startGrid = startMenu.querySelector('.dk-start-grid');
@@ -2460,24 +2541,10 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
   });
   const closeCtx = () => ctx.classList.remove('open');
   startBtn.addEventListener('click', e => { e.stopPropagation(); closeCtx(); setStart(!startMenu.classList.contains('open')); });
-  const poolCount=startMenu.querySelector('#dk-pool-count'), poolResult=startMenu.querySelector('#dk-pool-result');
-  let poolClient;
-  async function poolLinks(){
-    if(!poolClient){const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');poolClient=createClient('https://qmxzlgftdtrmqlkmythc.supabase.co','sb_publishable_m3_Ry6pJqb8JJGu0zNxOrw_95DjdeOG');}
-    const all=[];for(let i=0;;i+=1000){const {data,error}=await poolClient.from('geeked_link_pool').select('id,url').order('id').range(i,i+999);if(error)throw error;all.push(...data);if(data.length<1000)break;}
-    poolCount.textContent=all.length+' links available';return all;
-  }
-  async function generatePoolLink(){
-    try{const links=await poolLinks();poolResult.hidden=true;if(!links.length){poolCount.textContent='0 links available';return;}
-      const url=links[Math.floor(Math.random()*links.length)].url;const a=poolResult.querySelector('a');a.href=url;a.textContent=url;poolResult.hidden=false;
-      poolResult.querySelector('button').onclick=async()=>{try{await navigator.clipboard.writeText(url);}catch{poolCount.textContent='Select the link to copy it.';}};
-    }catch(e){poolCount.textContent='Could not load link pool.';}
-  }
-  poolLinks().catch(()=>{poolCount.textContent='Could not load link pool.';});
   startMenu.addEventListener('click', e => {
     e.stopPropagation();
     const appBtn = e.target.closest('[data-app]');
-    if (appBtn) { if(appBtn.dataset.app==='link-generator'){generatePoolLink();return;} openApp(appBtn.dataset.app); setStart(false); return; }
+    if (appBtn) { openApp(appBtn.dataset.app); setStart(false); return; }
     const act = e.target.closest('[data-act]');
     if (!act) return;
     if (act.dataset.act === 'closeall') { closeAll(); setStart(false); }
