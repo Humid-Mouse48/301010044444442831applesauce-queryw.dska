@@ -164,6 +164,26 @@ input:hover:not(:disabled),input:focus{border-color:rgba(var(--season-accent-rgb
 .mname{display:flex;flex-direction:column;min-width:0}.memail{font-size:11px;font-weight:400;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pemail{display:none;color:var(--text-muted);font-size:12px;margin:2px 0 0;user-select:all}
 #pbanbtn:hover:not(:disabled){color:#f04747;border-color:#f04747}
+body{--chat-glow-rgb:var(--season-accent-rgb)}
+#rail,#me,#chat header{background:var(--season-panel)}
+#rail{background:linear-gradient(180deg,var(--season-panel-2),var(--season-bg))}
+#side,#mem{background:var(--panel-bg)}
+#chat header{background:linear-gradient(135deg,var(--season-panel-2),var(--season-panel))}
+#me{background:var(--season-panel-2)}
+.item:hover,.mrow:hover,.msg:hover{background:var(--season-panel-hover)}
+.item.act,.rxc.mine{background:rgba(var(--season-accent-rgb),.18);border-color:var(--season-accent)}
+#send:not(:disabled){color:var(--season-accent-contrast,#080b0d)}
+#send:not(:disabled):hover{color:var(--season-accent-contrast,#080b0d)}
+#emoBtn,#gifBtn{color:var(--season-accent);box-shadow:0 0 12px var(--season-shadow),inset 0 0 8px var(--season-accent-soft)}
+#emoBtn svg,#gifBtn svg{filter:drop-shadow(0 0 4px var(--season-shadow))}
+.rb svg{color:var(--season-accent)}
+.rb svg path[fill]:not([fill="none"]),.rb svg circle{fill:var(--season-accent)}
+.rb svg path[stroke]:not([stroke="none"]),.rb svg circle{stroke:var(--season-accent-readable,var(--season-accent))}
+.rb svg path[fill="none"]{stroke:var(--season-accent-contrast,#080b0d)}
+.pd.on{background:var(--season-accent)}
+.nb{background:var(--season-accent);color:var(--season-accent-contrast,#080b0d);border-color:var(--season-panel)}
+#rail,#side,#me,.mrow{--dot-ring:var(--season-panel)}
+#ptinfo,#pbaninfo,.err,#note.warn{color:var(--season-accent-readable,var(--season-accent))}
 </style>
 <style id="math-look">
 /* same look as math.html: floating glass panels on the seasonal background */
