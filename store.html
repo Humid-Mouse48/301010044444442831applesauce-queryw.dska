@@ -19,6 +19,21 @@ html[data-season] :is(.menu-item-btn,.item,.chat-entry).active{background:rgba(v
 <script id="geeked-ambient-script">
 (()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=document.createElement('canvas');c.id='geeked-ambient';c.setAttribute('aria-hidden','true');const ctx=c.getContext('2d');if(!ctx)return;let w,h,frame=0,last=0;function size(){w=c.width=innerWidth;h=c.height=innerHeight}function draw(t){if(!document.hidden&&t-last>45){last=t;ctx.clearRect(0,0,w,h);const rgb=getComputedStyle(document.documentElement).getPropertyValue('--season-accent-rgb').trim()||'150,150,210';ctx.strokeStyle='rgba('+rgb+',0.10)';ctx.lineWidth=1;for(let x=-40;x<w+40;x+=30){ctx.beginPath();for(let y=-20;y<h+20;y+=24){const xx=x+Math.sin(y/170+x/210+t/6000)*34+Math.sin(y/90-x/330-t/4300)*12;if(y===-20)ctx.moveTo(xx,y);else ctx.lineTo(xx,y)}ctx.stroke()}}frame=requestAnimationFrame(draw)}function start(){document.body.prepend(c);size();addEventListener('resize',size);frame=requestAnimationFrame(draw)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();})();
 </script>
+<style id="store-single-theme">
+html[data-season]{--browser-bg:var(--season-bg);--browser-panel:var(--season-panel);--browser-field:var(--season-card);--browser-line:var(--season-border-soft);--browser-muted:var(--season-muted)}
+html[data-season] body{background:radial-gradient(ellipse at top left,var(--season-bg-glow),transparent 65%),var(--season-bg);color:var(--season-text)}
+html[data-season] :is(.card,.editor,.search,input:not([type=hidden]),textarea,select,button){border-color:var(--season-border-soft)}
+html[data-season] :is(.card,.editor,.search,button){background:var(--season-card)}
+html[data-season] :is(input:not([type=hidden]),textarea,select){background:var(--season-bg);color:var(--season-text)}
+html[data-season] :is(button:hover,.card:hover){border-color:var(--season-border)}
+html[data-season] button:hover{background:var(--season-panel-hover)}
+html[data-season] :is(button.active,button[type=submit]){background:var(--season-accent);border-color:var(--season-accent);color:var(--store-on-accent)}
+html[data-season] .hero{background:linear-gradient(110deg,var(--season-panel-hover),var(--season-panel));border-color:var(--season-border)}
+html[data-season] :is(.hero small,#status){color:var(--season-accent)}
+html[data-season] :is(p,small,.muted){color:var(--season-muted)}
+html[data-season] :is(.preset.selected,input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible){outline:2px solid var(--season-accent);outline-offset:2px}
+html[data-season] ::selection{background:var(--season-accent);color:var(--store-on-accent)}
+</style>
 </head><body><main>
 <header><h1>Geeked Store</h1><small id="account"></small></header>
 <nav><button id="browse">Explore</button><button id="create">Create app</button><button id="mine">My apps</button><button id="installed">Installed</button></nav>
@@ -135,7 +150,25 @@ function palette(h, saturation = 100, accentLightness = 62) {
     pal['--season-shadow'] = 'rgba('+Math.round(c[0]+(255-c[0])*whiteGlow)+','+Math.round(c[1]+(255-c[1])*whiteGlow)+','+Math.round(c[2]+(255-c[2])*whiteGlow)+','+(.20+.45*whiteGlow)+')';
     return pal;
   }
-let used=[];function apply(d){if(!d||typeof d.theme!=='string')return;const h=Number.isFinite(+d.hue)?+d.hue:150,s=Number.isFinite(+d.saturation)?+d.saturation:100,l=Number.isFinite(+d.lightness)?+d.lightness:62,p=d.theme==='custom'?palette(h,s,l):null;[document.documentElement,document.body].filter(Boolean).forEach(el=>{el.dataset.season=d.theme;el.dataset.mode=d.mode||'dark';used.forEach(k=>{if(!p||!(k in p))el.style.removeProperty(k);});if(p)Object.entries(p).forEach(([k,v])=>el.style.setProperty(k,v));});used=p?Object.keys(p):[];}
+const THEME_PALETTES = {
+    iconic: {
+      '--season-bg':'#011d1a','--season-bg-glow':'rgba(0,255,153,.12)','--season-panel':'#0a2a1e','--season-panel-2':'#0e362c','--season-panel-hover':'#154937','--season-card':'#0e2923','--season-text':'#f4fff9','--season-muted':'#9bb8ad','--season-accent':'#00ff99','--season-accent-rgb':'0,255,153','--season-border':'rgba(0,255,153,.30)','--season-border-soft':'rgba(190,220,230,.15)','--season-shadow':'rgba(0,255,153,.14)','--logo-filter':'brightness(1)'
+    },
+    october: {
+      '--season-bg':'#1f1106','--season-bg-glow':'rgba(255,125,30,.16)','--season-panel':'#3c1d09','--season-panel-2':'#4d250c','--season-panel-hover':'#642e0d','--season-card':'#351a09','--season-text':'#fff4e8','--season-muted':'#d0a17b','--season-accent':'#ff922e','--season-accent-rgb':'255,146,46','--season-border':'rgba(255,146,46,.38)','--season-border-soft':'rgba(255,194,137,.22)','--season-shadow':'rgba(255,112,24,.20)','--logo-filter':'hue-rotate(-20deg) saturate(1.1)'
+    },
+    'november-brown': {
+      '--season-bg':'#1d130c','--season-bg-glow':'rgba(174,126,82,.16)','--season-panel':'#362316','--season-panel-2':'#482f1d','--season-panel-hover':'#603d23','--season-card':'#2f1f13','--season-text':'#fff5e9','--season-muted':'#c5a487','--season-accent':'#c18a59','--season-accent-rgb':'193,138,89','--season-border':'rgba(193,138,89,.38)','--season-border-soft':'rgba(218,190,160,.20)','--season-shadow':'rgba(170,112,62,.18)','--logo-filter':'hue-rotate(-125deg) saturate(.55)'
+    },
+    'winter-blue': {
+      '--season-bg':'#08192a','--season-bg-glow':'rgba(113,195,255,.16)','--season-panel':'#0c2b43','--season-panel-2':'#123958','--season-panel-hover':'#1a4b6e','--season-card':'#0e273b','--season-text':'#eff9ff','--season-muted':'#a8c9df','--season-accent':'#9bdcff','--season-accent-rgb':'155,220,255','--season-border':'rgba(155,220,255,.38)','--season-border-soft':'rgba(190,226,248,.22)','--season-shadow':'rgba(93,185,255,.18)','--logo-filter':'hue-rotate(48deg) saturate(.8)'
+    },
+    'february-pink': {
+      '--season-bg':'#220f1d','--season-bg-glow':'rgba(255,142,190,.16)','--season-panel':'#3a1930','--season-panel-2':'#4d213f','--season-panel-hover':'#672c50','--season-card':'#32182c','--season-text':'#fff2f8','--season-muted':'#d8a9c0','--season-accent':'#ffb6d5','--season-accent-rgb':'255,182,213','--season-border':'rgba(255,182,213,.40)','--season-border-soft':'rgba(255,211,231,.22)','--season-shadow':'rgba(255,120,178,.19)','--logo-filter':'hue-rotate(182deg) saturate(.7)'
+    }
+  };
+
+let used=[];function apply(d){if(!d||typeof d.theme!=='string')return;const h=Number.isFinite(+d.hue)?+d.hue:150,s=Number.isFinite(+d.saturation)?+d.saturation:100,l=Number.isFinite(+d.lightness)?+d.lightness:62,p=d.theme==='custom'?palette(h,s,l):(THEME_PALETTES[d.theme]||null);[document.documentElement,document.body].filter(Boolean).forEach(el=>{el.dataset.season=d.theme;el.dataset.mode=d.mode||'dark';used.forEach(k=>{if(!p||!(k in p))el.style.removeProperty(k);});if(p)Object.entries(p).forEach(([k,v])=>el.style.setProperty(k,v));});used=p?Object.keys(p):[];}
 function saved(){try{apply({theme:localStorage.getItem('siteTheme'),mode:localStorage.getItem('siteMode')||'dark',hue:Number(localStorage.getItem('siteHue')??150),saturation:Number(localStorage.getItem('siteThemeSaturation')??100),lightness:Number(localStorage.getItem('siteThemeLightness')??62)});}catch(e){}}
 window.addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.data.siteTheme)apply(e.data.siteTheme);});window.addEventListener('storage',saved);saved();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',saved,{once:true});
 })();
