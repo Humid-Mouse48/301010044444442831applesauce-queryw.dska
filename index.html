@@ -2298,7 +2298,8 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
     { id: 'music',        title: 'Music',          src: 'music.html',   icon: 'music' },
     { id: 'online-games', title: 'Online Games',   src: 'science.html', icon: 'online-games' },
     { id: 'ai',           title: 'AI',             src: 'ai.html',      icon: 'ai' },
-    { id: 'chat',         title: 'Chat',           src: 'chat.html',    icon: 'chat' }
+    { id: 'chat',         title: 'Chat',           src: 'chat.html',    icon: 'chat' },
+    { id: 'link-generator', title: 'Link Generator', src: 'link-generator.html', icon: 'link' }
   ];
   const installedCommunity = (() => { try { const a = JSON.parse(localStorage.getItem('geekedInstalledApps') || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } })();
   const communityIcons = new Map();
@@ -2316,6 +2317,7 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
   function iconHTML(key) {
     const logo = ['proxy','ai','games','music','online-games','chat','store','media','books'];
     if (logo.includes(key)) return '<img class="dk-logo" alt="" draggable="false" src="icons/' + key + '.png">';
+    if (key === 'link') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2m3 6a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg>';
     if (key === 'store') return '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l1.4 12H3.6L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/><path d="m10 14 2 2 3-4"/></svg>';
     if (communityIcons.has(key)) {
       const v = communityIcons.get(key);
