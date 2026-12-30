@@ -3685,5 +3685,34 @@ window.addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.dat
 <style id="gn-math-logo-theme">
 .gn-math-theme-logo{display:block;width:min(260px,65vw);height:auto;max-height:130px;object-fit:contain;margin:0 auto 16px;filter:url(#geeked-logo-tint);pointer-events:none}
 </style>
+<style>.gn-math-theme-logo{filter:var(--logo-final,grayscale(1))!important;transition:filter .3s ease}</style>
+<script>
+(function(){
+const sel='.gn-math-theme-logo';
+const probe=document.createElement('span');probe.style.cssText='position:fixed;visibility:hidden;pointer-events:none;background:var(--season-panel-2,#233b35)';document.body.append(probe);
+function lum(str){const a=(str.match(/[\d.]+/g)||[]).slice(0,3).map(Number);if(a.length<3)return 0;return a.map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)}).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0)}
+const accent=document.createElement('span');accent.style.cssText='position:fixed;visibility:hidden;pointer-events:none;background:var(--season-accent,#00ff99)';document.body.append(accent);
+function update(){
+const root=document.documentElement;
+const rgb=(getComputedStyle(accent).backgroundColor.match(/[\d.]+/g)||[]).slice(0,3).map(Number);
+const [r=0,g=0,b=0]=rgb;
+const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;
+const mono=d<=2||max<=12;
+const level=lum(getComputedStyle(probe).backgroundColor)>.45?.65:1.15;
+let f;
+if(mono){
+f='grayscale(1) saturate(0) brightness('+level+')';
+}else{
+const [rn,gn,bn]=[r/255,g/255,b/255];const m=max/255,delta=d/255;
+let h=max===r?((gn-bn)/delta)%6:max===g?(bn-rn)/delta+2:(rn-gn)/delta+4;
+h=(h*60+360)%360;
+const sat=d/max;
+f='grayscale(1) sepia(1) saturate('+Math.max(1,Math.min(12,sat*12)).toFixed(2)+') hue-rotate('+Math.round(h-45)+'deg) brightness('+level+')';
+}
+document.querySelectorAll(sel).forEach(img=>{if(img.style.getPropertyValue('--logo-final')!==f)img.style.setProperty('--logo-final',f)});
+}
+function init(){update();document.addEventListener('load',e=>{if(e.target instanceof HTMLImageElement&&e.target.matches(sel))update()},true);new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['style','data-season','data-ui','data-mode']});new MutationObserver(update).observe(document.body,{childList:true,subtree:true})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();</script>
 </body>
 </html>
