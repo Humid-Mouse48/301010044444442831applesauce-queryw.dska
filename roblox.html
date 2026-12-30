@@ -245,7 +245,7 @@ const DEFAULT_PUBLIC_WISPS = [
       const candidates = await buildCandidates();
       if (!candidates.length) { showFailure("No servers responded.", "Check your connection and try again."); return; }
 
-      const attempts = Math.min(MAX_ATTEMPTS, candidates.length);
+      const attempts = Math.min(4, candidates.length);
       for (let i = 0; i < attempts; i++) {
         const url = candidates[i];
         let host = url;
