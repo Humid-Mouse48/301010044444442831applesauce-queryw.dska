@@ -310,6 +310,17 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
   }
+  .bot-text h1,.bot-text h2,.bot-text h3,.bot-text h4,.bot-text h5,.bot-text h6 { margin: 18px 0 8px; line-height: 1.3; }
+  .bot-text h1 { font-size: 1.65rem; }
+  .bot-text h2 { font-size: 1.4rem; }
+  .bot-text h3 { font-size: 1.2rem; }
+  .bot-text h4,.bot-text h5,.bot-text h6 { font-size: 1rem; }
+  .bot-text blockquote { margin: 10px 0; padding: 8px 14px; border-left: 3px solid var(--season-accent); background: rgba(var(--season-accent-rgb), .06); }
+  .bot-text hr { border: 0; border-top: 1px solid var(--season-accent-border); margin: 16px 0; }
+  .md-table { overflow-x: auto; margin: 12px 0; }
+  .md-table table { border-collapse: collapse; width: 100%; }
+  .md-table th,.md-table td { padding: 8px 12px; border: 1px solid var(--season-accent-border); text-align: left; }
+  .md-table th { background: rgba(var(--season-accent-rgb), .12); }
 </style>
 
 
@@ -612,26 +623,54 @@ html[data-season] :is(.menu-item-btn,.item,.chat-entry).active{background:rgba(v
     return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
   function inline(s) {
+    const tokens = [];
+    const hold = html => "\u0000" + (tokens.push(html) - 1) + "\u0000";
+    s = String(s).replace(/[\u0000]/g, "");
+    s = s.replace(/\\([\\`*_{}\[\]()#+.!~>|-])/g, (_, c) => hold(esc(c)));
+    s = s.replace(/`([^`\n]+)`/g, (_, code) => hold("<code>" + esc(code) + "</code>"));
     s = esc(s);
-    s = s.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+    s = s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) => hold('<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + label + '</a>'));
+    s = s.replace(/\*\*\*([^*\n]+)\*\*\*/g, "<strong><em>$1</em></strong>");
     s = s.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/__([^_\n]+)__/g, "<strong>$1</strong>");
+    s = s.replace(/~~([^~\n]+)~~/g, "<del>$1</del>");
     s = s.replace(/(^|[^*])\*([^*\s][^*\n]*)\*(?!\*)/g, "$1<em>$2</em>");
-    s = s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-    return s;
+    s = s.replace(/(^|[\s(])_([^_\n]+)_(?=$|[\s.,!?;)])/g, "$1<em>$2</em>");
+    return s.replace(/\u0000(\d+)\u0000/g, (_, i) => tokens[Number(i)] || "");
   }
   function blocks(t) {
-    let html = "", list = null, para = [];
+    const lines = t.replace(/\r\n?/g, "\n").split("\n");
+    let html = "", para = [], list = null, quote = [];
     const flushP = () => { if (para.length) { html += "<p>" + para.map(inline).join("<br>") + "</p>"; para = []; } };
-    const flushL = () => { if (list) { html += "<" + list.t + ">" + list.items.map((x) => "<li>" + inline(x) + "</li>").join("") + "</" + list.t + ">"; list = null; } };
-    for (const raw of t.split("\n")) {
-      const line = raw.trimEnd();
+    const flushL = () => { if (list) { html += "<" + list.t + ">" + list.items.map(x => "<li>" + inline(x) + "</li>").join("") + "</" + list.t + ">"; list = null; } };
+    const flushQ = () => { if (quote.length) { html += "<blockquote>" + quote.map(inline).join("<br>") + "</blockquote>"; quote = []; } };
+    const cells = line => line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(x => x.trim());
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trimEnd();
       let m;
+      if (/^\s*>\s?/.test(line)) {
+        flushP(); flushL(); quote.push(line.replace(/^\s*>\s?/, "")); continue;
+      }
+      flushQ();
       if (!line.trim()) { flushP(); flushL(); continue; }
+      if (line.includes("|") && i + 1 < lines.length && /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(lines[i+1])) {
+        flushP(); flushL();
+        const heads = cells(line);
+        html += '<div class="md-table"><table><thead><tr>' + heads.map(x => "<th>" + inline(x) + "</th>").join("") + "</tr></thead><tbody>";
+        i++;
+        while (i + 1 < lines.length && lines[i+1].includes("|") && lines[i+1].trim()) {
+          const row = cells(lines[++i]);
+          html += "<tr>" + heads.map((_, j) => "<td>" + inline(row[j] || "") + "</td>").join("") + "</tr>";
+        }
+        html += "</tbody></table></div>"; continue;
+      }
       if ((m = line.match(/^(#{1,6})\s+(.*)$/))) {
         flushP(); flushL();
-        const tag = m[1].length <= 2 ? "h3" : "h4";
-        html += "<" + tag + ">" + inline(m[2]) + "</" + tag + ">";
-      } else if ((m = line.match(/^\s*[-*]\s+(.*)$/))) {
+        const tag = "h" + m[1].length;
+        html += "<" + tag + ">" + inline(m[2].replace(/\s+#+\s*$/, "")) + "</" + tag + ">";
+      } else if (/^\s*(?:---+|\*\*\*+|___+)\s*$/.test(line)) {
+        flushP(); flushL(); html += "<hr>";
+      } else if ((m = line.match(/^\s*[-*+]\s+(.*)$/))) {
         flushP(); if (list && list.t !== "ul") flushL();
         if (!list) list = { t: "ul", items: [] };
         list.items.push(m[1]);
@@ -639,15 +678,12 @@ html[data-season] :is(.menu-item-btn,.item,.chat-entry).active{background:rgba(v
         flushP(); if (list && list.t !== "ol") flushL();
         if (!list) list = { t: "ol", items: [] };
         list.items.push(m[1]);
-      } else {
-        flushL(); para.push(line);
-      }
+      } else { flushL(); para.push(line); }
     }
-    flushP(); flushL();
-    return html;
+    flushP(); flushL(); flushQ(); return html;
   }
   function render(text) {
-    return text.split("```").map((part, i) => {
+    return String(text).split("```").map((part, i) => {
       if (i % 2 === 1) {
         const nl = part.indexOf("\n");
         let code = part;
