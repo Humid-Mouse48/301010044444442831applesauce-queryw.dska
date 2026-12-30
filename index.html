@@ -1624,12 +1624,12 @@ html[data-ui="desktop"] .dk-show{border-left:0!important}
     pal['--nav-bg'] = 'linear-gradient(135deg,'+pal['--season-panel-2']+','+pal['--season-panel']+')';
     pal['--panel-bg'] = 'linear-gradient(135deg,'+pal['--season-panel-2']+','+pal['--season-panel']+' 58%,'+pal['--season-bg']+')';
     pal['--card-bg'] = pal['--season-card'];
-    const whiteGlow = 0.35 + 0.65 * Math.max(0, Math.min(1, (0.55-luminance)/0.55));
+    const whiteGlow = 0.35 + 0.65 * Math.max(0, Math.min(1, (0.65-luminance)/0.65));
     pal['--logo-filter'] = 'hue-rotate('+Math.round(h-156)+'deg) saturate('+sat/100+')';
     pal['--logo-boost'] = '1.65';
     pal['--logo-boost-filter'] = 'brightness('+(1.25+.45*darkness)+') drop-shadow(0 0 '+(2+5*darkness)+'px rgba(255,255,255,'+(.25+.7*darkness)+'))';
     pal['--season-bg-glow'] = 'rgba('+Math.round(c[0]+(255-c[0])*whiteGlow)+','+Math.round(c[1]+(255-c[1])*whiteGlow)+','+Math.round(c[2]+(255-c[2])*whiteGlow)+','+(.12+.35*whiteGlow)+')';
-    pal['--season-shadow'] = 'rgba('+Math.round(c[0]+(255-c[0])*whiteGlow)+','+Math.round(c[1]+(255-c[1])*whiteGlow)+','+Math.round(c[2]+(255-c[2])*whiteGlow)+','+(.20+.45*whiteGlow)+')';
+    pal['--season-shadow'] = 'rgba('+Math.round(c[0]+(255-c[0])*whiteGlow)+','+Math.round(c[1]+(255-c[1])*whiteGlow)+','+Math.round(c[2]+(255-c[2])*whiteGlow)+','+(.30+.65*whiteGlow)+')';
     return pal;
   }
   const THEME_PALETTES = {
@@ -2403,7 +2403,7 @@ html[data-ui="desktop"] .dk-show{border-left:0!important}
     desktop.style.backgroundImage = desktopWallpaperLayers(key);
     desktop.querySelectorAll('.dk-wallpaper-choice').forEach(b => b.classList.toggle('active', b.dataset.dkWallpaper === key));
   }
-  const DK_THEME_COLORS = { miles: [350, 85, 40], phantom: [34, 32, 72], kingdom: [0, 0, 88] };
+  const DK_THEME_COLORS = { miles: [355, 85, 46], phantom: [38, 34, 78], kingdom: [0, 0, 88] };
   const wallpaperChoices = document.querySelectorAll('.dk-wallpaper-choice');
   wallpaperChoices.forEach(b => b.addEventListener('click', () => {
     const key = b.dataset.dkWallpaper;
@@ -3232,5 +3232,13 @@ html[data-ui="desktop"] .dk-clock{cursor:pointer}
   window.addEventListener("blur", () => toggle(false));
 })();
 </script>
+<style id="desktop-icon-visible-glow">
+html[data-ui="desktop"] :is(.dk-icon,.dk-start-app,.dk-task-ico,.dk-tb-ico) .dk-tile {
+  filter: drop-shadow(0 0 3px var(--season-shadow)) drop-shadow(0 0 7px var(--season-shadow));
+}
+html[data-ui="desktop"] .dk-icon .dk-tile {
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,.7)) drop-shadow(0 0 5px var(--season-shadow));
+}
+</style>
 </body>
 </html>
