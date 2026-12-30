@@ -3160,6 +3160,7 @@ html[data-ui="desktop"] .dk-taskbar{background:var(--season-panel)!important;col
       const video = /\.mp4(?:$|\?)/i.test(file);
       media = document.createElement(video ? "video" : "img");
       media.className = "dk-cine-video";
+      if (item[0] === "The Fountain") { media.style.width = "92%"; media.style.height = "92%"; media.style.inset = "4%"; media.style.objectFit = "contain"; }
       if (skello) media.style.opacity = "1";
       if (video) { media.muted = true; media.loop = true; media.playsInline = true; }
       else media.alt = "";
@@ -3178,7 +3179,7 @@ html[data-ui="desktop"] .dk-taskbar{background:var(--season-panel)!important;col
     const label = document.createElement("span"); label.textContent = name;
     b.append(pic, label); b.onclick = () => {
       save(file); apply(file);
-      const colors = [[215,35,48],[145,65,46],[28,70,49],[275,60,52],[45,75,60],[190,45,60],[25,40,48],[35,80,56],[270,65,55],[25,55,44],[205,65,55],[120,55,48],[200,65,62],[30,50,51],[0,0,0],[200,45,70],[220,70,52],[5,85,48],[25,45,61],[210,55,49],[265,65,52],[260,65,40],[280,60,49],[200,60,52],[0,0,35]];
+      const colors = [[215,35,48],[145,65,46],[28,70,49],[275,60,52],[45,75,60],[190,45,60],[25,40,48],[35,80,56],[270,65,55],[25,55,44],[205,65,55],[120,55,48],[200,65,62],[30,50,51],[0,0,0],[200,45,70],[220,70,52],[5,85,48],[25,45,61],[210,55,49],[265,65,52],[260,65,40],[280,60,49],[200,60,52],[195,72,48]];
       const color = colors[LIST.findIndex(w => w[1] === file)] || [150,100,62];
       window.dispatchEvent(new CustomEvent('site-wallpaper-theme', {detail:{hue:color[0],saturation:color[1],lightness:color[2]}}));
     };
