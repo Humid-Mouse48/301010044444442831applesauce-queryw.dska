@@ -1602,10 +1602,12 @@ html[data-ui="desktop"] .dk-show{border-left:0!important}
     pal['--nav-bg'] = 'linear-gradient(135deg,'+pal['--season-panel-2']+','+pal['--season-panel']+')';
     pal['--panel-bg'] = 'linear-gradient(135deg,'+pal['--season-panel-2']+','+pal['--season-panel']+' 58%,'+pal['--season-bg']+')';
     pal['--card-bg'] = pal['--season-card'];
-    pal['--logo-filter'] = 'hue-rotate('+Math.round(h-153)+'deg) saturate('+Math.max(.45,sat/100)+')';
+    const whiteGlow = Math.max(0, Math.min(1, (0.35-luminance)/0.35));
+    pal['--logo-filter'] = 'hue-rotate('+Math.round(h-153)+'deg) saturate('+Math.max(1.15,sat/100)+')';
     pal['--logo-boost'] = '1.65';
-    pal['--logo-boost-filter'] = 'grayscale('+Math.min(1, Math.max(0, 1-sat/100, darkness*darkness))+') saturate('+(.8-.35*darkness)+') brightness('+(1.25+.65*darkness)+') drop-shadow(0 0 '+(2+5*darkness)+'px rgba(255,255,255,'+(.12+.65*darkness)+'))';
-    pal['--season-bg-glow'] = 'rgba('+Math.round(c[0]+(255-c[0])*darkness)+','+Math.round(c[1]+(255-c[1])*darkness)+','+Math.round(c[2]+(255-c[2])*darkness)+','+(.12+.18*darkness)+')';
+    pal['--logo-boost-filter'] = 'brightness('+(1.25+.45*darkness)+') drop-shadow(0 0 '+(2+5*darkness)+'px rgba(255,255,255,'+(.12+.65*darkness)+'))';
+    pal['--season-bg-glow'] = 'rgba('+Math.round(c[0]+(255-c[0])*whiteGlow)+','+Math.round(c[1]+(255-c[1])*whiteGlow)+','+Math.round(c[2]+(255-c[2])*whiteGlow)+','+(.12+.35*whiteGlow)+')';
+    pal['--season-shadow'] = 'rgba('+Math.round(c[0]+(255-c[0])*whiteGlow)+','+Math.round(c[1]+(255-c[1])*whiteGlow)+','+Math.round(c[2]+(255-c[2])*whiteGlow)+','+(.20+.45*whiteGlow)+')';
     return pal;
   }
   const THEME_PALETTES = {
