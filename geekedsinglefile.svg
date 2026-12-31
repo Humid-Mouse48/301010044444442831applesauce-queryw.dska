@@ -183,7 +183,7 @@
     // Pages that build a frame or document from a string themselves (iframe.srcdoc = html, document.write(html))
     // would lose the base address and this bridge, so relative URLs would go to the hosting domain. Re-attach both.
     try {
-      var SELF = "<scr" + "ipt>window.__UBG_BASE=" + JSON.stringify(window.__UBG_BASE || document.baseURI) +
+      var SELF = "<scr" + "ipt>window.__geekedSingleFile=true;window.__UBG_BASE=" + JSON.stringify(window.__UBG_BASE || document.baseURI) +
         ";window.__UBG_ROOT=" + JSON.stringify(ROOT) + ";window.__UBG_HOSTDIR=" + JSON.stringify(HOSTDIR) +
         ";(" + bridgeMain.toString() + ")();</scr" + "ipt>";
       var wrapDoc = function (h) {
