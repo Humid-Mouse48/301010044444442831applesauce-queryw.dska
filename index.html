@@ -1001,7 +1001,7 @@ html[data-ui="desktop"] .dk-wallpaper-block { display:block; }
 .dk-wallpaper-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
 .dk-wallpaper-choice { min-width:0; display:flex; flex-direction:column; gap:5px; padding:5px; border:1px solid var(--season-border-soft); border-radius:10px; color:var(--season-text); background:var(--season-panel); font:inherit; font-size:11px; cursor:pointer; }
 .dk-wallpaper-choice:hover,.dk-wallpaper-choice.active { border-color:var(--season-accent); background:var(--season-panel-hover); }
-.dk-wallpaper-preview { display:block; width:100%; aspect-ratio:16/9; border-radius:6px; background-size:cover; background-position:center; background-color:#17243a; }
+.dk-wallpaper-preview { display:block; width:100%; aspect-ratio:16/9; border-radius:6px; background-size:cover; background-position:center; background-color:#17243a; object-fit:cover; }
  .dk-wallpaper-default { background-image:radial-gradient(ellipse at 72% 38%,rgba(var(--season-accent-rgb,0,255,153),.62) 0,rgba(var(--season-accent-rgb,0,255,153),.08) 38%,transparent 68%),radial-gradient(ellipse at 18% 90%,rgba(var(--season-accent-rgb,0,255,153),.22),transparent 48%),linear-gradient(135deg,var(--season-bg,#071323),var(--season-panel-2,#101b35) 55%,#070b16); }
 .dk-wallpaper-miles { background-image:url("Miles%20Morales.jpg"); }
 .dk-wallpaper-phantom { background-image:url("Phantom%20Blade%20Zero.jpg"); }
@@ -1427,10 +1427,10 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
         <div class="theme-cat">Desktop themes</div>
         <div class="dk-wallpaper-grid">
           <button type="button" class="dk-wallpaper-choice" data-dk-wallpaper="default"><span class="dk-wallpaper-preview dk-wallpaper-default"></span><span>Default</span></button>
-          <button type="button" class="dk-wallpaper-choice" data-dk-wallpaper="miles"><span class="dk-wallpaper-preview dk-wallpaper-miles"></span><span>Miles Morales</span></button>
-          <button type="button" class="dk-wallpaper-choice" data-dk-wallpaper="phantom"><span class="dk-wallpaper-preview dk-wallpaper-phantom"></span><span>Phantom Blade Zero</span></button>
-          <button type="button" class="dk-wallpaper-choice" data-dk-wallpaper="waterfall"><span class="dk-wallpaper-preview dk-wallpaper-waterfall"></span><span>Surfing the Underground</span></button>
-          <button type="button" class="dk-wallpaper-choice" data-dk-wallpaper="kingdom"><span class="dk-wallpaper-preview dk-wallpaper-kingdom"></span><span>Kingdom Hearts</span></button>
+          <button type="button" class="dk-wallpaper-choice" data-dk-wallpaper="miles"><img class="dk-wallpaper-preview" src="Miles%20Morales.jpg" alt="" draggable="false"><span>Miles Morales</span></button>
+          <button type="button" class="dk-wallpaper-choice" data-dk-wallpaper="phantom"><img class="dk-wallpaper-preview" src="Phantom%20Blade%20Zero.jpg" alt="" draggable="false"><span>Phantom Blade Zero</span></button>
+          <button type="button" class="dk-wallpaper-choice" data-dk-wallpaper="waterfall"><img class="dk-wallpaper-preview" src="wallpapers/Waterfall.png" alt="" draggable="false"><span>Surfing the Underground</span></button>
+          <button type="button" class="dk-wallpaper-choice" data-dk-wallpaper="kingdom"><img class="dk-wallpaper-preview" src="Kingdom%20Hearts.jpg" alt="" draggable="false"><span>Kingdom Hearts</span></button>
         </div>
       </section>
       </div>
@@ -2603,7 +2603,7 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
     const fallback = { default: 'linear-gradient(135deg,var(--season-bg,#071323),var(--season-panel-2,#101b35) 55%,#070b16)', miles: 'linear-gradient(135deg,#151522,#393943,#101016)', phantom: 'linear-gradient(135deg,#151522,#393943,#101016)', kingdom: 'linear-gradient(135deg,#151522,#393943,#101016)' };
     const card = Array.from(document.querySelectorAll('.dk-wallpaper-choice')).find(b => b.dataset.dkWallpaper === key);
     const preview = card && card.querySelector('.dk-wallpaper-preview');
-    const image = preview ? getComputedStyle(preview).backgroundImage : 'none';
+    const image = preview && preview.tagName === 'IMG' ? 'url("' + preview.src.replace(/"/g, '%22') + '")' : preview ? getComputedStyle(preview).backgroundImage : 'none';
     return accent + ',' + (image && image !== 'none' ? image : 'none') + ',' + (fallback[key] || fallback.default);
   }
   function applyDesktopWallpaper() {
