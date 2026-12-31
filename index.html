@@ -1763,7 +1763,6 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
     try {
       const doc = frame.contentDocument, win = frame.contentWindow;
       if (!doc || !doc.body) return;
-      stamp(doc);
       const rgb = win.getComputedStyle(doc.documentElement).getPropertyValue('--season-accent-rgb').trim();
       if (rgb) win.__accentRgb = rgb;
     } catch (e) { /* cross-origin page: leave it alone */ }
@@ -3119,26 +3118,18 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
 
   function syncFrame(ifr) {
     try {
-      const d = ifr.contentDocument; if (!d || !d.body) return;
-      const season = root.dataset.season || document.body.dataset.season;
-      if (season) { d.documentElement.dataset.season = season; d.body.dataset.season = season; }
-      d.documentElement.dataset.mode = 'dark'; d.body.dataset.mode = 'dark';
-      const cur = new Set();
-      for (let i = 0; i < root.style.length; i++) {
-        const name = root.style[i];
-        if (name.indexOf('--') !== 0) continue;
-        cur.add(name);
-        const val = root.style.getPropertyValue(name);
-        d.documentElement.style.setProperty(name, val); d.body.style.setProperty(name, val);
-      }
-      (ifr.__vars || []).forEach(name => {
-        if (!cur.has(name)) { d.documentElement.style.removeProperty(name); d.body.style.removeProperty(name); }
-      });
-      ifr.__vars = [...cur];
-      const hue = parseInt(read('siteHue'), 10);
-      const saturation = parseFloat(read('siteThemeSaturation')), lightness = parseFloat(read('siteThemeLightness'));
-      ifr.contentWindow.postMessage({ siteTheme: { theme: season, mode: 'dark', hue: isNaN(hue) ? 150 : hue, saturation: Number.isFinite(saturation) ? saturation : 100, lightness: Number.isFinite(lightness) ? lightness : 62 } }, '*');
-    } catch (e) { /* cross-origin page: leave it alone */ }
+      if (!ifr || !ifr.contentWindow) return;
+      const hue = parseFloat(read('siteHue'));
+      const saturation = parseFloat(read('siteThemeSaturation'));
+      const lightness = parseFloat(read('siteThemeLightness'));
+      ifr.contentWindow.postMessage({ siteTheme: {
+        theme: root.dataset.season || document.body.dataset.season,
+        mode: root.dataset.mode || document.body.dataset.mode || 'dark',
+        hue: Number.isFinite(hue) ? hue : 150,
+        saturation: Number.isFinite(saturation) ? saturation : 100,
+        lightness: Number.isFinite(lightness) ? lightness : 62
+      } }, location.origin);
+    } catch (_) {}
   }
   const syncAll = () => wins.forEach(w => syncFrame(w.frame));
   const mo = new MutationObserver(syncAll);
