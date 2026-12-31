@@ -3340,11 +3340,16 @@ html[data-ui="desktop"] .dk-taskbar{background:var(--season-panel)!important;col
   }
   function apply(file) {
     const skello = file === "wallpapers/Skello.mp4";
-    desktop.style.backgroundImage = skello ? "none" : "";
-    desktop.style.backgroundColor = skello ? "#000000" : "";
+    const item = LIST.find((w) => w[1] === file);
+    if (item) {
+      desktop.style.backgroundImage = "none";
+      desktop.style.backgroundColor = skello ? "#000000" : "";
+    } else {
+      desktop.style.backgroundColor = "";
+      applyDesktopWallpaper();
+    }
     if (media) media.remove();
     media = null;
-    const item = LIST.find((w) => w[1] === file);
     if (item && isDesktop()) {
       const video = /\.mp4(?:$|\?)/i.test(file);
       media = document.createElement(video ? "video" : "img");
