@@ -1605,7 +1605,7 @@ async function testAndApplyWispPool() {
 
   try {
     // Your own server (set up by setup-oracle.sh) wins; public servers are the backup.
-    const own = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/wisp/";
+    const own = window.__geekedSingleFile ? "wss://geeked.pntr.dev/wisp/" : (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/wisp/";
     if (!selectedBackend) {
       const mine = await testWispEndpoint(own, 2000);
       if (mine.ok) {
