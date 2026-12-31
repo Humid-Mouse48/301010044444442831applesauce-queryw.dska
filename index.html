@@ -3375,7 +3375,7 @@ html[data-ui="desktop"] .dk-taskbar{background:var(--season-panel)!important;col
         window.dispatchEvent(new CustomEvent('site-wallpaper-theme', {detail:{preset:'winter-blue'}}));
         return;
       }
-      const color = itemName === "Goiky Auora" ? [225, 65, 25] : itemName === "Cyber City" ? [325, 85, 65] : colors[LIST.findIndex(w => w[1] === file)] || [150,100,62];
+      const color = itemName === "Goiky Auora" ? [275, 85, 55] : itemName === "Cyber City" ? [325, 85, 65] : colors[LIST.findIndex(w => w[1] === file)] || [150,100,62];
       window.dispatchEvent(new CustomEvent('site-wallpaper-theme', {detail:{hue:color[0],saturation:color[1],lightness:color[2]}}));
     };
     grid.append(b);
