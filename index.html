@@ -2422,19 +2422,47 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
     }
   });
 
+  const authHost = 'https://geeked.pntr.dev';
+  const authPopupMode = new URLSearchParams(location.search).get('singlefile-auth') === '1';
+  let authPopup = null;
+  window.addEventListener('message', async e => {
+    if (e.origin !== authHost || e.source !== authPopup || !e.data || e.data.type !== 'geeked-auth-session') return;
+    const s = e.data.session;
+    if (!s || !s.access_token || !s.refresh_token) return;
+    try {
+      const { error } = await sb.auth.setSession({ access_token: s.access_token, refresh_token: s.refresh_token });
+      if (error) throw error;
+      authPopup.close();
+    } catch (err) { say(err.message || 'Sign-in failed.', 'error'); }
+  });
+  if (authPopupMode && window.opener) {
+    sb.auth.getSession().then(async ({ data }) => {
+      if (data.session) {
+        window.opener.postMessage({ type: 'geeked-auth-session', session: {
+          access_token: data.session.access_token, refresh_token: data.session.refresh_token
+        } }, '*');
+        return;
+      }
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: authHost + '/index.html?singlefile-auth=1' }
+      });
+      if (error) say(error.message, 'error');
+    });
+  }
   googleBtn.addEventListener('click', async () => {
     say('');
-    window.__authRedirect = true; // skip the "Leave site?" prompt for this redirect
-    const samePageRedirect = `${window.location.origin}/`;
-
+    if (window.__geekedSingleFile) {
+      authPopup = window.open(authHost + '/index.html?singlefile-auth=1', 'geeked-google-auth', 'width=520,height=720');
+      if (!authPopup) say('Allow popups to sign in with Google.', 'error');
+      return;
+    }
+    window.__authRedirect = true;
     try {
       const { error } = await sb.auth.signInWithOAuth({
         provider: 'google',
-        options: {
-          redirectTo: samePageRedirect,
-        },
+        options: { redirectTo: location.origin + location.pathname }
       });
-
       if (error) throw error;
     } catch (err) {
       window.__authRedirect = false;
