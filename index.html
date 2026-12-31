@@ -2601,7 +2601,7 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
   function desktopWallpaperLayers(key) {
     const accent = 'radial-gradient(ellipse at 72% 34%,rgba(var(--season-accent-rgb,0,255,153),.24),transparent 58%),radial-gradient(ellipse at 15% 88%,rgba(var(--season-accent-rgb,0,255,153),.12),transparent 48%)';
     const fallback = { default: 'linear-gradient(135deg,var(--season-bg,#071323),var(--season-panel-2,#101b35) 55%,#070b16)', miles: 'linear-gradient(135deg,#151522,#393943,#101016)', phantom: 'linear-gradient(135deg,#151522,#393943,#101016)', kingdom: 'linear-gradient(135deg,#151522,#393943,#101016)' };
-    const card = Array.from(desktop.querySelectorAll('.dk-wallpaper-choice')).find(b => b.dataset.dkWallpaper === key);
+    const card = Array.from(document.querySelectorAll('.dk-wallpaper-choice')).find(b => b.dataset.dkWallpaper === key);
     const preview = card && card.querySelector('.dk-wallpaper-preview');
     const image = preview ? getComputedStyle(preview).backgroundImage : 'none';
     return accent + ',' + (image && image !== 'none' ? image : 'none') + ',' + (fallback[key] || fallback.default);
@@ -2611,7 +2611,7 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
     try { key = localStorage.getItem(DK_WALLPAPER_KEY) || 'default'; } catch (e) {}
     if (!Object.prototype.hasOwnProperty.call(DK_WALLPAPERS, key)) key = 'default';
     desktop.style.backgroundImage = desktopWallpaperLayers(key);
-    desktop.querySelectorAll('.dk-wallpaper-choice').forEach(b => b.classList.toggle('active', b.dataset.dkWallpaper === key));
+    document.querySelectorAll('.dk-wallpaper-choice').forEach(b => b.classList.toggle('active', b.dataset.dkWallpaper === key));
   }
   const DK_THEME_COLORS = { waterfall: [195, 100, 60], miles: [355, 85, 46], phantom: [38, 34, 78], kingdom: [0, 0, 88] };
   const wallpaperChoices = document.querySelectorAll('.dk-wallpaper-choice');
