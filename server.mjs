@@ -8,7 +8,7 @@ const app = express();
 app.disable("x-powered-by");
 const allowedOrigin = process.env.PUBLIC_ORIGIN;
 app.use((req,res,next) => {
-  if (req.path.split("/").some(p => p.startsWith(".")) || /\.(mjs|cjs|sh|json|ya?ml|lock|env)$/i.test(req.path) || /^\/(server\.mjs|Dockerfile|package)/i.test(req.path)) return res.sendStatus(404);
+  if (req.path.split("/").some(p => p.startsWith(".")) || /\.(sh|ya?ml|lock|env)$/i.test(req.path) || /^\/(package(-lock)?\.json|server\.mjs)$/i.test(req.path) || /^\/(server\.mjs|Dockerfile|package)/i.test(req.path)) return res.sendStatus(404);
   next();
 });
 app.use(express.static(root, {dotfiles:"deny", index:"index.html"}));
