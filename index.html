@@ -2426,7 +2426,12 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
   const authPopupMode = new URLSearchParams(location.search).get('singlefile-auth') === '1';
   let authPopup = null;
   window.addEventListener('message', async e => {
-    if (e.origin !== authHost || e.source !== authPopup || !e.data || e.data.type !== 'geeked-auth-session') return;
+    if (e.origin !== authHost || e.source !== authPopup || !e.data) return;
+    if (e.data.type === 'geeked-auth-ready') {
+      authPopup.postMessage({ type: 'geeked-auth-request' }, authHost);
+      return;
+    }
+    if (e.data.type !== 'geeked-auth-session') return;
     const s = e.data.session;
     if (!s || !s.access_token || !s.refresh_token) return;
     try {
@@ -2436,11 +2441,21 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
     } catch (err) { say(err.message || 'Sign-in failed.', 'error'); }
   });
   if (authPopupMode && window.opener) {
+    const openerWindow = window.opener;
+    window.addEventListener('message', async e => {
+      if (e.source !== openerWindow || !e.data || e.data.type !== 'geeked-auth-request') return;
+      if (e.origin !== 'https://cdn.jsdelivr.net' && e.origin !== authHost) return;
+      const { data } = await sb.auth.getSession();
+      if (!data.session) return;
+      if (!window.confirm('Sign in to the GeekedOS single-file window?')) return;
+      openerWindow.postMessage({ type: 'geeked-auth-session', session: {
+        access_token: data.session.access_token, refresh_token: data.session.refresh_token
+      } }, e.origin);
+    });
     sb.auth.getSession().then(async ({ data }) => {
       if (data.session) {
-        window.opener.postMessage({ type: 'geeked-auth-session', session: {
-          access_token: data.session.access_token, refresh_token: data.session.refresh_token
-        } }, '*');
+        openerWindow.postMessage({ type: 'geeked-auth-ready' }, 'https://cdn.jsdelivr.net');
+        openerWindow.postMessage({ type: 'geeked-auth-ready' }, authHost);
         return;
       }
       const { error } = await sb.auth.signInWithOAuth({
