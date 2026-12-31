@@ -47,6 +47,17 @@ html[data-mode="light"][data-season="november-brown"], body[data-mode="light"][d
 html[data-mode="light"][data-season="winter-blue"], body[data-mode="light"][data-season="winter-blue"] { --season-bg:#eaf5fd; --season-bg-glow:rgba(70,160,230,.20); --season-panel:#fbfeff; --season-panel-2:#dcedf9; --season-panel-hover:#c9e3f5; --season-card:#f3faff; --season-text:#0c2335; --season-muted:#4a6c85; --season-accent:#1a78c2; --season-accent-rgb:26,120,194; --season-border:rgba(26,120,194,.42); --season-border-soft:rgba(30,70,110,.18); --season-shadow:rgba(26,120,194,.20); --season-overlay:rgba(234,245,253,.88); --season-accent-soft:rgba(26,120,194,.16); --season-accent-border:rgba(26,120,194,.50); color-scheme: light; }
 html[data-mode="light"][data-season="february-pink"], body[data-mode="light"][data-season="february-pink"] { --season-bg:#fdeef5; --season-bg-glow:rgba(255,120,178,.20); --season-panel:#fffafd; --season-panel-2:#fbdceb; --season-panel-hover:#f7c8de; --season-card:#fff5fa; --season-text:#3a1428; --season-muted:#8a5570; --season-accent:#d6407f; --season-accent-rgb:214,64,127; --season-border:rgba(214,64,127,.42); --season-border-soft:rgba(110,50,80,.18); --season-shadow:rgba(214,64,127,.20); --season-overlay:rgba(253,238,245,.88); --season-accent-soft:rgba(214,64,127,.16); --season-accent-border:rgba(214,64,127,.50); color-scheme: light; }
 </style>
+<style id="store-reading-shading">
+html[data-season]{background-color:var(--season-bg);background-image:radial-gradient(ellipse 60% 45% at 10% 0%,rgba(var(--season-accent-rgb),.22),transparent 70%),radial-gradient(ellipse 50% 40% at 92% 8%,rgba(var(--season-accent-rgb),.14),transparent 70%),radial-gradient(ellipse 70% 40% at 50% 105%,rgba(var(--season-accent-rgb),.12),transparent 70%);background-attachment:fixed}
+html[data-season] .card,html[data-season] .editor{background:linear-gradient(135deg,var(--season-panel-2),var(--season-panel) 58%,var(--season-bg));border-color:var(--season-border-soft);box-shadow:inset 0 1px 0 rgba(var(--season-accent-rgb),.10),0 8px 24px rgba(0,0,0,.18)}
+html[data-season] .hero{background:linear-gradient(135deg,var(--season-panel-hover),var(--season-panel-2) 45%,var(--season-bg));box-shadow:0 8px 28px var(--season-shadow)}
+html[data-season] button:not(.active):not([type=submit]){background:linear-gradient(135deg,var(--season-panel-2),var(--season-panel))}
+html[data-season] button:not(.active):not([type=submit]):hover{background:linear-gradient(135deg,var(--season-panel-hover),var(--season-panel-2))}
+html[data-season] input:not([type=hidden]),html[data-season] textarea,html[data-season] select{background:linear-gradient(135deg,var(--season-bg),var(--season-panel));color:var(--season-text)}
+html[data-season] .tile{box-shadow:inset 0 1px 1px rgba(255,255,255,.18),0 3px 8px rgba(0,0,0,.18)}
+html[data-season] .card:hover{border-color:var(--season-border);box-shadow:0 8px 26px var(--season-shadow)}
+html[data-mode=light] .card,html[data-mode=light] .editor{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 5px 18px var(--season-shadow)}
+</style>
 </head><body><main>
 <header><h1>Geeked Store</h1><small id="account"></small></header>
 <nav><button id="browse">Explore</button><button id="create">Create app</button><button id="mine">My apps</button><button id="installed">Installed</button></nav>
