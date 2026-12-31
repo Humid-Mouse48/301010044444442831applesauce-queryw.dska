@@ -1761,7 +1761,7 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
   }
 
   function applyToFrame() {
-    try { frame.contentWindow.postMessage({ siteTheme: { theme: currentTheme, mode: currentMode, hue: currentHue, saturation: currentSaturation, lightness: currentAccentLightness } }, '*'); } catch (e) {}
+    try { frame.contentWindow.postMessage({ siteTheme: { theme: currentTheme, mode: currentMode, hue: currentHue, saturation: currentSaturation, lightness: currentAccentLightness, palette: Object.fromEntries(CUSTOM_VARS.map(k => [k, getComputedStyle(document.documentElement).getPropertyValue(k).trim()]).filter(x => x[1])) } }, location.origin); } catch (e) {}
     try {
       const doc = frame.contentDocument, win = frame.contentWindow;
       if (!doc || !doc.body) return;
@@ -3129,7 +3129,7 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
         mode: root.dataset.mode || document.body.dataset.mode || 'dark',
         hue: Number.isFinite(hue) ? hue : 150,
         saturation: Number.isFinite(saturation) ? saturation : 100,
-        lightness: Number.isFinite(lightness) ? lightness : 62
+        lightness: Number.isFinite(lightness) ? lightness : 62, palette: Object.fromEntries(["--season-bg","--season-bg-glow","--season-panel","--season-panel-2","--season-panel-hover","--season-card","--season-text","--season-muted","--season-accent","--season-accent-rgb","--season-border","--season-border-soft","--season-shadow","--season-overlay","--season-accent-contrast","--season-accent-readable","--secondary-color","--primary-color","--bg-dark","--text-main","--text-muted","--nav-bg","--panel-bg","--card-bg","--logo-filter","--logo-boost","--logo-boost-filter"].map(k => [k, getComputedStyle(root).getPropertyValue(k).trim()]).filter(x => x[1]))
       } }, location.origin);
     } catch (_) {}
   }
