@@ -1473,7 +1473,7 @@ $("txt").addEventListener("blur", () => setTimeout(mentionClose, 120));
     const h=Number.isFinite(Number(d.hue))?Number(d.hue):150;
     const sat=Number.isFinite(Number(d.saturation))?clamp(Number(d.saturation),0,100):100;
     const light=Number.isFinite(Number(d.lightness))?clamp(Number(d.lightness),1,99):62;
-    const p=theme==='custom'?palette(h,sat,light):null;
+    const p=d.palette && window.parent!==window ? d.palette : theme==='custom'?palette(h,sat,light):null;
     const els=[document.documentElement,document.body].filter(Boolean);
     els.forEach(el=>{
       el.dataset.season=theme;
