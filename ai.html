@@ -1228,10 +1228,10 @@ html[data-season] :is(.menu-item-btn,.item,.chat-entry).active{background:rgba(v
     });
     applied=p?Object.keys(p):[];
   }
-  function saved(){
+  function saved(){if(parentTheme){apply(parentTheme);return;}
     try{apply({theme:localStorage.getItem('siteTheme'),mode:localStorage.getItem('siteMode')||'dark',hue:Number(localStorage.getItem('siteHue')??150),saturation:Number(localStorage.getItem('siteThemeSaturation')??100),lightness:Number(localStorage.getItem('siteThemeLightness')??62)});}catch(e){}
   }
-  window.addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.data.siteTheme)apply(e.data.siteTheme);});
+  let parentTheme=null;window.addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.data.siteTheme){parentTheme=e.data.siteTheme;apply(parentTheme);}});
   window.addEventListener('storage',saved);
   saved();
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',saved,{once:true});
