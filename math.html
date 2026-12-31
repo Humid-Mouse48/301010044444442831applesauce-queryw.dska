@@ -2698,6 +2698,6 @@ function saved(){if(parentTheme){apply(parentTheme);return;}try{apply({theme:loc
 let parentTheme=null;window.addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.data.siteTheme){parentTheme=e.data.siteTheme;apply(parentTheme);}});window.addEventListener('storage',saved);saved();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',saved,{once:true});
 })();
 </script>
-undefined
+
 </body>
 </html>
