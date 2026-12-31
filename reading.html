@@ -1598,6 +1598,10 @@ function sortWispResults(results) {
       : a.latency - b.latency);
 }
 
+function defaultWispURL() {
+  return window.__geekedSingleFile ? "wss://geeked.pntr.dev/wisp/" : location.origin.replace(/^http/, "ws") + "/wisp/";
+}
+
 async function testAndApplyWispPool() {
   if (wispPoolBusy) return false;
   wispPoolBusy = true;
@@ -1605,7 +1609,7 @@ async function testAndApplyWispPool() {
 
   try {
     // Your own server (set up by setup-oracle.sh) wins; public servers are the backup.
-    const own = window.__geekedSingleFile ? "wss://geeked.pntr.dev/wisp/" : location.origin.replace(/^http/, "ws") + "/wisp/";
+    const own = defaultWispURL();
     if (!selectedBackend) {
       const mine = await testWispEndpoint(own, 2000);
       if (mine.ok) {
@@ -2320,18 +2324,12 @@ globalThis.toggleCurrentBookmark = toggleCurrentBookmark;
       setActiveWisp(queryWisp);
       renderWispPool();
       setWispPoolStatus("Using URL override", "ok");
-    } else if (location.hostname === "localhost" || location.hostname === "127.0.0.1") {
-      const localWisp = normalizeWispURL(location.origin.replace(/^http/, "ws") + "/wisp/");
-      wispPool = localWisp ? [localWisp] : [];
-      if (localWisp) setActiveWisp(localWisp);
-      renderWispPool();
     } else {
-      wispPool = DEFAULT_PUBLIC_WISPS.map(normalizeWispURL).filter(Boolean);
-      let last = "";
-      try { last = localStorage.getItem("geekedLastWisp") || ""; } catch (_) {}
-      setActiveWisp(last || wispPool[0]);
+      const own = defaultWispURL();
+      wispPool = [...new Set([own, ...DEFAULT_PUBLIC_WISPS.map(normalizeWispURL).filter(Boolean)])];
+      setActiveWisp(own);
       renderWispPool();
-      setWispPoolStatus("Finding fastest public Wisp…", "testing");
+      setWispPoolStatus("Checking website Wisp server…", "testing");
       testAndApplyWispPool();
     }
   } catch (e) {
