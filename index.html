@@ -2334,7 +2334,7 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
       if (quotaError) throw quotaError;
       if (!allowed) {
         if (tab && !tab.closed) tab.close();
-        poolEl('poolMsg').textContent = 'Daily limit reached. Get Geeked + in Settings → Geeked+ for unlimited links.';
+        poolEl('poolMsg').textContent = 'Daily limit reached. Get Geeked+ in Settings → Geeked+ for unlimited links.';
         return;
       }
       await refreshPool();
