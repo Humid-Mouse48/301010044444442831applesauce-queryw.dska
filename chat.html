@@ -814,6 +814,25 @@ function addText(d, part, uid) {
   }
   d.append(document.createTextNode(part.slice(i)));
 }
+function formatChatText(d, part, uid) {
+  const pattern = /(`[^`\n]+`|\*\*[^*\n]+\*\*|\*[^*\n]+\*|~~[^~\n]+~~)/g;
+  let last = 0, match;
+  while ((match = pattern.exec(part))) {
+    addText(d, part.slice(last, match.index), uid);
+    const token = match[0];
+    const width = token.startsWith("**") || token.startsWith("~~") ? 2 : 1;
+    const tag = token.startsWith("`") ? "code" : token.startsWith("~~") ? "s" : width === 2 ? "strong" : "em";
+    const node = h(tag);
+    const value = token.slice(width, -width);
+    if (tag === "code") {
+      node.textContent = value;
+      node.style.cssText = "background:rgba(127,127,127,.18);border-radius:4px;padding:1px 4px;font-family:monospace";
+    } else addText(node, value, uid);
+    d.append(node);
+    last = pattern.lastIndex;
+  }
+  addText(d, part.slice(last), uid);
+}
 function body(text, uid) {
   const d = h("div", "mt");
   if ((text.startsWith(IMG_BASE) || isKlipy(text)) && !/\s/.test(text)) {
@@ -823,7 +842,7 @@ function body(text, uid) {
   }
   text.split(/(https?:\/\/[^\s<>"]+)/g).forEach((part, k) => {
     if (k % 2) { const a = h("a", "", part); a.href = part; a.target = "_blank"; a.rel = "noopener noreferrer"; d.append(a); }
-    else addText(d, part, uid);
+    else formatChatText(d, part, uid);
   });
   return d;
 }
