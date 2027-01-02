@@ -1491,7 +1491,7 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
 
           
           <div id="acctIn" hidden>
-            <div class="acct-profile"><div id="acctAvatar" class="acct-avatar" aria-label="Chat profile picture"></div><div class="acct-profile-info"><div class="acct-email" id="acctEmail"></div><div class="acct-level" id="acctLevel">Level 1</div></div></div><div class="acct-xp" role="progressbar" aria-label="Level XP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="acctXpFill"></div></div><div class="acct-xp-caption" id="acctXpText">0 / 100 XP</div>
+            <div class="acct-profile"><div id="acctAvatar" class="acct-avatar" aria-label="Chat profile picture"></div><div class="acct-profile-info"><div class="acct-email" id="acctEmail"></div><div class="acct-level" id="acctLevel">Level 1</div></div></div><div class="acct-xp" role="progressbar" aria-label="Level XP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="acctXpFill"></div></div><div class="acct-xp-caption" id="acctXpText">0 / 100 XP</div><div class="acct-xp-caption" id="acctCoins">Coins: —</div>
             <button class="acct-btn acct-btn-ghost" id="acctLogout" type="button">Log out</button>
           </div>
 
@@ -2196,13 +2196,16 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
     level.textContent = 'Level 1';
     fill.style.width = '0%'; xpText.textContent = '0 / 100 XP';
     fill.parentElement.setAttribute('aria-valuenow','0');
+    if ($('acctCoins')) $('acctCoins').textContent = 'Coins: —';
     if (!user || !sb) return;
-    const [profile, roles, progress] = await Promise.all([
+    const [profile, roles, progress, coins] = await Promise.all([
       sb.from('profiles').select('username,avatar_url').eq('id',user.id).maybeSingle(),
       sb.rpc('get_roles'),
-      sb.from('account_xp').select('xp').eq('user_id',user.id).maybeSingle()
+      sb.from('account_xp').select('xp').eq('user_id',user.id).maybeSingle(),
+      sb.rpc('geeked_coin_balance')
     ]);
     if (request !== profileRequest) return;
+    if ($('acctCoins')) $('acctCoins').textContent = coins.error ? 'Coins: unavailable' : 'Coins: ' + coins.data;
     const p = profile.data;
     if (p && p.username) avatar.textContent = p.username[0].toUpperCase();
     if (p && p.avatar_url) {
