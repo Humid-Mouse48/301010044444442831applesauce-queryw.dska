@@ -1392,7 +1392,7 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
         <button class="set-tab" type="button" role="tab" data-tab="layout" aria-selected="false">Layout</button>
         <button class="set-tab" type="button" role="tab" data-tab="account" aria-selected="false">Account</button>
         <button class="set-tab" type="button" role="tab" data-tab="links" aria-selected="false">Links</button>
-        <button class="set-tab" type="button" role="tab" data-tab="shop" aria-selected="false">Shop</button>
+        <button class="set-tab" type="button" role="tab" data-tab="shop" aria-selected="false">Geeked+</button>
       </div>
       <div class="set-panel active" data-panel="theme">
       <section class="theme-block cat-default">
@@ -1467,7 +1467,7 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
         </section>
     </div>
       <div class="set-panel" data-panel="shop">
-        <section class="theme-block cat-default"><iframe id="settingsShop" title="Shop" style="width:100%;height:440px;border:0;border-radius:14px" src="shop.html?settings=1"></iframe></section>
+        <section class="theme-block cat-default"><iframe id="settingsShop" title="Geeked+" style="width:100%;height:440px;border:0;border-radius:14px" src="shop.html?settings=1"></iframe></section>
       </div>
       <div class="set-panel" data-panel="links">
         <section class="theme-block cat-default">
@@ -2334,7 +2334,7 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
       if (quotaError) throw quotaError;
       if (!allowed) {
         if (tab && !tab.closed) tab.close();
-        poolEl('poolMsg').textContent = 'Daily limit reached. Get Geeked + in Settings → Shop for unlimited links.';
+        poolEl('poolMsg').textContent = 'Daily limit reached. Get Geeked + in Settings → Geeked+ for unlimited links.';
         return;
       }
       await refreshPool();
