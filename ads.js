@@ -1,9 +1,9 @@
 (function () {
   var AD_URL       = "https://asiafilm.org/4/5cb25910bc3663d4fc679372ff470733"; // My ad URL 
-  var CHANCE       = 0.12;            // 12% chance per eligible click
-  var COOLDOWN_MS  = 2.5 * 60000;     // 2.5 minutes between ads
+  var CHANCE       = 0.18;            // 18% chance per eligible click
+  var COOLDOWN_MS  = 2 * 60000;       // 2 minutes between ads
   var MAX_PER_SESS = 20;               // hard cap per browser session
-  var SKIP_CLICKS  = 3;               // let the visitor click around first
+  var SKIP_CLICKS  = 2;               // let the visitor click around first
 
   // Disabled on these domains (subdomains included)
   var DISABLED_DOMAINS = [
