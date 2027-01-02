@@ -35,7 +35,34 @@
 
   if (domainBlocked || pageBlocked) return;
 
+  var enabled = false;
   var clicks = 0;
+  async function checkPlus() {
+    enabled = false;
+    try {
+      var key = "sb-qmxzlgftdtrmqlkmythc-auth-token";
+      var session = JSON.parse(localStorage.getItem(key) || "null");
+      if (session && session.access_token) {
+        var response = await fetch("https://qmxzlgftdtrmqlkmythc.supabase.co/rest/v1/rpc/geeked_has_plus", {
+          method: "POST",
+          headers: { "apikey": "sb_publishable_m3_Ry6pJqb8JJGu0zNxOrw_95DjdeOG", "Authorization": "Bearer " + session.access_token, "Content-Type": "application/json" },
+          body: "{}"
+        });
+        if (response.ok && await response.json() === true) return;
+        if (!response.ok) return;
+      }
+      enabled = true;
+      if (window.top === window.self && !document.querySelector('script[src*="adsbygoogle.js"]')) {
+        var ad = document.createElement("script");
+        ad.async = true;
+        ad.crossOrigin = "anonymous";
+        ad.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1740887682850526";
+        document.head.appendChild(ad);
+      }
+    } catch (e) {}
+  }
+  checkPlus();
+  window.addEventListener("storage", checkPlus);
 
   function store(key, val) {
     try {
@@ -45,6 +72,7 @@
   }
 
   function onClick(e) {
+    if (!enabled) return;
     clicks++;
     if (clicks <= SKIP_CLICKS) return;
 
