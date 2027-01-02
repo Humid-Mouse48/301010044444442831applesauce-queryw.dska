@@ -2206,7 +2206,7 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
       sb.rpc('geeked_coin_balance')
     ]);
     if (request !== profileRequest) return;
-    if ($('acctCoins')) $('acctCoins').textContent = coins.error ? 'Coins: unavailable' : 'Coins: ' + coins.data;
+    if ($('acctCoins')) $('acctCoins').textContent = coins.error ? 'Coins: unavailable (database error)' : 'Coins: ' + coins.data;
     const p = profile.data;
     if (p && p.username) avatar.textContent = p.username[0].toUpperCase();
     if (p && p.avatar_url) {
