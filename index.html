@@ -1382,7 +1382,6 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
     <button class="nav-btn" type="button" data-section="music"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Music</button>
     <button class="nav-btn" type="button" data-section="online-games"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 19.5h11a4.5 4.5 0 0 0 .5-8.97A7 7 0 0 0 4.7 11.7 4 4 0 0 0 6.5 19.5Z"/></svg>Online Games</button>
     <button class="nav-btn" type="button" data-section="ai"><svg class="icon-svg ai-robot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5V3.2" stroke-width="1.2"/><circle cx="12" cy="2" r="1.25"/><rect x="5" y="6.5" width="14" height="13" rx="4"/><circle cx="9" cy="12" r=".8" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r=".8" fill="currentColor" stroke="none"/><path d="M9 16h6"/></svg>AI</button>
-    <button class="nav-btn" type="button" data-section="shop"><svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l1 13H3L4 8z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg>Shop</button>
     <button class="nav-btn" type="button" data-section="chat"><svg class="icon-svg chat-icon" viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(24 0) scale(-1 1)"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 9h10M7 13h6"/></g></svg>Chat</button>
   </nav>
   <div class="theme-wrap">
@@ -1393,6 +1392,7 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
         <button class="set-tab" type="button" role="tab" data-tab="layout" aria-selected="false">Layout</button>
         <button class="set-tab" type="button" role="tab" data-tab="account" aria-selected="false">Account</button>
         <button class="set-tab" type="button" role="tab" data-tab="links" aria-selected="false">Links</button>
+        <button class="set-tab" type="button" role="tab" data-tab="shop" aria-selected="false">Shop</button>
       </div>
       <div class="set-panel active" data-panel="theme">
       <section class="theme-block cat-default">
@@ -1466,6 +1466,9 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
           </div>
         </section>
     </div>
+      <div class="set-panel" data-panel="shop">
+        <section class="theme-block cat-default"><iframe id="settingsShop" title="Shop" style="width:100%;height:440px;border:0;border-radius:14px" src="shop.html?settings=1"></iframe></section>
+      </div>
       <div class="set-panel" data-panel="links">
         <section class="theme-block cat-default">
           <div class="theme-cat">Geeked links</div>
@@ -1570,7 +1573,6 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
     music: 'music.html',
     'online-games': 'science.html',
     ai: 'ai.html',
-    shop: 'shop.html',
     chat: 'chat.html'
   };
   const labels = {
@@ -1583,7 +1585,6 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
     music: 'Music',
     'online-games': 'Online Games',
     ai: 'AI',
-    shop: 'Shop',
     chat: 'Chat'
   };
   const frame = document.getElementById('sectionFrame');
@@ -2333,7 +2334,7 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
       if (quotaError) throw quotaError;
       if (!allowed) {
         if (tab && !tab.closed) tab.close();
-        poolEl('poolMsg').textContent = 'Daily limit reached. Get Geeked + in Shop for unlimited links.';
+        poolEl('poolMsg').textContent = 'Daily limit reached. Get Geeked + in Settings → Shop for unlimited links.';
         return;
       }
       await refreshPool();
@@ -2554,13 +2555,11 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
     communityIcons.set(id, { color, image, icon: a.icon_key });
     APPS.push({ id, title: String(a.name || a.title || 'Community app'), icon: id, community: a });
   });
-  APPS.push({ id: 'shop', title: 'Shop', src: 'shop.html', icon: 'shop' });
   APPS.push({ id: 'store', title: 'Geeked Store', src: 'store.html', icon: 'store' });
   const byId = id => APPS.find(a => a.id === id);
   function iconHTML(key) {
     const logo = ['proxy','ai','games','music','online-games','chat','store','media','books'];
     if (logo.includes(key)) return '<img class="dk-logo" alt="" draggable="false" src="icons/' + key + '.png">';
-    if (key === 'shop') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l1 13H3L4 8z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg>';
     if (key === 'link') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2m3 6a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg>';
     if (key === 'store') return '<svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l1.4 12H3.6L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/><path d="m10 14 2 2 3-4"/></svg>';
     if (communityIcons.has(key)) {
