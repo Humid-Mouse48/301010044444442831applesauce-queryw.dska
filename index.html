@@ -1370,7 +1370,7 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
   #themeMenu .set-tab { font-size: 11px; }
 }
 </style>
-</head>
+<style>.coin-balance{display:flex;align-items:center;gap:8px}.gold-coin{width:30px;height:30px;flex:none;filter:drop-shadow(0 2px 3px #0006)}.coin-balance .coin-value{min-width:0}</style></head>
 <body>
 
 <header class="topbar">
@@ -1494,7 +1494,7 @@ html[data-ui="desktop"] .dk-desktop:has(.dk-win.max.active:not(.min)) .dk-win.ma
 
           
           <div id="acctIn" hidden>
-            <div class="acct-profile"><div id="acctAvatar" class="acct-avatar" aria-label="Chat profile picture"></div><div class="acct-profile-info"><div class="acct-email" id="acctEmail"></div><div class="acct-level" id="acctLevel">Level 1</div></div></div><div class="acct-xp" role="progressbar" aria-label="Level XP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="acctXpFill"></div></div><div class="acct-xp-caption" id="acctXpText">0 / 100 XP</div><div class="acct-xp-caption" id="acctCoins">Coins: —</div>
+            <div class="acct-profile"><div id="acctAvatar" class="acct-avatar" aria-label="Chat profile picture"></div><div class="acct-profile-info"><div class="acct-email" id="acctEmail"></div><div class="acct-level" id="acctLevel">Level 1</div></div></div><div class="acct-xp" role="progressbar" aria-label="Level XP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="acctXpFill"></div></div><div class="acct-xp-caption" id="acctXpText">0 / 100 XP</div><div class="acct-xp-caption coin-balance"><svg class="gold-coin" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="acctface" cx="32%" cy="24%" r="80%"><stop stop-color="#fff9b0"/><stop offset=".32" stop-color="#ffe35b"/><stop offset=".68" stop-color="#f9b900"/><stop offset="1" stop-color="#ad5900"/></radialGradient><linearGradient id="acctrim" x2=".8" y2="1"><stop stop-color="#fffbd0"/><stop offset=".28" stop-color="#ffdd49"/><stop offset=".55" stop-color="#c47b00"/><stop offset=".8" stop-color="#ffcf32"/><stop offset="1" stop-color="#8b4800"/></linearGradient><linearGradient id="acctdent" x2=".7" y2="1"><stop stop-color="#a55b00"/><stop offset=".5" stop-color="#d58b00"/><stop offset="1" stop-color="#fff08a"/></linearGradient></defs><circle cx="24" cy="25.5" r="21" fill="#8d4d00"/><circle cx="24" cy="23" r="21" fill="url(#acctrim)" stroke="#ffd85a" stroke-width="1"/><circle cx="24" cy="23" r="17.5" fill="url(#acctface)" stroke="#a76200" stroke-width="1.2"/><circle cx="24" cy="23" r="14.5" fill="none" stroke="#ffe578" stroke-opacity=".7"/><path d="M24 11 33 22 24 34 15 22Z" fill="url(#acctdent)" stroke="#b97900" stroke-width="1.1" stroke-linejoin="round"/><path d="m16 23 8 10 8-10" fill="none" stroke="#fff3a3" stroke-width="1.5" stroke-linecap="round"/><path d="M9 17A17 17 0 0 1 27 6" fill="none" stroke="#fffbd0" stroke-width="2.4" stroke-linecap="round" opacity=".9"/></svg><span class="coin-value" id="acctCoins">Coins: —</span></div>
             <button class="acct-btn acct-btn-ghost" id="acctLogout" type="button">Log out</button>
           </div>
 
